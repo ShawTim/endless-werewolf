@@ -8,6 +8,8 @@ This ensures:
 
 Pipeline: game gen → tag_phase → translate_zh_phase → build_pages → publish
 """
+from __future__ import annotations
+
 
 import json
 import re
@@ -168,7 +170,7 @@ def _get_zh_player_names(game_dir: Path) -> list[str]:
     return [p.get("name_zh", "") for _, p in night.get("players", {}).items() if p.get("name_zh")]
 
 
-def run_tag_phase() -> dict[str, Any]:
+def run_tag_phase(game_dir: Path | None = None) -> dict[str, Any]:
     """
     Main entry: tag all game data files with <Role> and [Player] markup.
     
@@ -176,9 +178,13 @@ def run_tag_phase() -> dict[str, Any]:
     """
     import state_manager
     
-    current = state_manager.ensure_current_game()
-    game_dir = current["game_dir"]
-    game_id = current["game_id"]
+    if game_dir is None:
+        current = state_manager.ensure_current_game()
+        game_dir = current["game_dir"]
+        game_id = current["game_id"]
+    else:
+        game_dir = Path(game_dir)
+        game_id = game_dir.name
     
     # Load player names
     en_player_names, en_to_zh = _load_player_names(game_dir)

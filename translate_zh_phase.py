@@ -5,8 +5,11 @@ Uses an LLM bridge agent for high-quality, context-aware translation that preser
 Pipeline step: runs after translate_phase (en), before build_pages.
 Produces *_zh.json and chat_history_zh.md alongside originals.
 """
+from __future__ import annotations
+
 
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -112,32 +115,53 @@ def _build_translation_prompt(items: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def _call_translator(prompt: str) -> str:
-    """Call LLM via openclaw bridge agent for translation."""
+def _call_translator_openclaw(prompt: str) -> str:
+    """Legacy path: call the LLM via the openclaw bridge agent."""
     import uuid
+    proc = subprocess.run(
+        ["openclaw", "agent",
+         "--agent", "ai_werewolf_bridge",
+         "--message", prompt,
+         "--json",
+         "--model", "deepseek-flash",
+         "--thinking", "off",
+         "--session-id", str(uuid.uuid4())],
+        cwd=str(WORKSPACE),
+        capture_output=True, text=True, check=False,
+        timeout=240,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"LLM call failed: {proc.stderr.strip()[:300]}")
+
+    resp = json.loads(proc.stdout)
+    result = ((resp or {}).get("result") or {}).get("payloads") or []
+    if not result:
+        raise RuntimeError(f"No payloads in response: {proc.stdout[:300]}")
+    return (result[0].get("text") or "").strip()
+
+
+_TRANSLATOR = None
+
+
+def _call_translator_harness(prompt: str) -> str:
+    """Call the 'translator' profile from harness/providers.json (OpenAI-compatible)."""
+    global _TRANSLATOR
+    if _TRANSLATOR is None:
+        from harness.providers import build_provider, load_dotenv
+        load_dotenv(WORKSPACE / ".env")
+        profiles = json.loads((WORKSPACE / "harness" / "providers.json").read_text(encoding="utf-8"))
+        _TRANSLATOR = build_provider(os.environ.get("WEREWOLF_TRANSLATOR_PROFILE", "translator"),
+                                     profiles, label="translator")
+    completion = _TRANSLATOR.complete([{"role": "user", "content": prompt}], tools=[])
+    return (completion.text or "").strip()
+
+
+def _call_translator(prompt: str) -> str:
+    """Translate via the harness provider (default) or openclaw (WEREWOLF_TRANSLATOR=openclaw)."""
     try:
-        proc = subprocess.run(
-            ["openclaw", "agent",
-             "--agent", "ai_werewolf_bridge",
-             "--message", prompt,
-             "--json",
-             "--model", "deepseek-flash",
-             "--thinking", "off",
-             "--session-id", str(uuid.uuid4())],
-            cwd=str(WORKSPACE),
-            capture_output=True, text=True, check=False,
-            timeout=240,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"LLM call failed: {proc.stderr.strip()[:300]}")
-
-        resp = json.loads(proc.stdout)
-        result = ((resp or {}).get("result") or {}).get("payloads") or []
-        if not result:
-            raise RuntimeError(f"No payloads in response: {proc.stdout[:300]}")
-
-        text = (result[0].get("text") or "").strip()
-        return text
+        if os.environ.get("WEREWOLF_TRANSLATOR") == "openclaw":
+            return _call_translator_openclaw(prompt)
+        return _call_translator_harness(prompt)
     except Exception as e:
         print(f"[translate_zh] LLM call error: {e}")
         return ""
@@ -312,10 +336,14 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def run_translate_zh_phase() -> dict[str, Any]:
+def run_translate_zh_phase(game_dir: Path | None = None) -> dict[str, Any]:
     """Main entry: translate all game data to Chinese."""
-    current = state_manager.ensure_current_game()
-    game_dir = current["game_dir"]
+    if game_dir is None:
+        current = state_manager.ensure_current_game()
+        game_dir = current["game_dir"]
+    else:
+        game_dir = Path(game_dir)
+        current = {"game_id": game_dir.name, "game_dir": game_dir}
 
     files = {
         "night": game_dir / "night_result.json",

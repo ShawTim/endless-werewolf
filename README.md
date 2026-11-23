@@ -74,7 +74,36 @@ state_manager.py         game directories, manifests, counters
 run_full_game.py         orchestrates the full pipeline
 ```
 
-This project runs on the **OpenClaw platform** and cannot be run standalone.
+This legacy pipeline runs on the **OpenClaw platform**. Games from `game_000010` on are produced by the standalone agent harness below.
+
+---
+
+## Agent Harness (standalone, no OpenClaw)
+
+`harness/` is a zero-dependency (stdlib only, Python 3.9+) multi-agent runtime. Every player is an **agent**, not a single prompt:
+
+- **Persistent session** for the whole game, plus a private notebook.
+- **Tools via function calling**, granted per act by the game master. A Villager never sees `seer_inspect_player`; info tools (`my_private_info`, `review_transcript`, `claims_board`, `notebook_write/read`) can be used before the turn-ending tool (`speak`, `pass_turn`, `raise_hand`, `cast_vote`, `give_interview` …).
+- **Agent loop with guardrails**: schema-validated arguments, rejected calls fed back so the model self-corrects (non-English speech, near-duplicate speech, illegal targets), a step budget, terminal-only tools on the last step, and marked fallbacks.
+- **Floor bidding**: each round every agent bids for the floor concurrently (`raise_hand` urgency 1-10 / `stay_quiet`); anyone just accused gets a right-of-reply bonus.
+- **Information isolation**: agents only learn their dealt card and their own night results. They never see their *current* card unless their own action revealed it.
+- **Observability**: `agent_trace.json` logs every model call (latency, tokens, reasoning if the model returns it) and every tool call.
+- **Record / replay**: `--record` writes `cassette.jsonl`; `--replay` re-runs the game byte-for-byte offline (strict mode aborts on drift).
+- **Providers**: any OpenAI-compatible `/chat/completions` endpoint, with `native` function calling or a `json` fallback mode (`harness/providers.json`, keys from `.env`, see `.env.example`).
+
+```bash
+python3 -m harness.run --mock --out /tmp/ww                 # offline mock game
+python3 -m harness.run --roster data/rosters/hydrogen-vs-deepseek.json --record --post
+python3 scripts/test_harness.py                             # leak, replay, loop, provider tests
+```
+
+```
+harness/schema.py      JSON-schema subset validator for tool args
+harness/providers.py   OpenAI-compatible (native/json tools), mock, record, replay
+harness/agent.py       Tool, Agent loop, Tracer
+harness/gm.py          game master: night tools, floor bidding, vote, postgame, output writer
+harness/run.py         CLI
+```
 
 ---
 

@@ -10,6 +10,9 @@ python3 scripts/test_language_audit.py
 echo "=== Day-debate schema tests ==="
 python3 scripts/test_debate_schema.py
 
+echo "=== Agent harness tests (offline) ==="
+python3 scripts/test_harness.py
+
 echo "=== Full source/public archive audit ==="
 python3 scripts/audit_all_games.py
 
@@ -26,7 +29,9 @@ python3 -m py_compile \
   scripts/test_language_audit.py \
   scripts/test_debate_schema.py \
   scripts/verify_game.py \
-  scripts/verify_live_archive.py
+  scripts/verify_live_archive.py \
+  scripts/test_harness.py \
+  harness/__init__.py harness/schema.py harness/providers.py harness/agent.py harness/gm.py harness/run.py
 node --check docs/app.js
 node --check docs/app.min.js
 bash -n scripts/*.sh

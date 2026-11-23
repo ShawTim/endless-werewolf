@@ -1,0 +1,13 @@
+{
+  "name": "Hydrogen vs DeepSeek",
+  "description": "Three seats on Gemini Hydrogen, three on DeepSeek, alternating around the table.",
+  "players_file": "data/players.json",
+  "seats": {
+    "1": {"profile": "hydrogen", "model": "hydrogen"},
+    "2": {"profile": "deepseek", "model": "deepseek"},
+    "3": {"profile": "hydrogen", "model": "hydrogen"},
+    "4": {"profile": "deepseek", "model": "deepseek"},
+    "5": {"profile": "hydrogen", "model": "hydrogen"},
+    "6": {"profile": "deepseek", "model": "deepseek"}
+  }
+}
