@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider,
-  Rng, Table, ToolRejected, findLeaks, injectorPolicy, randomPlayer, runGame, t, tool, validate,
+  Rng, ScriptedPlayer, Table, ToolRejected, findLeaks, injectorPolicy, randomPlayer, runGame, runLive, t, tool, validate,
   type CassetteEntry, type ChatMessage, type Completion, type Game, type Provider, type SeatSpec, type ToolSchema,
 } from "../src/index.ts";
 
@@ -264,6 +264,66 @@ describe("findLeaks (generic)", () => {
   it("catches a game that leaks private info", async () => {
     const report = await findLeaks(new LeakyHighCard(), mockSeats(3), 3);
     assert.ok(report.leaks.length > 0);
+  });
+});
+
+// A free-form chat game on the live engine.
+class Chat implements Game<{ speeches: number }> {
+  readonly id = "chat"; readonly title = "Chat"; readonly minSeats = 2; readonly maxSeats = 6;
+  setup() {}
+  systemPrompt() { return "Chat."; }
+  async play(table: Table) {
+    const stats = await runLive(table, {
+      durationMs: 60_000, maxSpeechesPerSeat: 2, maxActsPerSeat: 6,
+      prompt: () => "Speak or listen.",
+      speakTools: (seat, utter) => [tool({
+        name: "speak", description: "say", terminal: true, params: t.object({ speech: t.str({ max: 200 }), to: t.nullable(t.oneOf(table.otherNames(seat))) }),
+        handler: (a) => { utter({ text: a.speech, to: a.to }); return { ack: "ok" }; },
+      })],
+    });
+    return { winners: [], summary: "done", result: { speeches: stats.speeches } };
+  }
+}
+
+describe("live discussion", () => {
+  it("is deterministic, never overlaps airtime, and respects caps", async () => {
+    const run = () => runGame(new Chat(), mockSeats(4, 3), { seed: 8 });
+    const a = await run();
+    const b = await run();
+    const said = (r: typeof a) => r.record.events.filter((e) => e.data?.fromPlayer).map((e) => [e.actor, e.data!.atMs, e.text]);
+    assert.deepEqual(said(a), said(b));
+    const aired = a.record.events.filter((e) => e.data?.fromPlayer);
+    for (let i = 1; i < aired.length; i++) assert.ok((aired[i].data!.atMs as number) >= (aired[i - 1].data!.atMs as number) + (aired[i - 1].data!.airMs as number));
+    const per: Record<string, number> = {};
+    for (const e of aired) per[e.actor!] = (per[e.actor!] ?? 0) + 1;
+    assert.ok(Object.values(per).every((n) => n <= 2));
+    assert.ok(aired.every((e) => (e.data!.atMs as number) < 60_000));
+  });
+
+  it("an agent listening 'until addressed' only wakes when someone names it", async () => {
+    const talker = (to: string) => new ScriptedPlayer(({ tools }) => tools.some((x) => x.name === "speak")
+      ? { tool: "speak", args: { speech: `hey ${to}`, to } } : { tool: "listen", args: { until: "seconds", seconds: 30 } });
+    const shy = new ScriptedPlayer(() => ({ tool: "listen", args: { until: "addressed" } }));
+    const seats: SeatSpec[] = [
+      { id: "1", name: "P1", player: talker("P2") },
+      { id: "2", name: "P2", player: talker("P1") },
+      { id: "3", name: "P3", player: shy },
+    ];
+    const { record } = await runGame(new Chat(), seats, { seed: 1 });
+    const shyActs = record.events.filter((e) => e.kind === "act_start" && e.actor === "3").length;
+    // Woken once at the start, then only by the idle timer (20s) within 60s: never by P1/P2 talking to each other.
+    assert.ok(shyActs <= 4, `shy agent woke ${shyActs} times`);
+    const talkerActs = record.events.filter((e) => e.kind === "act_start" && e.actor === "1").length;
+    assert.ok(talkerActs >= 2);
+  });
+
+  it("replays identically from a cassette", async () => {
+    const tape: CassetteEntry[] = [];
+    const rec = mockSeats(3, 5).map((s) => ({ ...s, player: new LLMPlayer(new RecordingProvider(new MockProvider(s.name, 5), (e) => tape.push(e))) }));
+    const first = await runGame(new Chat(), rec, { seed: 3 });
+    const again = await runGame(new Chat(), mockSeats(3).map((s) => ({ ...s, player: new LLMPlayer(new ReplayProvider(s.name, tape)) })), { seed: 3 });
+    const said = (r: typeof first) => r.record.events.filter((e) => e.data?.fromPlayer).map((e) => [e.actor, e.data!.atMs, e.text]);
+    assert.deepEqual(said(again), said(first));
   });
 });
 

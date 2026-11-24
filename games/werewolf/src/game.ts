@@ -9,8 +9,8 @@
  * The result object mirrors the legacy JSON files the replay site reads.
  */
 import {
-  ToolRejected, t, tool,
-  type ActResult, type Game, type Outcome, type SeatId, type SeatSpec, type Table, type Tool,
+  ToolRejected, clockLabel, runLive, t, tool,
+  type ActResult, type Utterance, type Game, type Outcome, type SeatId, type SeatSpec, type Table, type Tool,
 } from "@agent-table/core";
 import * as R from "./rules.ts";
 
@@ -30,12 +30,17 @@ export interface WerewolfConfig {
   repeatSpeakerPenalty: number;
   duplicateThreshold: number;
   memory: "off" | "lessons";
+  /** "live": real-time event-driven debate (default). "floor": round-based floor bidding. */
+  debate: "live" | "floor";
+  debateMs: number;
+  maxActsPerPlayer: number;
 }
 
 export const DEFAULT_CONFIG: WerewolfConfig = {
   maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
+  debate: "live", debateMs: 240_000, maxActsPerPlayer: 10,
 };
 
 export interface WerewolfOptions {
@@ -66,7 +71,8 @@ export interface SpeechEvent {
   latency_ms: number;
   source: string;
   agent_steps: number;
-  bid: { urgency: number; intent: string };
+  bid?: { urgency: number; intent: string };
+  live?: { at_ms: number; think_ms: number; stale: number };
 }
 
 export interface WerewolfResult {
@@ -366,7 +372,7 @@ How you act:
       .filter((e) => e.player_name !== name && (e.target === name || e.reply_to === name)).map((e) => e.player_name);
   }
 
-  private speakTools(id: SeatId, box: Record<string, any>): Tool[] {
+  private speakTools(id: SeatId, box: Record<string, any>, utter?: (u: Utterance) => void): Tool[] {
     const name = this.p(id).name;
     const others = this.others(id);
     const roles = [...new Set(this.o.roles)];
@@ -399,6 +405,15 @@ How you act:
           if (stance && !target) target = reply_to;
           if (!target) stance = null;
           Object.assign(box, { action: "speak", speech, target, reply_to, stance, claimed_role: a.claimed_role, suspicions: a.suspicions, thought: a.thought });
+          if (utter) {
+            const snapshot = { ...box };
+            utter({
+              text: speech, to: target, tag: stance, data: this.speechData({ target, reply_to, stance, claimed_role: a.claimed_role }),
+              onAir: (info) => this.recordSpeech(id, snapshot, { live: { at_ms: info.atMs, think_ms: info.thinkMs, stale: info.stale } },
+                { latencyMs: info.thinkMs, steps: 0 }, false),
+            });
+            return { ack: "you start speaking (others hear it once you finish thinking and the floor is free)" };
+          }
           return { ack: "said aloud to the table" };
         },
       }),
@@ -407,10 +422,11 @@ How you act:
         params: t.object({ suspicions: this.suspicions(id), thought: t.str({ max: 300 }) }, { optional: ["thought"] }),
         handler: (a) => { Object.assign(box, { action: "pass", suspicions: a.suspicions, thought: a.thought ?? "" }); return { ack: "you passed" }; },
       }),
-    ] as Tool[];
+    ].filter((x) => !utter || x.name !== "pass_turn") as Tool[];
   }
 
-  private recordSpeech(id: SeatId, box: Record<string, any>, bid: { urgency: number; intent: string }, res: ActResult): void {
+  private recordSpeech(id: SeatId, box: Record<string, any>, extra: Pick<SpeechEvent, "bid" | "live">,
+    res: { latencyMs: number; steps: number }, announce = true): void {
     const name = this.p(id).name;
     const ts = new Date().toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
     const line = `[${ts}] ${name}${box.target ? ` @${box.target}` : ""}: ${box.speech}`;
@@ -421,20 +437,22 @@ How you act:
       type: "speech", player_name: name, target: box.target ?? null, speech: box.speech, log_line: line, timestamp: ts,
       reply_to: box.reply_to ?? null, stance: box.stance ?? null, claimed_role: box.claimed_role ?? null,
       suspicions: box.suspicions ?? null, thought: box.thought ?? "", model: this.p(id).model, thinking: "off",
-      latency_ms: res.latencyMs, source: "agent", agent_steps: res.steps, bid,
+      latency_ms: res.latencyMs, source: "agent", agent_steps: res.steps, ...extra,
     };
     this.speeches.push(event);
     this.dayTrace.push(event as unknown as Record<string, unknown>);
-    this.table.say(id, event.speech, {
-      to: event.target, tag: event.stance,
-      data: { type: "speech", target: event.target, reply_to: event.reply_to, stance: event.stance, claimed_role: event.claimed_role },
-    });
-    this.table.record({ type: "speech_meta", suspicions: event.suspicions, thought: event.thought, bid }, { actor: id, visibility: [id] });
+    if (announce) this.table.say(id, event.speech, { to: event.target, tag: event.stance, data: this.speechData(event) });
+    this.table.record({ type: "speech_meta", suspicions: event.suspicions, thought: event.thought, ...extra }, { actor: id, visibility: [id] });
+  }
+
+  private speechData(e: { target: string | null; reply_to: string | null; stance: string | null; claimed_role: string | null }) {
+    return { type: "speech", target: e.target, reply_to: e.reply_to, stance: e.stance, claimed_role: e.claimed_role };
   }
 
   private async day(): Promise<void> {
     const table = this.table;
     table.phase("day", "Day breaks. The discussion begins.");
+    if (this.cfg.debate === "live") return this.liveDay();
     table.broadcast(`Players at the table (seating order): ${this.names.join(", ")}. Each round you bid for the floor.`);
     let lastSpeaker: SeatId | null = null;
     await table.floor({
@@ -460,7 +478,7 @@ How you act:
           fallback: () => ({ action: "pass" }),
         });
         if (box.action === "speak") {
-          this.recordSpeech(id, box, bid, res);
+          this.recordSpeech(id, box, { bid }, res);
           lastSpeaker = id;
           return true;
         }
@@ -473,6 +491,29 @@ How you act:
         table.broadcast(`${this.p(id).name} passes.`, { type: "pass" }, id);
         return false;
       },
+    });
+  }
+
+  private async liveDay(): Promise<void> {
+    const table = this.table;
+    const max = this.cfg.maxTurnsPerPlayer;
+    table.broadcast(`Players at the table (seating order): ${this.names.join(", ")}. This is a LIVE discussion lasting ` +
+      `${clockLabel(this.cfg.debateMs)}: nobody gives you turns. Speak whenever you choose, or listen and wait for the right moment. ` +
+      `Speaking takes time and others may talk before your words land.`);
+    await runLive(table, {
+      durationMs: this.cfg.debateMs,
+      maxSpeechesPerSeat: max,
+      maxActsPerSeat: this.cfg.maxActsPerPlayer,
+      maxSteps: this.cfg.floorMaxSteps,
+      prompt: (id, c) => {
+        const addressed = this.addressedSinceLastSpeech(id);
+        return `LIVE DISCUSSION ${clockLabel(c.nowMs)} / ${clockLabel(c.durationMs)}. ${c.speeches} speeches so far; ` +
+          `you have spoken ${c.spokenBy(id)}/${max} times.\n` +
+          `Addressed you since you last spoke: ${addressed.length ? addressed.join(", ") : "nobody"}.\n` +
+          "Decide for yourself: speak now, or listen (until any_speech, until you are addressed, or for some seconds).";
+      },
+      speakTools: (id, utter) => this.speakTools(id, {}, utter),
+      infoTools: (id) => this.infoTools(id),
     });
   }
 

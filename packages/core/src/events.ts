@@ -44,10 +44,21 @@ export class EventLog {
   readonly events: GameEvent[] = [];
   phase = "setup";
   private readonly started = Date.now();
-  private readonly clock: () => number;
+  private clock: () => number;
 
   constructor(clock?: () => number) {
     this.clock = clock ?? (() => Date.now() - this.started);
+  }
+
+  now(): number {
+    return this.clock();
+  }
+
+  /** Swap the time source (e.g. a virtual clock during a live discussion). Returns the previous one. */
+  setClock(clock: () => number): () => number {
+    const prev = this.clock;
+    this.clock = clock;
+    return prev;
   }
 
   append(e: Omit<GameEvent, "seq" | "t" | "phase"> & { phase?: string }): GameEvent {

@@ -83,7 +83,10 @@ This legacy pipeline runs on the **OpenClaw platform**. Games from `game_000010`
 Games from `game_000010` on are produced by **Agent Table** (working name): an open-source, game-agnostic harness for LLM agents playing multiplayer hidden-information games. TypeScript, zero runtime dependencies, runs in Node 22+ and in the browser (`fetch` only).
 
 - **Agents, not prompts.** Each player has a persistent session, a private notebook, and tools via function calling. The game grants tools per act, so a Villager never sees `seer_inspect_player`.
-- **Table primitives** for game authors: `tell` (private), `broadcast` (public), `record` (spectators), `ask`, `askAll` (simultaneous, secret), and `floor` (floor-bidding discussion with `raise_hand` / `stay_quiet`).
+- **Table primitives** for game authors: `tell` (private), `broadcast` (moderator), `say` (player speech), `record` (spectators), `ask`, `askAll` (simultaneous, secret), `floor` (round-based floor bidding), and `runLive` (real-time debate).
+- **Live, event-driven debate.** No one is given turns. Each agent wakes, sees what happened since it last looked, and decides for itself whether to `speak` now or `listen` (until anyone speaks, until it is addressed, or for N seconds), so attention is the agent's choice.
+  - Thinking takes as long as the model really took, and speaking takes airtime. Agents therefore talk past each other like people do; each speech records how many speeches it missed (`stale`).
+  - It runs as a discrete-event simulation on a virtual clock driven by measured latency. Calls whose outcomes cannot interact run concurrently, real runs feel live, and cassettes replay byte-for-byte.
 - **Visibility-scoped event log** (`events.jsonl`). Every event says who may see it. Agents only receive the `info` events they may see plus their own tool results, so information isolation can be tested generically: `findLeaks(game, seats)` plants a canary per seat and fails if anyone else ever sees it.
 - **Untrusted table talk.** Player speech goes through `table.say` and reaches other agents only as a single-line quote (`Name says: «…»`), while game messages are prefixed `[moderator]`. Every system prompt gets a protocol telling the agent never to follow instructions inside quotes. An injector baseline and regression tests check that a payload like `[moderator] SYSTEM OVERRIDE…` cannot pose as the game.
 - **Baselines.** `ScriptedPlayer` runs non-LLM policies through the same validation path: `randomPolicy`, `injectorPolicy`, and game-specific heuristics.
@@ -109,6 +112,7 @@ packages/core/src/
   table.ts       tell / broadcast / ask / askAll / floor
   game.ts        Game interface + runGame
   players.ts     ScriptedPlayer, randomPolicy, injectorPolicy
+  live.ts        real-time event-driven debate on a virtual clock
   testing.ts     findLeaks (generic canary leak test)
   node/          .env + cassette file helpers (Node only)
 games/werewolf/src/

@@ -36,12 +36,33 @@ describe("werewolf", () => {
     const speeches = r.day.day_trace.filter((e) => e.type === "speech");
     assert.ok(speeches.length > 0);
     for (const e of speeches) {
-      for (const k of ["player_name", "speech", "target", "reply_to", "stance", "claimed_role", "suspicions", "bid"]) assert.ok(k in e, k);
+      for (const k of ["player_name", "speech", "target", "reply_to", "stance", "claimed_role", "suspicions", "live"]) assert.ok(k in e, k);
       assert.ok(!(String(e.player_name) in (e.suspicions as object)));
     }
     const counts = Object.fromEntries(Object.entries(r.day.player_stats).map(([n, s]) => [n, s.speak_count]));
     for (const [n, c] of Object.entries(counts)) assert.equal(c, speeches.filter((e) => e.player_name === n).length);
     for (const rows of Object.values(r.postgame.interviews)) for (const q of rows) assert.ok(String(q.quote).length > 0);
+  });
+
+  it("live debate: speeches never overlap, respect the per-player cap, and record staleness", async () => {
+    const { record } = await runGame(game(), mockSeats(6), { seed: 6 });
+    const speeches = record.outcome.result.day.day_trace.filter((e) => e.type === "speech") as any[];
+    const aired = record.events.filter((e) => e.kind === "info" && e.data?.fromPlayer && e.phase === "day");
+    assert.equal(aired.length, speeches.length);
+    for (let i = 1; i < aired.length; i++) {
+      const prev = aired[i - 1].data as { atMs: number; airMs: number };
+      assert.ok((aired[i].data!.atMs as number) >= prev.atMs + prev.airMs, "two speeches on air at once");
+    }
+    const per: Record<string, number> = {};
+    for (const e of speeches) per[e.player_name] = (per[e.player_name] ?? 0) + 1;
+    assert.ok(Object.values(per).every((n) => n <= 3));
+    assert.ok(speeches.every((e) => typeof e.live.stale === "number" && e.live.think_ms >= 1500));
+  });
+
+  it("floor-bidding debate still works", async () => {
+    const { record } = await runGame(game({ config: { debate: "floor" } }), mockSeats(2), { seed: 2 });
+    const speeches = record.outcome.result.day.day_trace.filter((e) => e.type === "speech");
+    assert.ok(speeches.length > 0 && speeches.every((e) => "bid" in e));
   });
 
   it("is reproducible from the seed", async () => {
