@@ -54,17 +54,20 @@ npm run eval:werewolf -- --run --ablation notebook --games 6 --mock --out /tmp/a
 
 ### Running with real LLMs (OpenAI-compatible)
 
-Copy `.env.example` to `.env` (gitignored) and fill in your endpoints/keys (see `config/providers.json`; switch `"toolMode": "json"` for endpoints without native function calling):
+Copy `.env.example` to `.env` (gitignored) and define **any** OpenAI-compatible provider as `<NAME>_BASE_URL`, `<NAME>_API_KEY`, and `<NAME>_MODEL` (plus optional `<NAME>_TOOL_MODE=json` for endpoints without native function calling). Providers are discovered automatically — nothing is hardcoded:
 
 ```bash
-# Single recorded game + tag & Traditional Chinese translation
+# Single recorded game (auto-alternates all providers configured in .env) + tag & Chinese translation
 npm run werewolf -- --record --post
 
+# Explicit per-seat models (supports profile:model override for gateways like OpenRouter/LiteLLM)
+npm run werewolf -- --seats llm:model-a,llm:model-b --record
+
 # Rotated-seat tournament (every model plays every persona equally) + Markdown/JSON eval report
-npm run eval:werewolf -- --run --games 30 --roster data/rosters/hydrogen-vs-deepseek.json --record --out data/tournaments/h-vs-ds
+npm run eval:werewolf -- --run --games 30 --record --out data/tournaments/run-1
 
 # Paired notebook ablation on the exact same seeds
-npm run eval:werewolf -- --run --ablation notebook --games 18 --roster data/rosters/hydrogen-vs-deepseek.json --record --out data/tournaments/ablation-notebook
+npm run eval:werewolf -- --run --ablation notebook --games 18 --record --out data/tournaments/ablation-notebook
 
 # Replay any recorded game offline, byte-for-byte
 npm run werewolf -- --replay data/games/game_000010/cassette.jsonl --out /tmp/replay
@@ -113,7 +116,7 @@ packages/core/                 @agent-table/core (compiles to dist/*.js + *.d.ts
   src/node/                      .env + cassette file helpers (Node-only subpath)
 games/werewolf/                One Night Ultimate Werewolf (rules, live/floor debate, legacy export, eval CLI)
 games/liars-dice/              Second game (~130 LOC) + probability-aware heuristic baseline
-config/providers.json          Provider profiles (DeepSeek, Hydrogen, translator, mock)
+config/providers.json          Optional provider overrides (env vars work without touching this)
 data/                          Players, roles, rosters, archived games
 docs/                          Three.js 3D replay site (GitHub Pages)
 ```

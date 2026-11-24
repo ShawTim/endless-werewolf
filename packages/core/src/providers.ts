@@ -335,7 +335,7 @@ export class ReplayProvider implements Provider {
 }
 
 // ---------------------------------------------------------------------------
-// Profiles (providers.json)
+// Profiles (dynamic from env + optional providers.json overrides)
 // ---------------------------------------------------------------------------
 
 export interface ProviderProfile {
@@ -351,18 +351,85 @@ export interface ProviderProfile {
   sendReasoningBack?: boolean;
 }
 
-export function buildProvider(name: string, profiles: Record<string, ProviderProfile>, label: string,
+const normProfile = (s: string) => s.trim().toLowerCase().replace(/-/g, "_");
+
+/**
+ * Discover OpenAI-compatible profiles from environment variables matching
+ * `<NAME>_BASE_URL` + `<NAME>_API_KEY` (with optional `<NAME>_MODEL`,
+ * `<NAME>_TOOL_MODE`, `<NAME>_TEMPERATURE`, `<NAME>_MAX_TOKENS`).
+ * Zero hardcoding: any provider name works just by setting env vars.
+ */
+export function discoverEnvProfiles(env: Record<string, string | undefined>): Record<string, ProviderProfile> {
+  const out: Record<string, ProviderProfile> = {};
+  for (const [key, val] of Object.entries(env)) {
+    const m = /^([A-Z0-9_]+)_BASE_URL$/.exec(key);
+    if (!m || !val?.trim()) continue;
+    const prefix = m[1];
+    if (!env[`${prefix}_API_KEY`]?.trim()) continue;
+    const name = normProfile(prefix);
+    const mode = env[`${prefix}_TOOL_MODE`]?.trim().toLowerCase();
+    const temp = env[`${prefix}_TEMPERATURE`];
+    const maxTok = env[`${prefix}_MAX_TOKENS`];
+    out[name] = {
+      type: "openai",
+      baseUrlEnv: `${prefix}_BASE_URL`,
+      apiKeyEnv: `${prefix}_API_KEY`,
+      modelEnv: `${prefix}_MODEL`,
+      ...(mode === "json" || mode === "native" ? { toolMode: mode } : {}),
+      ...(temp ? { temperature: Number(temp) } : {}),
+      ...(maxTok ? { maxTokens: Number(maxTok) } : {}),
+    };
+  }
+  return out;
+}
+
+/**
+ * Build a Provider from a profile name or `profile:model` spec.
+ * Checks built-in `mock`, explicit `profiles`, and env-discovered profiles.
+ */
+export function buildProvider(spec: string, profiles: Record<string, ProviderProfile>, label: string,
   env: Record<string, string | undefined> = {}, seed: number | string = 0): Provider {
-  const p = profiles[name];
-  if (!p) throw new ProviderError(`unknown provider profile "${name}"; known: ${Object.keys(profiles).join(", ")}`);
-  if (p.type === "mock") return new MockProvider(label, seed, p.model ?? `mock-${name}`);
-  const pick = (key: "baseUrl" | "apiKey" | "model") => {
-    const envName = p[`${key}Env` as const];
-    return (envName ? env[envName] : undefined) || p[key] || "";
+  const colon = spec.indexOf(":");
+  const rawName = colon === -1 ? spec : spec.slice(0, colon);
+  const modelOverride = colon === -1 ? "" : spec.slice(colon + 1).trim();
+  const key = normProfile(rawName);
+
+  if (key === "mock") return new MockProvider(label, seed, modelOverride || "mock");
+
+  const discovered = discoverEnvProfiles(env);
+  const explicitByKey: Record<string, ProviderProfile> = {};
+  for (const [k, v] of Object.entries(profiles)) explicitByKey[normProfile(k)] = v;
+
+  const p = discovered[key] || explicitByKey[key] ? { ...explicitByKey[key], ...discovered[key] } : undefined;
+  if (!p) {
+    const known = [...new Set(["mock", ...Object.keys(discovered), ...Object.keys(explicitByKey)])].sort();
+    throw new ProviderError(`unknown provider "${rawName}"; known: ${known.join(", ")} (or set <NAME>_BASE_URL + <NAME>_API_KEY in .env)`);
+  }
+  if (p.type === "mock") return new MockProvider(label, seed, modelOverride || p.model || `mock-${rawName}`);
+
+  const pick = (field: "baseUrl" | "apiKey" | "model") => {
+    const envName = p[`${field}Env` as const];
+    return (envName ? env[envName]?.trim() : undefined) || p[field] || "";
   };
   return new OpenAICompatProvider({
-    baseUrl: pick("baseUrl"), apiKey: pick("apiKey"), model: pick("model"), label,
+    baseUrl: pick("baseUrl"), apiKey: pick("apiKey"), model: modelOverride || pick("model"), label,
     toolMode: p.toolMode, temperature: p.temperature, maxTokens: p.maxTokens, timeoutMs: p.timeoutMs,
     extraBody: p.extraBody, sendReasoningBack: p.sendReasoningBack,
   });
+}
+
+/**
+ * Expand a `--seats` string like `"a,b"` or `"openai:gpt-4o*3,openai:gpt-4o-mini*3"`
+ * to `count` seat specs (cycling if fewer entries than seats).
+ */
+export function parseSeatSpecs(spec: string, count: number): string[] {
+  const expanded: string[] = [];
+  for (const raw of spec.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const m = /^(.+?)(?:\s*[x*]\s*(\d+))$/i.exec(raw);
+    const entry = m ? m[1].trim() : raw;
+    const n = m ? Math.max(1, Number(m[2])) : 1;
+    for (let i = 0; i < n; i++) expanded.push(entry);
+  }
+  if (!expanded.length) throw new ProviderError("empty --seats specification");
+  return Array.from({ length: count }, (_, i) => expanded[i % expanded.length]);
 }

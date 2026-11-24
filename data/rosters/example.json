@@ -1,0 +1,13 @@
+{
+  "name": "Example Two-Model Roster",
+  "description": "Optional roster file for custom per-seat assignments. Any <NAME>_BASE_URL + <NAME>_API_KEY in .env can be referenced by lowercase name, or as profile:model.",
+  "players_file": "data/players.json",
+  "seats": {
+    "1": {"profile": "model_a"},
+    "2": {"profile": "model_b"},
+    "3": {"profile": "model_a"},
+    "4": {"profile": "model_b"},
+    "5": {"profile": "model_a"},
+    "6": {"profile": "model_b"}
+  }
+}

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider,
-  Rng, ScriptedPlayer, Table, ToolRejected, brierScore, evaluateRecords, findLeaks, injectorPolicy, randomPlayer,
-  reliabilityBySeat, runGame, runLive, t, tool, validate, wilsonInterval,
+  Rng, ScriptedPlayer, Table, ToolRejected, brierScore, buildProvider, discoverEnvProfiles, evaluateRecords, findLeaks,
+  injectorPolicy, parseSeatSpecs, randomPlayer, reliabilityBySeat, runGame, runLive, t, tool, validate, wilsonInterval,
   type CassetteEntry, type ChatMessage, type Completion, type Game, type GameEvent, type Provider, type SeatSpec, type ToolSchema,
 } from "../src/index.ts";
 
@@ -213,6 +213,23 @@ describe("OpenAI-compatible provider", () => {
       fetch: (async () => { n++; return new Response("bad key", { status: 401 }); }) as unknown as typeof fetch });
     await assert.rejects(p.complete([{ role: "user", content: "go" }], []), /HTTP 401/);
     assert.equal(n, 1);
+  });
+
+  it("discovers arbitrary providers from env and supports profile:model overrides", () => {
+    const env = {
+      ACME_BASE_URL: "https://acme.example/v1",
+      ACME_API_KEY: "secret",
+      ACME_MODEL: "acme-1",
+      ACME_TOOL_MODE: "json",
+    };
+    const found = discoverEnvProfiles(env);
+    assert.ok(found.acme);
+    const p1 = buildProvider("acme", {}, "Seat1", env) as OpenAICompatProvider;
+    assert.equal(p1.model, "acme-1");
+    assert.equal(p1.toolMode, "json");
+    const p2 = buildProvider("acme:acme-2-pro", {}, "Seat2", env) as OpenAICompatProvider;
+    assert.equal(p2.model, "acme-2-pro");
+    assert.deepEqual(parseSeatSpecs("a*2, b", 5), ["a", "a", "b", "a", "a"]);
   });
 });
 

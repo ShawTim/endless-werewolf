@@ -11,16 +11,16 @@
  *   # Run a paired notebook ablation (same seeds & seat rotations, notebook on vs off)
  *   npm run eval:werewolf -- --run --ablation notebook --games 6 --mock --out /tmp/ablation
  *
- *   # Real Hydrogen vs DeepSeek tournament (keys from .env), recorded to cassettes
- *   npm run eval:werewolf -- --run --games 30 --roster data/rosters/hydrogen-vs-deepseek.json --record --out data/tournaments/h-vs-ds
+ *   # Real tournament (auto-discovers providers from .env, or pass --seats a,b)
+ *   npm run eval:werewolf -- --run --games 30 --record --out data/tournaments/run-1
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
-  LLMPlayer, MockProvider, RecordingProvider, brierScore, buildProvider, emptyReliability, mergeReliability,
-  reliabilityBySeat, runGame, wilsonInterval,
+  LLMPlayer, MockProvider, RecordingProvider, brierScore, buildProvider, discoverEnvProfiles, emptyReliability,
+  mergeReliability, parseSeatSpecs, reliabilityBySeat, runGame, wilsonInterval,
   type BrierSummary, type EventReliability, type GameEvent, type Prediction, type Provider, type ProviderProfile, type SeatSpec,
 } from "@agent-table/core";
 import { cassetteWriter, loadDotenv } from "@agent-table/core/node";
@@ -344,33 +344,32 @@ export function formatAblationMarkdown(labelA: string, a: WerewolfEvalReport, la
 // ---------------------------------------------------------------------------
 
 interface Roster { name?: string; players_file?: string; seats: Record<string, { profile: string; model?: string }> }
+interface SeatAssign { spec: string; label?: string }
 
 async function runTournamentArm(opts: {
   outDir: string; games: number; baseSeed: number; rotate: boolean;
-  mock: boolean; record: boolean; roster: Roster; profiles: PlayerProfile[];
+  mock: boolean; record: boolean; rosterName: string; assignments: SeatAssign[]; profiles: PlayerProfile[];
   providerProfiles: Record<string, ProviderProfile>; roles: string[]; config: Partial<WerewolfConfig>;
 }): Promise<WerewolfEvalReport> {
   mkdirSync(opts.outDir, { recursive: true });
-  const seatIds = opts.profiles.map((p) => p.id);
+  const n = opts.profiles.length;
   for (let i = 0; i < opts.games; i++) {
     const seed = opts.baseSeed + i;
     const gameId = `game_${String(i + 1).padStart(6, "0")}`;
     const gameDir = join(opts.outDir, gameId);
-    const shift = opts.rotate ? i % seatIds.length : 0;
+    const shift = opts.rotate ? i % n : 0;
     const rec = opts.record ? cassetteWriter(join(gameDir, "cassette.jsonl")) : null;
     const seats: SeatSpec[] = opts.profiles.map((p, idx) => {
-      const assignedId = seatIds[(idx + shift) % seatIds.length];
-      const spec = opts.roster.seats[assignedId];
-      if (!spec) throw new Error(`roster missing seat ${assignedId}`);
+      const assigned = opts.assignments[(idx + shift) % n];
       let provider: Provider = opts.mock
-        ? new MockProvider(p.name, seed, `mock-${spec.profile}`)
-        : buildProvider(spec.profile, opts.providerProfiles, p.name, process.env, seed);
+        ? new MockProvider(p.name, seed, assigned.label ?? `mock-${assigned.spec}`)
+        : buildProvider(assigned.spec, opts.providerProfiles, p.name, process.env, seed);
       if (rec) provider = new RecordingProvider(provider, rec);
-      return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: spec.profile, model: spec.model ?? spec.profile } };
+      return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: assigned.spec, model: assigned.label ?? provider.model } };
     });
     const game = new Werewolf({ profiles: opts.profiles, roles: opts.roles, gameId, config: opts.config });
     const { record } = await runGame(game, seats, { seed });
-    writeGame(record, gameDir, { config: game.cfg, roster: opts.roster.name });
+    writeGame(record, gameDir, { config: game.cfg, roster: opts.rosterName });
     console.log(`[${opts.outDir.split("/").pop()}] ${gameId} (seed=${seed}, rot=${shift}): ${record.outcome.result.resolve.outcome}`);
   }
   const rep = evaluateWerewolfDir(opts.outDir);
@@ -390,7 +389,8 @@ async function main() {
       compare: { type: "string" },
       run: { type: "boolean", default: false },
       ablation: { type: "string" },       // "notebook" | "claims" | "debate"
-      roster: { type: "string", default: join(ROOT, "data/rosters/hydrogen-vs-deepseek.json") },
+      seats: { type: "string" },
+      roster: { type: "string" },
       games: { type: "string", default: "6" },
       seed: { type: "string", default: "100" },
       out: { type: "string", default: join(ROOT, "data/tournaments/latest") },
@@ -421,16 +421,35 @@ async function main() {
   }
 
   loadDotenv(join(ROOT, ".env"));
-  const roster = readJson<Roster>(resolve(args.roster!));
-  const profiles = readJson<PlayerProfile[]>(join(ROOT, roster.players_file ?? "data/players.json"));
-  const providerProfiles = readJson<Record<string, ProviderProfile>>(join(ROOT, "config/providers.json"));
+  const roster = args.roster ? readJson<Roster>(resolve(args.roster)) : null;
+  const profiles = readJson<PlayerProfile[]>(join(ROOT, roster?.players_file ?? "data/players.json"));
+  const providersPath = join(ROOT, "config/providers.json");
+  const providerProfiles = existsSync(providersPath) ? readJson<Record<string, ProviderProfile>>(providersPath) : {};
   const roles = readJson<string[]>(join(ROOT, "data/roles_pool.json"));
   const games = Number(args.games);
   const baseSeed = Number(args.seed);
   const outDir = resolve(args.out!);
   const baseCfg: Partial<WerewolfConfig> = { debate: args.debate === "floor" ? "floor" : "live" };
 
-  const shared = { games, baseSeed, rotate: !args["no-rotate"], mock: !!args.mock, record: !!args.record, roster, profiles, providerProfiles, roles };
+  let assignments: SeatAssign[];
+  if (args.seats) {
+    assignments = parseSeatSpecs(args.seats, profiles.length).map((spec) => ({ spec }));
+  } else if (roster) {
+    assignments = profiles.map((p) => {
+      const seat = roster.seats[p.id];
+      if (!seat) throw new Error(`roster missing seat ${p.id}`);
+      return { spec: seat.profile, label: seat.model };
+    });
+  } else if (args.mock) {
+    assignments = profiles.map((_, i) => ({ spec: i % 2 === 0 ? "mock-a" : "mock-b", label: i % 2 === 0 ? "mock-a" : "mock-b" }));
+  } else {
+    const envNames = Object.keys(discoverEnvProfiles(process.env)).filter((k) => k !== "translator").sort();
+    if (!envNames.length) throw new Error("No providers configured. Pass --mock, --seats <spec>, --roster <file>, or set <NAME>_BASE_URL + <NAME>_API_KEY + <NAME>_MODEL in .env");
+    assignments = profiles.map((_, i) => ({ spec: envNames[i % envNames.length] }));
+  }
+
+  const rosterName = roster?.name ?? args.seats ?? (args.mock ? "mock" : "auto-env");
+  const shared = { games, baseSeed, rotate: !args["no-rotate"], mock: !!args.mock, record: !!args.record, rosterName, assignments, profiles, providerProfiles, roles };
 
   if (args.ablation) {
     const map: Record<string, [string, Partial<WerewolfConfig>, string, Partial<WerewolfConfig>]> = {

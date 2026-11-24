@@ -1,8 +1,11 @@
 /**
  * Run Werewolf games with Agent Table.
  *
- *   npm run werewolf -- --mock --out /tmp/ww                 offline mock game
- *   npm run werewolf -- --record --post                      real game (keys from .env), recorded
+ * Examples:
+ *   npm run werewolf -- --mock --out /tmp/ww                               offline mock game
+ *   npm run werewolf -- --record                                           auto-uses providers in .env
+ *   npm run werewolf -- --seats openai:gpt-4o,openai:gpt-4o-mini --record  explicit per-seat models
+ *   npm run werewolf -- --roster path/to/roster.json --record --post       custom roster file
  *   npm run werewolf -- --replay data/games/game_000010/cassette.jsonl --out /tmp/replay
  */
 import { execFileSync } from "node:child_process";
@@ -11,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
-  LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, buildProvider, runGame,
+  LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, buildProvider, discoverEnvProfiles, parseSeatSpecs, runGame,
   type GameRecord, type Provider, type ProviderProfile, type SeatSpec,
 } from "@agent-table/core";
 import { cassetteWriter, loadDotenv, readCassette } from "@agent-table/core/node";
@@ -26,7 +29,8 @@ interface Roster { name?: string; players_file?: string; seats: Record<string, {
 
 const { values: args } = parseArgs({
   options: {
-    roster: { type: "string", default: join(ROOT, "data/rosters/hydrogen-vs-deepseek.json") },
+    seats: { type: "string" },
+    roster: { type: "string" },
     games: { type: "string", default: "1" },
     seed: { type: "string" },
     out: { type: "string" },
@@ -44,13 +48,31 @@ const { values: args } = parseArgs({
 });
 
 loadDotenv(join(ROOT, ".env"));
-const roster = readJson<Roster>(resolve(args.roster!));
-const profiles = readJson<PlayerProfile[]>(join(ROOT, roster.players_file ?? "data/players.json"));
-const providerProfiles = readJson<Record<string, ProviderProfile>>(join(ROOT, "config/providers.json"));
+const roster = args.roster ? readJson<Roster>(resolve(args.roster)) : null;
+const profiles = readJson<PlayerProfile[]>(join(ROOT, roster?.players_file ?? "data/players.json"));
+const providersPath = join(ROOT, "config/providers.json");
+const providerProfiles = existsSync(providersPath) ? readJson<Record<string, ProviderProfile>>(providersPath) : {};
 const roles = readJson<string[]>(join(ROOT, "data/roles_pool.json"));
 const gamesDir = resolve(args.out ?? join(ROOT, "data/games"));
 const memoryDir = join(ROOT, "data/agent_memory");
 const useRealData = !args.mock && !args.replay && !args.out;
+
+function resolveSeatAssignments(): { spec: string; label?: string }[] {
+  if (args.seats) return parseSeatSpecs(args.seats, profiles.length).map((spec) => ({ spec }));
+  if (roster) {
+    return profiles.map((p) => {
+      const seat = roster.seats[p.id];
+      if (!seat) throw new Error(`roster has no seat for player ${p.id}`);
+      return { spec: seat.profile, label: seat.model };
+    });
+  }
+  if (args.mock) return profiles.map(() => ({ spec: "mock", label: "mock" }));
+  const envNames = Object.keys(discoverEnvProfiles(process.env)).filter((k) => k !== "translator").sort();
+  if (!envNames.length) {
+    throw new Error("No providers configured. Pass --mock, --seats <spec>, --roster <file>, or set <NAME>_BASE_URL + <NAME>_API_KEY + <NAME>_MODEL in .env");
+  }
+  return profiles.map((_, i) => ({ spec: envNames[i % envNames.length] }));
+}
 
 function nextGameId(): string {
   const nums = existsSync(gamesDir) ? readdirSync(gamesDir).map((d) => /^game_(\d+)$/.exec(d)?.[1]).filter(Boolean).map(Number) : [];
@@ -87,17 +109,18 @@ function saveLessons(gameId: string, lessons: Record<string, string>): void {
   }
 }
 
+const assignments: { spec: string; label?: string }[] = args.replay ? profiles.map(() => ({ spec: "replay" })) : resolveSeatAssignments();
+
 function seatsFor(gameDir: string, seed: number): SeatSpec[] {
   const replay = args.replay ? readCassette(resolve(args.replay)) : null;
   const record = args.record && !replay ? cassetteWriter(join(gameDir, "cassette.jsonl")) : null;
-  return profiles.map((p) => {
-    const seat = roster.seats[p.id];
-    if (!seat) throw new Error(`roster has no seat for player ${p.id}`);
+  return profiles.map((p, i) => {
+    const { spec, label } = assignments[i];
     let provider: Provider = replay ? new ReplayProvider(p.name, replay, !args["loose-replay"])
-      : args.mock ? new MockProvider(p.name, seed, `mock-${seat.profile}`)
-      : buildProvider(seat.profile, providerProfiles, p.name, process.env, seed);
+      : args.mock ? new MockProvider(p.name, seed, label ?? (spec === "mock" ? "mock" : `mock-${spec}`))
+      : buildProvider(spec, providerProfiles, p.name, process.env, seed);
     if (record) provider = new RecordingProvider(provider, record);
-    return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: seat.profile, model: seat.model ?? seat.profile } };
+    return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: spec, model: label ?? provider.model } };
   });
 }
 
@@ -132,7 +155,7 @@ for (let i = 0; i < Number(args.games); i++) {
     lessons: config.memory === "lessons" ? loadLessons() : {},
   });
   const { record } = await runGame(game, seatsFor(gameDir, seed + i), { seed: seed + i });
-  writeGame(record, gameDir, { config: game.cfg, roster: roster.name });
+  writeGame(record, gameDir, { config: game.cfg, roster: roster?.name ?? args.seats ?? "auto" });
   if (useRealData && config.memory === "lessons") saveLessons(gameId, record.outcome.result.newLessons);
   console.log(summarize(record));
   if (args.post) {

@@ -156,26 +156,39 @@ def _load_dotenv() -> None:
 
 
 def _call_translator_http(prompt: str) -> str:
-    """Call the 'translator' profile of config/providers.json (any OpenAI-compatible endpoint)."""
+    """Call an OpenAI-compatible endpoint from .env (TRANSLATOR_*, or first *_BASE_URL + *_API_KEY)."""
     import urllib.request
 
     _load_dotenv()
-    profiles = json.loads((WORKSPACE / "config" / "providers.json").read_text(encoding="utf-8"))
-    profile = profiles[os.environ.get("WEREWOLF_TRANSLATOR_PROFILE", "translator")]
 
-    def pick(key: str) -> str:
-        env_name = profile.get(f"{key}Env")
-        return (os.environ.get(env_name, "") if env_name else "") or profile.get(key, "")
+    def env_profile(prefix: str) -> tuple[str, str, str]:
+        return (
+            os.environ.get(f"{prefix}_BASE_URL", "").strip(),
+            os.environ.get(f"{prefix}_API_KEY", "").strip(),
+            os.environ.get(f"{prefix}_MODEL", "").strip(),
+        )
 
-    base_url, api_key, model = pick("baseUrl"), pick("apiKey"), pick("model")
+    base_url, api_key, model = env_profile("TRANSLATOR")
+    if not (base_url and api_key):
+        # Fall back to LLM_* or the first configured <NAME>_BASE_URL + <NAME>_API_KEY in env
+        candidates = ["LLM"] + sorted(
+            k[:-len("_BASE_URL")] for k, v in os.environ.items()
+            if k.endswith("_BASE_URL") and v.strip() and k != "TRANSLATOR_BASE_URL"
+        )
+        for prefix in candidates:
+            b, k, m = env_profile(prefix)
+            if b and k:
+                base_url, api_key = b, k
+                model = model or m
+                break
     if not (base_url and api_key and model):
-        raise RuntimeError("translator profile needs baseUrl, apiKey and model (see .env.example)")
+        raise RuntimeError("translator needs TRANSLATOR_BASE_URL/API_KEY/MODEL (or any <NAME>_BASE_URL/API_KEY/MODEL in .env)")
     body = {"model": model, "messages": [{"role": "user", "content": prompt}],
-            "temperature": profile.get("temperature", 0.2), "max_tokens": profile.get("maxTokens", 8000)}
+            "temperature": 0.2, "max_tokens": 8000}
     req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", method="POST",
                                  data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
-    with urllib.request.urlopen(req, timeout=profile.get("timeoutMs", 240000) / 1000) as resp:
+    with urllib.request.urlopen(req, timeout=240) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     return (payload["choices"][0]["message"].get("content") or "").strip()
 
