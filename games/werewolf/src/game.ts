@@ -33,6 +33,8 @@ export interface WerewolfConfig {
   /** "live": real-time event-driven debate (default). "floor": round-based floor bidding. */
   debate: "live" | "floor";
   debateMs: number;
+  /** Optional per-player speech cap in live debate (null = unlimited, bounded only by the clock). */
+  maxSpeechesLive: number | null;
   maxActsPerPlayer: number;
   /** Ablation switches: disable private notebook or claims board to measure their impact. */
   notebook: boolean;
@@ -43,7 +45,7 @@ export const DEFAULT_CONFIG: WerewolfConfig = {
   maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
-  debate: "live", debateMs: 300_000, maxActsPerPlayer: 10,
+  debate: "live", debateMs: 240_000, maxSpeechesLive: null, maxActsPerPlayer: 16,
   notebook: true, claimsBoard: true,
 };
 
@@ -514,19 +516,19 @@ How you act:
 
   private async liveDay(): Promise<void> {
     const table = this.table;
-    const max = this.cfg.maxTurnsPerPlayer;
     table.broadcast(`Players at the table (seating order): ${this.names.join(", ")}. This is a LIVE discussion lasting ` +
-      `${clockLabel(this.cfg.debateMs)}: nobody gives you turns. Speak whenever you choose, or listen and wait for the right moment. ` +
+      `${clockLabel(this.cfg.debateMs)}: nobody gives you turns and there is no speech limit — only the clock. ` +
+      `Speak whenever you have something to add, or listen and jump in at the right moment. ` +
       `Speaking takes time and others may talk before your words land.`);
     await runLive(table, {
       durationMs: this.cfg.debateMs,
-      maxSpeechesPerSeat: max,
+      maxSpeechesPerSeat: this.cfg.maxSpeechesLive,
       maxActsPerSeat: this.cfg.maxActsPerPlayer,
       maxSteps: this.cfg.floorMaxSteps,
       prompt: (id, c) => {
         const addressed = this.addressedSinceLastSpeech(id);
-        return `LIVE DISCUSSION ${clockLabel(c.nowMs)} / ${clockLabel(c.durationMs)}. ${c.speeches} speeches so far; ` +
-          `you have spoken ${c.spokenBy(id)}/${max} times.\n` +
+        const left = clockLabel(Math.max(0, c.durationMs - c.nowMs));
+        return `LIVE DISCUSSION ${clockLabel(c.nowMs)} / ${clockLabel(c.durationMs)} (${left} left). ${c.speeches} speeches so far.\n` +
           `Addressed you since you last spoke: ${addressed.length ? addressed.join(", ") : "nobody"}.\n` +
           "Decide for yourself: speak now, or listen (until any_speech, until you are addressed, or for some seconds).";
       },

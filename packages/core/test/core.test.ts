@@ -231,6 +231,25 @@ describe("OpenAI-compatible provider", () => {
     assert.equal(p2.model, "acme-2-pro");
     assert.deepEqual(parseSeatSpecs("a*2, b", 5), ["a", "a", "b", "a", "a"]);
   });
+
+  it("sends reasoning_effort=low by default and drops it automatically on HTTP 400", async () => {
+    const seen: any[] = [];
+    let attempt = 0;
+    const p = new OpenAICompatProvider({
+      baseUrl: "http://x", apiKey: "k", model: "m",
+      fetch: (async (_u: string, init: RequestInit) => {
+        const body = JSON.parse(String(init.body));
+        seen.push(body);
+        if (attempt++ === 0) return new Response("unknown parameter: reasoning_effort", { status: 400 });
+        return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    await p.complete([{ role: "user", content: "hi" }], []);
+    await p.complete([{ role: "user", content: "hi2" }], []);
+    assert.equal(seen[0].reasoning_effort, "low");
+    assert.equal(seen[1].reasoning_effort, undefined);
+    assert.equal(seen[2].reasoning_effort, undefined);
+  });
 });
 
 describe("table", () => {

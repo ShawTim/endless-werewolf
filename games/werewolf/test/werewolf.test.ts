@@ -47,8 +47,8 @@ describe("werewolf", () => {
     for (const rows of Object.values(r.postgame.interviews)) for (const q of rows) assert.ok(String(q.quote).length > 0);
   });
 
-  it("live debate: speeches never overlap, respect the per-player cap, and record staleness", async () => {
-    const { record } = await runGame(game(), mockSeats(6), { seed: 6 });
+  it("live debate: speeches never overlap, respect optional cap, and record staleness", async () => {
+    const { record } = await runGame(game({ config: { maxSpeechesLive: 3 } }), mockSeats(6), { seed: 6 });
     const speeches = record.outcome.result.day.day_trace.filter((e) => e.type === "speech") as any[];
     const aired = record.events.filter((e) => e.kind === "info" && e.data?.fromPlayer && e.phase === "day");
     assert.equal(aired.length, speeches.length);

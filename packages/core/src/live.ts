@@ -36,7 +36,8 @@ export interface LiveOptions {
   seats?: SeatId[];
   /** Length of the discussion in virtual ms. */
   durationMs: number;
-  maxSpeechesPerSeat?: number;
+  /** Optional per-seat speech cap (omit for unlimited speeches within durationMs). */
+  maxSpeechesPerSeat?: number | null;
   /** Cap on wake-ups (model acts) per seat: the cost ceiling. */
   maxActsPerSeat?: number;
   wordsPerMinute?: number;
@@ -74,7 +75,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   const wpm = o.wordsPerMinute ?? 220;
   const minThink = o.minThinkMs ?? 1500;
   const idle = o.idleWakeMs ?? 20_000;
-  const maxSpeeches = o.maxSpeechesPerSeat ?? 4;
+  const maxSpeeches = o.maxSpeechesPerSeat ?? Infinity;
   const maxActs = o.maxActsPerSeat ?? 12;
   const thinkRng = new Map<SeatId, Rng>(seats.map((s) => [s, table.rng.fork(`think:${s}`)]));
 

@@ -94,6 +94,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // OpenAI-compatible
 // ---------------------------------------------------------------------------
 
+export type ReasoningEffort = "minimal" | "low" | "medium" | "high" | "none";
+
 export interface OpenAICompatOptions {
   baseUrl: string;
   apiKey: string;
@@ -102,6 +104,8 @@ export interface OpenAICompatOptions {
   toolMode?: "native" | "json";
   temperature?: number | null;
   maxTokens?: number | null;
+  /** Sent as `reasoning_effort` (default "low"). Set `null` to omit; auto-omitted on HTTP 400 if unsupported. */
+  reasoningEffort?: ReasoningEffort | null;
   timeoutMs?: number;
   maxRetries?: number;
   extraBody?: Record<string, unknown>;
@@ -114,6 +118,7 @@ export class OpenAICompatProvider implements Provider {
   readonly label: string;
   readonly model: string;
   readonly toolMode: "native" | "json";
+  private reasoningEffort: ReasoningEffort | null;
   private readonly o: OpenAICompatOptions;
 
   constructor(o: OpenAICompatOptions) {
@@ -122,6 +127,7 @@ export class OpenAICompatProvider implements Provider {
     this.label = o.label ?? o.model;
     this.model = o.model;
     this.toolMode = o.toolMode ?? "native";
+    this.reasoningEffort = o.reasoningEffort === undefined ? "low" : o.reasoningEffort;
   }
 
   /** Exposed for tests: the raw HTTP call. */
@@ -184,6 +190,7 @@ export class OpenAICompatProvider implements Provider {
     const body: Record<string, unknown> = { model: this.model };
     if (this.o.temperature !== null) body.temperature = this.o.temperature ?? 0.9;
     if (this.o.maxTokens !== null) body.max_tokens = this.o.maxTokens ?? 4096;
+    if (this.reasoningEffort !== null) body.reasoning_effort = this.reasoningEffort;
     if (this.toolMode === "native") {
       body.messages = this.clean(messages);
       if (tools.length) { body.tools = tools; body.tool_choice = toolChoice; }
@@ -193,7 +200,18 @@ export class OpenAICompatProvider implements Provider {
     Object.assign(body, this.o.extraBody ?? {});
 
     const started = Date.now();
-    const payload = await this.post(body);
+    let payload: any;
+    try {
+      payload = await this.post(body);
+    } catch (e) {
+      if (e instanceof ProviderError && body.reasoning_effort !== undefined && /^HTTP 400\b/.test(e.message) && /reasoning_effort/i.test(e.message)) {
+        this.reasoningEffort = null;
+        delete body.reasoning_effort;
+        payload = await this.post(body);
+      } else {
+        throw e;
+      }
+    }
     const latencyMs = Date.now() - started;
     const msg = payload?.choices?.[0]?.message;
     if (!msg) throw new ProviderError(`unexpected response shape: ${JSON.stringify(payload).slice(0, 300)}`);
@@ -346,6 +364,7 @@ export interface ProviderProfile {
   toolMode?: "native" | "json";
   temperature?: number | null;
   maxTokens?: number | null;
+  reasoningEffort?: ReasoningEffort | null;
   timeoutMs?: number;
   extraBody?: Record<string, unknown>;
   sendReasoningBack?: boolean;
@@ -370,6 +389,11 @@ export function discoverEnvProfiles(env: Record<string, string | undefined>): Re
     const mode = env[`${prefix}_TOOL_MODE`]?.trim().toLowerCase();
     const temp = env[`${prefix}_TEMPERATURE`];
     const maxTok = env[`${prefix}_MAX_TOKENS`];
+    const effortRaw = (env[`${prefix}_REASONING_EFFORT`] ?? env.LLM_REASONING_EFFORT)?.trim().toLowerCase();
+    const effort: ReasoningEffort | null | undefined =
+      effortRaw === "off" ? null
+        : effortRaw && ["minimal", "low", "medium", "high", "none"].includes(effortRaw) ? (effortRaw as ReasoningEffort)
+        : undefined;
     out[name] = {
       type: "openai",
       baseUrlEnv: `${prefix}_BASE_URL`,
@@ -378,6 +402,7 @@ export function discoverEnvProfiles(env: Record<string, string | undefined>): Re
       ...(mode === "json" || mode === "native" ? { toolMode: mode } : {}),
       ...(temp ? { temperature: Number(temp) } : {}),
       ...(maxTok ? { maxTokens: Number(maxTok) } : {}),
+      ...(effort !== undefined ? { reasoningEffort: effort } : {}),
     };
   }
   return out;
@@ -413,8 +438,8 @@ export function buildProvider(spec: string, profiles: Record<string, ProviderPro
   };
   return new OpenAICompatProvider({
     baseUrl: pick("baseUrl"), apiKey: pick("apiKey"), model: modelOverride || pick("model"), label,
-    toolMode: p.toolMode, temperature: p.temperature, maxTokens: p.maxTokens, timeoutMs: p.timeoutMs,
-    extraBody: p.extraBody, sendReasoningBack: p.sendReasoningBack,
+    toolMode: p.toolMode, temperature: p.temperature, maxTokens: p.maxTokens, reasoningEffort: p.reasoningEffort,
+    timeoutMs: p.timeoutMs, extraBody: p.extraBody, sendReasoningBack: p.sendReasoningBack,
   });
 }
 
