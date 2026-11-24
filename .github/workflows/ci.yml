@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  harness:
+    name: Agent Table (TypeScript build, tests, npm pack)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Verify compiled core works in plain Node (no strip-types)
+        run: node -e "import('@agent-table/core').then(m => { if (!m.runGame || !m.findLeaks || !m.runLive || !m.brierScore) process.exit(1); console.log('compiled ESM exports OK:', Object.keys(m).length); })"
+      - name: Verify npm pack contents
+        run: npm pack --workspace=@agent-table/core --dry-run
+      - name: Mock end-to-end Werewolf + Eval smoke run
+        run: npm run eval:werewolf -- --run --games 2 --mock --out /tmp/ci-eval
+
+  archive-and-frontend:
+    name: Archive audit, language checks, and frontend bundles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+      - run: bash scripts/prepublish_check.sh

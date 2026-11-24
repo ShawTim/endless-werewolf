@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
   LLMPlayer, MockProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider, ToolRejected,
@@ -7,7 +9,8 @@ import {
   type CassetteEntry, type Completion, type Provider, type SeatSpec,
 } from "@agent-table/core";
 import { Werewolf, similarity, type WerewolfOptions } from "../src/index.ts";
-import { nightResult } from "../src/export.ts";
+import { nightResult, writeGame } from "../src/export.ts";
+import { evaluateWerewolfDir, formatMarkdownReport } from "../src/eval.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 const profiles = JSON.parse(readFileSync(new URL("data/players.json", ROOT), "utf8"));
@@ -166,5 +169,34 @@ describe("werewolf", () => {
     speak.handler({ ...args, speech: "Fresh words about the Robber claim nobody has addressed yet." });
     assert.equal(box.action, "speak");
     assert.ok(similarity("hello world", "hello world") === 1 && similarity("abc", "xyz") === 0);
+  });
+
+  it("ablation switches omit notebook and claims_board tools when disabled", async () => {
+    const { record } = await runGame(game({ config: { notebook: false, claimsBoard: false } }), mockSeats(4), { seed: 4 });
+    for (const e of record.events) {
+      if (e.kind !== "act_start") continue;
+      const tools = e.data!.tools as string[];
+      assert.ok(!tools.includes("notebook_write") && !tools.includes("notebook_read"), "notebook tool leaked");
+      assert.ok(!tools.includes("claims_board"), "claims_board tool leaked");
+    }
+  });
+
+  it("evaluates a folder of games and produces Brier + reliability report", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "ww-eval-"));
+    try {
+      for (let i = 1; i <= 2; i++) {
+        const { record } = await runGame(game({ gameId: `game_00000${i}` }), mockSeats(i), { seed: i });
+        writeGame(record, join(tmp, `game_00000${i}`));
+      }
+      const rep = evaluateWerewolfDir(tmp);
+      assert.equal(rep.games, 2);
+      assert.equal(rep.models.mock.seatGames, 12);
+      assert.ok(rep.models.mock.brierFinal.n > 0 && rep.models.mock.brierFinal.score !== null);
+      const md = formatMarkdownReport(rep);
+      assert.match(md, /Brier \(final/);
+      assert.match(md, /Self-Correction/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

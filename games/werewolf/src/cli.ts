@@ -35,6 +35,9 @@ const { values: args } = parseArgs({
     replay: { type: "string" },
     "loose-replay": { type: "boolean", default: false },
     memory: { type: "string", default: "off" },
+    debate: { type: "string", default: "live" },
+    "no-notebook": { type: "boolean", default: false },
+    "no-claims-board": { type: "boolean", default: false },
     "max-speeches": { type: "string", default: "14" },
     post: { type: "boolean", default: false },
   },
@@ -116,7 +119,13 @@ if (args.replay && !args.seed) {
 for (let i = 0; i < Number(args.games); i++) {
   const gameId = nextGameId();
   const gameDir = join(gamesDir, gameId);
-  const config: Partial<WerewolfConfig> = { memory: args.memory === "lessons" ? "lessons" : "off", maxSpeeches: Number(args["max-speeches"]) };
+  const config: Partial<WerewolfConfig> = {
+    memory: args.memory === "lessons" ? "lessons" : "off",
+    debate: args.debate === "floor" ? "floor" : "live",
+    notebook: !args["no-notebook"],
+    claimsBoard: !args["no-claims-board"],
+    maxSpeeches: Number(args["max-speeches"]),
+  };
   const game = new Werewolf({
     profiles, roles, gameId, config,
     priorSpeeches: useRealData ? priorSpeeches() : [],

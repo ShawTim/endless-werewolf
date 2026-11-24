@@ -31,3 +31,6 @@ data/roster_v2_reference.json
 
 # Node
 node_modules/
+packages/*/dist/
+games/*/dist/
+data/tournaments/

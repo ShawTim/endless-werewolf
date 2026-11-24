@@ -32,6 +32,7 @@ allow_patterns=(
   "config/"
   "packages/"
   "games/"
+  ".github/"
 )
 
 is_allowed() {

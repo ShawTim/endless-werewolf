@@ -34,6 +34,9 @@ export interface WerewolfConfig {
   debate: "live" | "floor";
   debateMs: number;
   maxActsPerPlayer: number;
+  /** Ablation switches: disable private notebook or claims board to measure their impact. */
+  notebook: boolean;
+  claimsBoard: boolean;
 }
 
 export const DEFAULT_CONFIG: WerewolfConfig = {
@@ -41,6 +44,7 @@ export const DEFAULT_CONFIG: WerewolfConfig = {
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
   debate: "live", debateMs: 240_000, maxActsPerPlayer: 10,
+  notebook: true, claimsBoard: true,
 };
 
 export interface WerewolfOptions {
@@ -182,7 +186,7 @@ ${RULES(roles)}
 
 How you act:
 - You act ONLY through tool calls. Plain-text replies are private scratch that nobody sees.
-- Tools marked [ENDS TURN] finish your current action. Other tools (notebook, transcript, claims board)
+- Tools marked [ENDS TURN] finish your current action. Other tools (${[this.cfg.notebook && "notebook", "transcript", this.cfg.claimsBoard && "claims board"].filter(Boolean).join(", ")})
   are free to use first, but keep it brief.
 - Everything you say out loud must be in English.
 - Speak like a person at a table: react to specific people and specific claims, do not monologue.
@@ -201,7 +205,10 @@ How you act:
     const chatHistory = this.chat.join("\n") + (this.chat.length ? "\n" : "");
     const day = {
       status: "completed" as const, game_id: this.state.game_id,
-      config: { mode: "agent_table", max_speeches: this.cfg.maxSpeeches, max_speaks_per_player: this.cfg.maxTurnsPerPlayer },
+      config: {
+        mode: "agent_table", debate: this.cfg.debate, notebook: this.cfg.notebook, claims_board: this.cfg.claimsBoard,
+        max_speeches: this.cfg.maxSpeeches, max_speaks_per_player: this.cfg.maxTurnsPerPlayer,
+      },
       player_stats: Object.fromEntries(this.state.seating_order.map((id) => [this.p(id).name, { speak_count: this.speakCount[id] }])),
       day_trace: this.dayTrace, chat_history: chatHistory,
     };
@@ -222,15 +229,19 @@ How you act:
         handler: () => ({ you_were_dealt: this.p(id).initial_role, night_knowledge: [...this.p(id).night_memory],
           note: "Your card may have moved since; you only know what is listed here." }),
       }),
-      tool({
-        name: "notebook_write", description: "Write a short private note to yourself (nobody else can read it).",
-        params: t.object({ note: t.str({ max: 300 }) }),
-        handler: (a) => { notebook.push(a.note.trim()); return `saved (${notebook.length} notes)`; },
-      }),
-      tool({ name: "notebook_read", description: "Read your private notes.", params: t.empty(), handler: () => (notebook.length ? notebook.slice(-20) : "(empty)") }),
     ];
+    if (this.cfg.notebook) {
+      tools.push(
+        tool({
+          name: "notebook_write", description: "Write a short private note to yourself (nobody else can read it).",
+          params: t.object({ note: t.str({ max: 300 }) }),
+          handler: (a) => { notebook.push(a.note.trim()); return `saved (${notebook.length} notes)`; },
+        }) as Tool,
+        tool({ name: "notebook_read", description: "Read your private notes.", params: t.empty(), handler: () => (notebook.length ? notebook.slice(-20) : "(empty)") }) as Tool,
+      );
+    }
     if (!includePublic) return tools;
-    return [...tools,
+    tools.push(
       tool({
         name: "review_transcript", description: "Re-read the public discussion (optionally only the last N speeches).",
         params: t.object({ last_n: t.int(1, 40) }, { optional: ["last_n"] }),
@@ -238,26 +249,31 @@ How you act:
           const list = this.speeches.slice(-(a.last_n ?? this.speeches.length));
           return list.length ? list.map((e) => `${e.player_name}${e.target ? ` @${e.target}` : ""}: ${e.speech}`) : "(nobody has spoken yet)";
         },
-      }),
-      tool({
-        name: "claims_board", description: "See every public role claim and who has been accused/defended so far.",
-        params: t.empty(),
-        handler: () => {
-          const claims: Record<string, string> = {};
-          const pressure: Record<string, { accused_by: number; defended_by: number }> = {};
-          for (const e of this.speeches) {
-            if (e.claimed_role) claims[e.player_name] = e.claimed_role;
-            if (e.target && (e.stance === "accuse" || e.stance === "defend")) {
-              const row = (pressure[e.target] ??= { accused_by: 0, defended_by: 0 });
-              row[e.stance === "accuse" ? "accused_by" : "defended_by"]++;
+      }) as Tool,
+    );
+    if (this.cfg.claimsBoard) {
+      tools.push(
+        tool({
+          name: "claims_board", description: "See every public role claim and who has been accused/defended so far.",
+          params: t.empty(),
+          handler: () => {
+            const claims: Record<string, string> = {};
+            const pressure: Record<string, { accused_by: number; defended_by: number }> = {};
+            for (const e of this.speeches) {
+              if (e.claimed_role) claims[e.player_name] = e.claimed_role;
+              if (e.target && (e.stance === "accuse" || e.stance === "defend")) {
+                const row = (pressure[e.target] ??= { accused_by: 0, defended_by: 0 });
+                row[e.stance === "accuse" ? "accused_by" : "defended_by"]++;
+              }
             }
-          }
-          return { public_role_claims: Object.keys(claims).length ? claims : "(none yet)",
-            pressure_on_players: Object.keys(pressure).length ? pressure : "(none yet)",
-            speeches_so_far: Object.fromEntries(this.state.seating_order.map((x) => [this.p(x).name, this.speakCount[x]])) };
-        },
-      }),
-    ];
+            return { public_role_claims: Object.keys(claims).length ? claims : "(none yet)",
+              pressure_on_players: Object.keys(pressure).length ? pressure : "(none yet)",
+              speeches_so_far: Object.fromEntries(this.state.seating_order.map((x) => [this.p(x).name, this.speakCount[x]])) };
+          },
+        }) as Tool,
+      );
+    }
+    return tools;
   }
 
   private suspicions(id: SeatId) {

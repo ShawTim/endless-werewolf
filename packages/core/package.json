@@ -2,10 +2,27 @@
   "name": "@agent-table/core",
   "version": "0.1.0",
   "type": "module",
-  "description": "Game-agnostic runtime for LLM agents at a game table: tools, sessions, visibility-scoped event log, record/replay.",
+  "description": "Zero-dependency TypeScript runtime for LLM agents playing hidden-information games: tools, sessions, visibility-scoped event log, live debate, record/replay, canary leak tests, and Brier evaluation.",
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./node": "./src/node/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "license": "MIT"
 }

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider,
-  Rng, ScriptedPlayer, Table, ToolRejected, findLeaks, injectorPolicy, randomPlayer, runGame, runLive, t, tool, validate,
-  type CassetteEntry, type ChatMessage, type Completion, type Game, type Provider, type SeatSpec, type ToolSchema,
+  Rng, ScriptedPlayer, Table, ToolRejected, brierScore, evaluateRecords, findLeaks, injectorPolicy, randomPlayer,
+  reliabilityBySeat, runGame, runLive, t, tool, validate, wilsonInterval,
+  type CassetteEntry, type ChatMessage, type Completion, type Game, type GameEvent, type Provider, type SeatSpec, type ToolSchema,
 } from "../src/index.ts";
 
 // ---------------------------------------------------------------------------
@@ -336,5 +337,46 @@ describe("record / replay", () => {
     const again = await runGame(new HighCard(), replaySeats, { seed: 2 });
     const strip = (r: typeof first) => r.record.events.filter((e) => e.kind === "info").map((e) => e.text);
     assert.deepEqual(strip(again), strip(first));
+  });
+});
+
+describe("eval metrics", () => {
+  it("computes Wilson intervals and Brier calibration", () => {
+    const [lo, hi] = wilsonInterval(15, 30);
+    assert.ok(lo > 0.3 && lo < 0.4 && hi > 0.6 && hi < 0.7);
+    assert.deepEqual(wilsonInterval(0, 0), [0, 0]);
+
+    const perfect = brierScore([{ p: 1, actual: 1 }, { p: 0, actual: 0 }]);
+    assert.equal(perfect.score, 0);
+    const coin = brierScore([{ p: 0.5, actual: 1 }, { p: 0.5, actual: 0 }]);
+    assert.equal(coin.score, 0.25);
+    assert.equal(coin.calibration.find((b) => b.bucket === "40-60%")?.n, 2);
+  });
+
+  it("tracks guardrail self-correction vs fallback from events", () => {
+    const events: GameEvent[] = [
+      { seq: 0, t: 0, phase: "day", kind: "act_start", visibility: ["1"], actor: "1", data: { act: "a1" } },
+      { seq: 1, t: 10, phase: "day", kind: "tool_call", visibility: ["1"], actor: "1", data: { act: "a1", tool: "speak", ok: false } },
+      { seq: 2, t: 20, phase: "day", kind: "tool_call", visibility: ["1"], actor: "1", data: { act: "a1", tool: "speak", ok: true } },
+      { seq: 3, t: 20, phase: "day", kind: "act_end", visibility: ["1"], actor: "1", data: { act: "a1" } },
+      { seq: 4, t: 30, phase: "day", kind: "act_start", visibility: ["1"], actor: "1", data: { act: "a2" } },
+      { seq: 5, t: 40, phase: "day", kind: "tool_call", visibility: ["1"], actor: "1", data: { act: "a2", tool: "speak", ok: false } },
+      { seq: 6, t: 50, phase: "day", kind: "fallback", visibility: ["1"], actor: "1", data: { act: "a2" } },
+    ];
+    const rel = reliabilityBySeat(events)["1"];
+    assert.equal(rel.acts, 2);
+    assert.equal(rel.toolRejections, 2);
+    assert.equal(rel.actsWithRejection, 2);
+    assert.equal(rel.selfCorrectedActs, 1);
+    assert.equal(rel.fallbacks, 1);
+  });
+
+  it("summarizes GameRecords across multiple games", async () => {
+    const r1 = (await runGame(new HighCard(), mockSeats(3, 1), { seed: 1 })).record;
+    const r2 = (await runGame(new HighCard(), mockSeats(3, 2), { seed: 2 })).record;
+    const summary = evaluateRecords([r1, r2]);
+    assert.equal(summary.games, 2);
+    assert.equal(summary.models.mock.games, 6);
+    assert.equal(summary.models.mock.wins, 2);
   });
 });

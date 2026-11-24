@@ -11,10 +11,12 @@
     "node": ">=22.6"
   },
   "scripts": {
+    "build": "tsc -p packages/core/tsconfig.build.json",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json",
-    "check": "npm run typecheck && npm test",
-    "werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/cli.ts"
+    "check": "npm run build && npm run typecheck && npm test",
+    "werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/cli.ts",
+    "eval:werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/eval.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
