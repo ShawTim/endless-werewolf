@@ -14,7 +14,7 @@
  * event log, which makes information isolation testable for any game.
  */
 import { LLMPlayer, tool, type ActResult, type Player, type Tool } from "./agent.ts";
-import { EventLog, canSee, type GameEvent, type SeatId, type Visibility } from "./events.ts";
+import { EventLog, canSee, type EventListener, type GameEvent, type SeatId, type Visibility } from "./events.ts";
 import { Rng } from "./rng.ts";
 import { t } from "./schema.ts";
 
@@ -95,11 +95,11 @@ export class Table {
   private readonly cursors = new Map<SeatId, number>();
   private readonly sem: Semaphore;
 
-  constructor(opts: { seats: SeatSpec[]; seed: number | string; concurrency?: number; clock?: () => number }) {
+  constructor(opts: { seats: SeatSpec[]; seed: number | string; concurrency?: number; clock?: () => number; onEvent?: EventListener }) {
     if (new Set(opts.seats.map((s) => s.id)).size !== opts.seats.length) throw new Error("seat ids must be unique");
     this.seats = opts.seats;
     this.rng = new Rng(opts.seed);
-    this.log = new EventLog(opts.clock);
+    this.log = new EventLog(opts.clock, opts.onEvent);
     this.sem = new Semaphore(opts.concurrency ?? 6);
     for (const s of this.seats) this.cursors.set(s.id, 0);
   }

@@ -40,14 +40,23 @@ export function canSee(visibility: Visibility, seat: SeatId | "gm"): boolean {
   return visibility.includes(seat);
 }
 
+export type EventListener = (event: GameEvent) => void;
+
 export class EventLog {
   readonly events: GameEvent[] = [];
   phase = "setup";
   private readonly started = Date.now();
   private clock: () => number;
+  private readonly listeners = new Set<EventListener>();
 
-  constructor(clock?: () => number) {
+  constructor(clock?: () => number, onEvent?: EventListener) {
     this.clock = clock ?? (() => Date.now() - this.started);
+    if (onEvent) this.listeners.add(onEvent);
+  }
+
+  subscribe(fn: EventListener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
   }
 
   now(): number {
@@ -65,6 +74,7 @@ export class EventLog {
     const event: GameEvent = { seq: this.events.length, t: this.clock(), phase: e.phase ?? this.phase, ...e } as GameEvent;
     for (const k of Object.keys(event) as (keyof GameEvent)[]) if (event[k] === undefined) delete event[k];
     this.events.push(event);
+    for (const fn of this.listeners) fn(event);
     return event;
   }
 
@@ -76,4 +86,37 @@ export class EventLog {
   toJSONL(): string {
     return this.events.map((e) => JSON.stringify(e)).join("\n") + "\n";
   }
+}
+
+/** Human-readable one-line formatter for live terminal feeds and the Seat Inspector. */
+export function formatEvent(e: GameEvent, seatNames: Record<string, string> = {}): string | null {
+  const sec = `${(e.t / 1000).toFixed(1)}s`.padStart(6);
+  const who = e.actor ? (seatNames[e.actor] ?? `seat:${e.actor}`) : "";
+  const vis = e.visibility === "public" ? "PUB" : e.visibility === "gm" ? "GM " : `S:${e.visibility.join(",")}`;
+  if (e.kind === "phase") return `\n=== [${sec}] PHASE: ${e.text ?? e.phase} ===`;
+  if (e.kind === "outcome") return `\n*** [${sec}] OUTCOME: ${e.text ?? ""} ***`;
+  if (e.kind === "info") {
+    if (e.data?.fromPlayer && who) {
+      const to = e.data.to ? ` → ${e.data.to}` : "";
+      const tag = e.data.tag ? ` (${e.data.tag})` : "";
+      const stale = typeof e.data.stale === "number" ? ` [stale=${e.data.stale}]` : "";
+      return `[${sec}] [${vis}] 🎙 ${who}${to}${tag}${stale}: ${e.text ?? ""}`;
+    }
+    return `[${sec}] [${vis}] ${e.text ?? ""}`;
+  }
+  if (e.kind === "tool_call") {
+    const tool = String(e.data?.tool ?? "");
+    const ok = e.data?.ok === false ? "✗ REJECTED" : "✓";
+    const detail = e.data?.ok === false
+      ? ` (${e.data?.result})`
+      : tool === "listen" ? ` (until=${(e.data?.args as any)?.until ?? "?"})`
+      : tool === "notebook_write" ? ` (${String((e.data?.args as any)?.note ?? "").slice(0, 80)})`
+      : "";
+    if (tool === "speak" && e.data?.ok !== false) return null; // avoid duplicating the aired speech line
+    return `[${sec}] [${vis}] 🔧 ${who} ${tool} ${ok}${detail}`;
+  }
+  if (e.kind === "fallback" || e.kind === "provider_error") {
+    return `[${sec}] [${vis}] ⚠ ${who} ${e.kind}: ${e.data?.reason ?? e.data?.error ?? ""}`;
+  }
+  return null;
 }

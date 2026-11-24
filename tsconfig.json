@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "games/*/src/**/*.ts", "games/*/test/**/*.ts"]
+  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "games/*/src/**/*.ts", "games/*/test/**/*.ts", "scripts/*.ts"]
 }

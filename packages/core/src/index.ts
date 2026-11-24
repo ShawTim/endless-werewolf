@@ -9,3 +9,4 @@ export * from "./testing.ts";
 export * from "./players.ts";
 export * from "./live.ts";
 export * from "./eval.ts";
+export * from "./tournament.ts";

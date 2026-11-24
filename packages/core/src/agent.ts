@@ -86,8 +86,24 @@ const short = (v: unknown, limit = 400): string => {
   return s.length <= limit ? s : s.slice(0, limit) + "…";
 };
 
+export interface AgentHooks {
+  /** Inspect or transform messages right before each model call (e.g. inject a reflection/planning step). */
+  beforeModel?: (ctx: { seat: SeatId; name: string; act: string; step: number; messages: ChatMessage[]; tools: ToolSchema[] }) => ChatMessage[] | void | Promise<ChatMessage[] | void>;
+  /** Observe each model completion (e.g. custom telemetry / OTel). */
+  afterModel?: (ctx: { seat: SeatId; name: string; act: string; step: number; completion: Completion }) => void | Promise<void>;
+  /** Return a string reason to reject a tool call before execution (custom guardrails). */
+  beforeTool?: (ctx: { seat: SeatId; name: string; act: string; tool: string; args: Record<string, unknown> }) => string | void | Promise<string | void>;
+  /** Observe every tool call result. */
+  afterTool?: (ctx: { seat: SeatId; name: string; act: string; tool: string; args: Record<string, unknown>; ok: boolean; result: unknown }) => void | Promise<void>;
+}
+
 export interface LLMPlayerOptions {
   maxContextChars?: number;
+  /** Hard cap on prompt+completion tokens for this agent across the game (triggers marked fallback if exceeded). */
+  maxTotalTokens?: number;
+  /** Hard cap on model calls for this agent across the game. */
+  maxTotalCalls?: number;
+  hooks?: AgentHooks;
 }
 
 export class LLMPlayer implements Player {
@@ -100,10 +116,16 @@ export class LLMPlayer implements Player {
   private ctx!: PlayerContext;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly maxContextChars: number;
+  private readonly maxTotalTokens?: number;
+  private readonly maxTotalCalls?: number;
+  private readonly hooks?: AgentHooks;
 
   constructor(provider: Provider, opts: LLMPlayerOptions = {}) {
     this.provider = provider;
     this.maxContextChars = opts.maxContextChars ?? 60_000;
+    this.maxTotalTokens = opts.maxTotalTokens;
+    this.maxTotalCalls = opts.maxTotalCalls;
+    this.hooks = opts.hooks;
   }
 
   get model(): string {
@@ -165,16 +187,27 @@ export class LLMPlayer implements Player {
     trace("act_start", { act: req.name, tools: req.tools.map((x) => x.name) });
 
     for (let step = 0; step < req.maxSteps; step++) {
+      if (this.maxTotalCalls !== undefined && this.stats.calls >= this.maxTotalCalls) {
+        return this.fallback(req, step, `call budget exhausted (${this.stats.calls}/${this.maxTotalCalls})`, latency, usage);
+      }
+      if (this.maxTotalTokens !== undefined && this.stats.promptTokens + this.stats.completionTokens >= this.maxTotalTokens) {
+        return this.fallback(req, step, `token budget exhausted (${this.stats.promptTokens + this.stats.completionTokens}/${this.maxTotalTokens})`, latency, usage);
+      }
       const last = step === req.maxSteps - 1;
       const offered = last && terminal.length ? terminal : req.tools;
+      const schemas = offered.map(toolSchema);
+      const msgs = (await this.hooks?.beforeModel?.({
+        seat: this.ctx.seat, name: this.ctx.name, act: req.name, step, messages: this.messages, tools: schemas,
+      })) ?? this.messages;
       let c: Completion;
       try {
-        c = await this.provider.complete(this.messages, offered.map(toolSchema), last ? "required" : "auto");
+        c = await this.provider.complete(msgs, schemas, last ? "required" : "auto");
       } catch (e) {
         if (!(e instanceof ProviderError)) throw e;
         trace("provider_error", { act: req.name, error: short(e.message, 300) });
         return this.fallback(req, step, `provider error: ${e.message}`, latency, usage);
       }
+      await this.hooks?.afterModel?.({ seat: this.ctx.seat, name: this.ctx.name, act: req.name, step, completion: c });
       latency += c.latencyMs;
       for (const k of ["promptTokens", "completionTokens", "cachedTokens"] as const) {
         usage[k] += c.usage[k] ?? 0;
@@ -204,9 +237,13 @@ export class LLMPlayer implements Player {
           this.push({ role: "tool", tool_call_id: call.id, name: call.name, content: JSON.stringify({ ok: false, error: "ignored: your turn already ended" }) });
           continue;
         }
-        const { ok, content, value } = await this.dispatch(call, byName, offered);
+        const { ok, content, value } = await this.dispatch(call, byName, offered, req.name);
         this.stats.toolCalls++;
         this.push({ role: "tool", tool_call_id: call.id, name: call.name, content: JSON.stringify(content) });
+        await this.hooks?.afterTool?.({
+          seat: this.ctx.seat, name: this.ctx.name, act: req.name, tool: call.name,
+          args: call.arguments ?? {}, ok, result: ok ? content.result : content.error,
+        });
         trace("tool_call", {
           act: req.name, step, tool: call.name, ok,
           args: call.arguments ?? short(call.raw),
@@ -226,7 +263,7 @@ export class LLMPlayer implements Player {
     return this.fallback(req, req.maxSteps, "step budget exhausted", latency, usage);
   }
 
-  private async dispatch(call: { name: string; arguments: Record<string, unknown> | null }, byName: Map<string, Tool>, offered: Tool[]):
+  private async dispatch(call: { name: string; arguments: Record<string, unknown> | null }, byName: Map<string, Tool>, offered: Tool[], actName: string):
     Promise<{ ok: boolean; content: { ok: boolean; result?: unknown; error?: string }; value?: unknown }> {
     const t = byName.get(call.name);
     if (!t || !offered.includes(t)) {
@@ -235,6 +272,8 @@ export class LLMPlayer implements Player {
     if (call.arguments === null) return { ok: false, content: { ok: false, error: "arguments were not valid JSON" } };
     const problems = validate(call.arguments, t.params.json);
     if (problems.length) return { ok: false, content: { ok: false, error: problems.slice(0, 5).join("; ") } };
+    const hookReject = await this.hooks?.beforeTool?.({ seat: this.ctx.seat, name: this.ctx.name, act: actName, tool: call.name, args: call.arguments });
+    if (typeof hookReject === "string" && hookReject) return { ok: false, content: { ok: false, error: hookReject } };
     try {
       const value = await t.handler(call.arguments);
       const result = t.terminal ? (value && typeof value === "object" && "ack" in value ? (value as { ack: unknown }).ack : "done") : value;

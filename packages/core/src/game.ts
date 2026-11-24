@@ -1,5 +1,5 @@
 /** Game plugin interface and the runner. */
-import type { GameEvent, SeatId } from "./events.ts";
+import type { EventListener, GameEvent, SeatId } from "./events.ts";
 import type { PlayerStats } from "./agent.ts";
 import { TABLE_PROTOCOL, Table, type SeatSpec } from "./table.ts";
 
@@ -36,6 +36,8 @@ export interface RunOptions {
   seed: number | string;
   concurrency?: number;
   clock?: () => number;
+  /** Called synchronously whenever any event is appended (live CLI output, dashboards, custom telemetry). */
+  onEvent?: EventListener;
 }
 
 export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOptions): Promise<{ record: GameRecord<R>; table: Table }> {
@@ -43,7 +45,7 @@ export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOpti
     throw new Error(`${game.id} needs ${game.minSeats}-${game.maxSeats} seats, got ${seats.length}`);
   }
   const startedAt = new Date().toISOString();
-  const table = new Table({ seats, seed: opts.seed, concurrency: opts.concurrency, clock: opts.clock });
+  const table = new Table({ seats, seed: opts.seed, concurrency: opts.concurrency, clock: opts.clock, onEvent: opts.onEvent });
   table.record({ type: "game_start", game: game.id, seed: opts.seed, seats: seats.map((s) => ({ id: s.id, name: s.name, model: s.player.model })) });
   await game.setup(table);
   for (const s of seats) s.player.init({ seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table) + TABLE_PROTOCOL, trace: table.traceFor(s.id) });

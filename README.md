@@ -47,30 +47,36 @@ Requires **Node 22.6+** (for direct `.ts` execution in dev; the compiled `@agent
 
 ```bash
 npm install
-npm run check                                           # build @agent-table/core + typecheck + 44 offline tests
-npm run werewolf -- --mock --out /tmp/ww --seed 7       # run one offline Werewolf game (live debate)
+npm run check                                                # build @agent-table/core + typecheck + 52 offline tests
+npm run agent-table -- run werewolf --mock --seed 7          # live-streaming mock Werewolf game in terminal
+npm run agent-table -- tournament liars-dice --seats heuristic,random --games 8
 npm run eval:werewolf -- --run --ablation notebook --games 6 --mock --out /tmp/ablation
 ```
 
 ### Running with real LLMs (OpenAI-compatible)
 
-Copy `.env.example` to `.env` (gitignored) and define **any** OpenAI-compatible provider as `<NAME>_BASE_URL`, `<NAME>_API_KEY`, and `<NAME>_MODEL` (plus optional `<NAME>_TOOL_MODE=json` for endpoints without native function calling). Providers are discovered automatically — nothing is hardcoded:
+Copy `.env.example` to `.env` (gitignored) and define **any** OpenAI-compatible provider as `<NAME>_BASE_URL`, `<NAME>_API_KEY`, and `<NAME>_MODEL` (plus optional `<NAME>_TOOL_MODE=json` and `<NAME>_REASONING_EFFORT=low|medium|high|off`, defaulting to `"low"`). Providers are discovered automatically — nothing is hardcoded:
 
 ```bash
-# Single recorded game (auto-alternates all providers configured in .env) + tag & Chinese translation
-npm run werewolf -- --record --post
+# Verify connectivity, native function calling, nullable schemas & latency for all .env providers
+npm run agent-table -- probe
 
-# Explicit per-seat models (supports profile:model override for gateways like OpenRouter/LiteLLM)
-npm run werewolf -- --seats llm:model-a,llm:model-b --record
+# Live-streaming real game (auto-alternates .env providers, or pass --seats profile:model,...)
+npm run agent-table -- run werewolf --record --out /tmp/ww-run
+npm run agent-table -- run liars-dice --record --out /tmp/dice-run
 
-# Rotated-seat tournament (every model plays every persona equally) + Markdown/JSON eval report
+# Terminal Seat Inspector: compare God view vs what Seat 2 actually saw (proves isolation)
+npm run agent-table -- inspect /tmp/ww-run/events.jsonl --seat 2
+
+# Rotated-seat tournament + Markdown/JSON eval report (Werewolf or Liar's Dice)
+npm run agent-table -- tournament liars-dice --games 12 --out /tmp/dice-tourney
 npm run eval:werewolf -- --run --games 30 --record --out data/tournaments/run-1
 
 # Paired notebook ablation on the exact same seeds
 npm run eval:werewolf -- --run --ablation notebook --games 18 --record --out data/tournaments/ablation-notebook
 
 # Replay any recorded game offline, byte-for-byte
-npm run werewolf -- --replay data/games/game_000010/cassette.jsonl --out /tmp/replay
+npm run agent-table -- run werewolf --replay /tmp/ww-run/cassette.jsonl
 ```
 
 ---
@@ -105,15 +111,17 @@ bash scripts/prepublish_check.sh
 packages/core/                 @agent-table/core (compiles to dist/*.js + *.d.ts, zero runtime deps)
   src/schema.ts                  typed tool-arg builders (t.object, t.oneOf …) + validator + sampler
   src/providers.ts               OpenAI-compatible (native/json tools), mock, record, replay
-  src/agent.ts                   Tool, Player interface, LLMPlayer (agent loop + compaction)
-  src/players.ts                 ScriptedPlayer, randomPolicy, injectorPolicy
-  src/events.ts                  visibility-scoped EventLog
+  src/agent.ts                   Tool, Player interface, LLMPlayer (agent loop, AgentHooks, token/call budgets)
+  src/players.ts                 ScriptedPlayer (random, injector), RemotePlayer (HTTP BYOA), HumanPlayer
+  src/events.ts                  visibility-scoped EventLog, live subscriptions, formatEvent
   src/table.ts                   tell / broadcast / say / record / ask / askAll / floor
-  src/live.ts                    real-time event-driven debate on a virtual clock
+  src/live.ts                    real-time event-driven debate on a virtual clock (FIFO floor queue)
   src/game.ts                    Game interface + runGame
   src/testing.ts                 findLeaks (generic canary leak test)
   src/eval.ts                    Wilson CI, Brier score + calibration, guardrail reliability
+  src/tournament.ts              game-agnostic rotated-seat tournament & paired ablation runner
   src/node/                      .env + cassette file helpers (Node-only subpath)
+scripts/agent-table.ts         unified CLI (probe, run, tournament, inspect)
 games/werewolf/                One Night Ultimate Werewolf (rules, live/floor debate, legacy export, eval CLI)
 games/liars-dice/              Second game (~130 LOC) + probability-aware heuristic baseline
 config/providers.json          Optional provider overrides (env vars work without touching this)

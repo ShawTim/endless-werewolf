@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider,
-  Rng, ScriptedPlayer, Table, ToolRejected, brierScore, buildProvider, discoverEnvProfiles, evaluateRecords, findLeaks,
-  injectorPolicy, parseSeatSpecs, randomPlayer, reliabilityBySeat, runGame, runLive, t, tool, validate, wilsonInterval,
+  HumanPlayer, LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, RemotePlayer,
+  ReplayDivergence, ReplayProvider, Rng, ScriptedPlayer, Table, ToolRejected, brierScore, buildProvider,
+  discoverEnvProfiles, evaluateRecords, findLeaks, formatEvent, injectorPolicy, parseSeatSpecs, randomPlayer,
+  reliabilityBySeat, runGame, runLive, runPairedAblation, runTournament, t, tool, validate, wilsonInterval,
   type CassetteEntry, type ChatMessage, type Completion, type Game, type GameEvent, type Provider, type SeatSpec, type ToolSchema,
 } from "../src/index.ts";
 
@@ -426,5 +427,90 @@ describe("eval metrics", () => {
     assert.equal(summary.games, 2);
     assert.equal(summary.models.mock.games, 6);
     assert.equal(summary.models.mock.wins, 2);
+  });
+});
+
+describe("hooks, budgets, streaming, remote & human players, tournament", () => {
+  it("streams events live via onEvent and formats them", async () => {
+    const streamed: GameEvent[] = [];
+    const { record } = await runGame(new HighCard(), mockSeats(3, 1), { seed: 2, onEvent: (e) => streamed.push(e) });
+    assert.equal(streamed.length, record.events.length);
+    assert.ok(streamed.map((e) => formatEvent(e, { "1": "P1", "2": "P2", "3": "P3" })).some((l) => l?.includes("OUTCOME")));
+  });
+
+  it("enforces AgentHooks (beforeModel, beforeTool rejection) and token/call budgets", async () => {
+    let beforeCalled = 0;
+    let blockedOnce = false;
+    const p = new Scripted([call("end", {}, 0), call("end", {}, 1)]);
+    const player = new LLMPlayer(p, {
+      hooks: {
+        beforeModel: ({ messages }) => { beforeCalled++; return messages; },
+        beforeTool: () => { if (!blockedOnce) { blockedOnce = true; return "hook blocked once"; } },
+      },
+    });
+    player.init({ seat: "1", name: "T", systemPrompt: "sys", trace: () => {} });
+    const res = await player.act({ name: "a", observation: "go", tools: [end], maxSteps: 3, fallback: () => "fb" });
+    assert.equal(res.fallback, false);
+    assert.equal(beforeCalled, 2);
+
+    const capped = new LLMPlayer(new Scripted([call("end", {}, 0)]), { maxTotalCalls: 0 });
+    capped.init({ seat: "1", name: "T", systemPrompt: "sys", trace: () => {} });
+    const fb = await capped.act({ name: "b", observation: "go", tools: [end], maxSteps: 2, fallback: () => "capped" });
+    assert.equal(fb.fallback, true);
+    assert.equal(fb.value, "capped");
+    assert.match(fb.error ?? "", /call budget/);
+  });
+
+  it("RemotePlayer validates tool calls over HTTP, retries with lastError, and falls back on outage", async () => {
+    const received: any[] = [];
+    let attempt = 0;
+    const fakeFetch = (async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      received.push(body);
+      const reply = attempt++ === 0
+        ? { tool: "bet", args: { amount: 999 } }       // invalid: > 10
+        : { tool: "bet", args: { amount: 5 }, thought: "safe" };
+      return new Response(JSON.stringify(reply), { status: 200 });
+    }) as unknown as typeof fetch;
+    const seats: SeatSpec[] = [
+      { id: "1", name: "Remote", player: new RemotePlayer({ url: "http://agent.local/act", fetch: fakeFetch }) },
+      { id: "2", name: "Bot", player: randomPlayer(1) },
+    ];
+    const { record } = await runGame(new HighCard(), seats, { seed: 3 });
+    assert.equal(received.length, 2);
+    assert.match(received[1].lastError, /<= 10/);
+    assert.ok(record.events.some((e) => e.kind === "tool_call" && e.actor === "1" && e.data!.ok === true));
+
+    const broken = new RemotePlayer({ url: "http://down", fetch: (async () => new Response("err", { status: 503 })) as unknown as typeof fetch });
+    const { record: r2 } = await runGame(new HighCard(), [{ id: "1", name: "Down", player: broken }, { id: "2", name: "Bot", player: randomPlayer(2) }], { seed: 4 });
+    assert.ok(r2.events.some((e) => e.kind === "fallback" && e.actor === "1"));
+  });
+
+  it("HumanPlayer plays through the same validation loop", async () => {
+    const human = new HumanPlayer(async () => ({ tool: "bet", args: { amount: 7 } }), "human:alice");
+    const { record } = await runGame(new HighCard(), [{ id: "1", name: "Alice", player: human }, { id: "2", name: "Bot", player: randomPlayer(1) }], { seed: 1 });
+    assert.equal(record.seats[0].kind, "human");
+    assert.ok(record.events.some((e) => e.kind === "tool_call" && e.actor === "1" && (e.data!.args as any).amount === 7));
+  });
+
+  it("runs game-agnostic tournaments with seat rotation and paired ablations", async () => {
+    const makeSeats = ({ seed }: { seed: number }): SeatSpec[] => [
+      { id: "1", name: "S1", player: new LLMPlayer(new MockProvider("A", seed, "m-a")), meta: { model: "m-a" } },
+      { id: "2", name: "S2", player: new LLMPlayer(new MockProvider("B", seed, "m-b")), meta: { model: "m-b" } },
+    ];
+    const tourney = await runTournament({ games: 4, baseSeed: 10, makeGame: () => new HighCard(), makeSeats });
+    assert.equal(tourney.records.length, 4);
+    assert.equal(tourney.records[0].seats[0].meta?.model, "m-a");
+    assert.equal(tourney.records[1].seats[0].meta?.model, "m-b"); // rotated!
+    assert.match(tourney.markdown, /Win Rate \(95% CI\)/);
+
+    const ab = await runPairedAblation({
+      games: 2, baseSeed: 20,
+      arms: [
+        { label: "arm-a", makeGame: () => new HighCard(), makeSeats },
+        { label: "arm-b", makeGame: () => new HighCard(), makeSeats },
+      ],
+    });
+    assert.match(ab.markdown, /Paired Ablation: arm-a vs arm-b/);
   });
 });
