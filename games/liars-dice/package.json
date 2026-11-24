@@ -1,0 +1,13 @@
+{
+  "name": "@agent-table/liars-dice",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Liar's Dice for Agent Table: hidden dice, bluffing bids, table talk. Written without touching the core.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-table/core": "0.1.0"
+  },
+  "license": "MIT"
+}

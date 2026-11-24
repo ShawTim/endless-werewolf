@@ -1,7 +1,7 @@
 /** Game plugin interface and the runner. */
 import type { GameEvent, SeatId } from "./events.ts";
 import type { PlayerStats } from "./agent.ts";
-import { Table, type SeatSpec } from "./table.ts";
+import { TABLE_PROTOCOL, Table, type SeatSpec } from "./table.ts";
 
 export interface Outcome<R = unknown> {
   winners: SeatId[];
@@ -46,7 +46,7 @@ export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOpti
   const table = new Table({ seats, seed: opts.seed, concurrency: opts.concurrency, clock: opts.clock });
   table.record({ type: "game_start", game: game.id, seed: opts.seed, seats: seats.map((s) => ({ id: s.id, name: s.name, model: s.player.model })) });
   await game.setup(table);
-  for (const s of seats) s.player.init({ seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table), trace: table.traceFor(s.id) });
+  for (const s of seats) s.player.init({ seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table) + TABLE_PROTOCOL, trace: table.traceFor(s.id) });
   const outcome = await game.play(table);
   table.log.phase = "done";
   table.log.append({ kind: "outcome", visibility: "public", text: outcome.summary, data: { winners: outcome.winners } });

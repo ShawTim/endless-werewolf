@@ -425,11 +425,10 @@ How you act:
     };
     this.speeches.push(event);
     this.dayTrace.push(event as unknown as Record<string, unknown>);
-    this.table.broadcast(
-      `${name}${event.target ? ` @${event.target}` : ""}${event.stance ? ` (${event.stance})` : ""}: ${event.speech}`,
-      { type: "speech", target: event.target, reply_to: event.reply_to, stance: event.stance, claimed_role: event.claimed_role },
-      id,
-    );
+    this.table.say(id, event.speech, {
+      to: event.target, tag: event.stance,
+      data: { type: "speech", target: event.target, reply_to: event.reply_to, stance: event.stance, claimed_role: event.claimed_role },
+    });
     this.table.record({ type: "speech_meta", suspicions: event.suspicions, thought: event.thought, bid }, { actor: id, visibility: [id] });
   }
 

@@ -6,3 +6,4 @@ export * from "./agent.ts";
 export * from "./table.ts";
 export * from "./game.ts";
 export * from "./testing.ts";
+export * from "./players.ts";

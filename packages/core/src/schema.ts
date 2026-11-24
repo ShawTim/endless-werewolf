@@ -33,6 +33,8 @@ export interface S<T> {
 
 export type Infer<X> = X extends S<infer T> ? T : never;
 
+import type { Rng } from "./rng.ts";
+
 const mk = <T>(json: JsonSchema): S<T> => ({ json });
 const withDesc = (json: JsonSchema, desc?: string): JsonSchema => (desc ? { ...json, description: desc } : json);
 
@@ -138,4 +140,34 @@ export function validate(value: unknown, schema: JsonSchema, path = "args"): str
     }
   }
   return errors;
+}
+
+const PROSE_KEYS = new Set(["speech", "say", "quote", "text", "thought", "intent", "lesson", "reason", "note"]);
+const WORDS = ("night table card claim seer robber swap vote doubt story timeline quiet loud trust wolf village center " +
+  "minion tanner pressure alibi contradiction hunch evidence bluff motive silence accusation defense answer question " +
+  "pattern risk odds gut theory record dice bid face").split(" ");
+
+/** A random value that satisfies the schema (used by mock providers and random baseline players). */
+export function sampleValue(key: string, s: JsonSchema, rng: Rng): unknown {
+  const types = Array.isArray(s.type) ? s.type : [s.type];
+  if (s.enum) {
+    const opts = s.enum.filter((v) => v !== null);
+    return rng.pick(opts.length ? opts : s.enum);
+  }
+  if (types.includes("object")) {
+    const out: Record<string, unknown> = {};
+    const req = new Set(s.required ?? []);
+    for (const [k, v] of Object.entries(s.properties ?? {})) if (req.has(k) || rng.next() < 0.6) out[k] = sampleValue(k, v, rng);
+    return out;
+  }
+  if (types.includes("array")) {
+    const items = s.items ?? {};
+    const n = s.minItems ?? 1;
+    if (items.enum && s.uniqueItems) return rng.sample(items.enum, n);
+    return Array.from({ length: n }, () => sampleValue(key, items, rng));
+  }
+  if (types.includes("integer")) return rng.int(s.minimum ?? 0, s.maximum ?? 100);
+  if (types.includes("boolean")) return rng.next() < 0.5;
+  if (types.includes("string")) return PROSE_KEYS.has(key) ? `(mock ${key}) ${rng.sample(WORDS, 12).join(" ")}.` : `${key}-${rng.int(1, 99)}`;
+  return null;
 }

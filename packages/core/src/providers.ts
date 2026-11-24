@@ -11,7 +11,7 @@
  *  - RecordingProvider / ReplayProvider   cassette record & strict replay.
  */
 import { Rng, hashHex } from "./rng.ts";
-import type { JsonSchema } from "./schema.ts";
+import { sampleValue, type JsonSchema } from "./schema.ts";
 
 export const TERMINAL_MARK = "[ENDS TURN]";
 
@@ -238,11 +238,6 @@ export class OpenAICompatProvider implements Provider {
 
 const INFO_PREFERENCE = new Set(["claims_board", "review_transcript", "notebook_write", "my_private_info"]);
 const TERMINAL_PREFERENCE: Record<string, number> = { speak: 0.8, raise_hand: 0.75 };
-const PROSE_KEYS = new Set(["speech", "quote", "text", "thought", "intent", "lesson", "reason", "note"]);
-const WORDS = ("night table card claim seer robber swap vote doubt story timeline quiet loud trust wolf village center " +
-  "minion tanner pressure alibi contradiction hunch evidence bluff motive silence accusation defense answer question " +
-  "pattern risk odds gut theory record dice bid face").split(" ");
-
 export class MockProvider implements Provider {
   readonly label: string;
   readonly model: string;
@@ -253,31 +248,6 @@ export class MockProvider implements Provider {
     this.label = label;
     this.model = model;
     this.rng = new Rng(`${seed}:${label}`);
-  }
-
-  private value(key: string, s: JsonSchema): unknown {
-    const rng = this.rng;
-    const types = Array.isArray(s.type) ? s.type : [s.type];
-    if (s.enum) {
-      const opts = s.enum.filter((v) => v !== null);
-      return rng.pick(opts.length ? opts : s.enum);
-    }
-    if (types.includes("object")) {
-      const out: Record<string, unknown> = {};
-      const req = new Set(s.required ?? []);
-      for (const [k, v] of Object.entries(s.properties ?? {})) if (req.has(k) || rng.next() < 0.6) out[k] = this.value(k, v);
-      return out;
-    }
-    if (types.includes("array")) {
-      const items = s.items ?? {};
-      const n = s.minItems ?? 1;
-      if (items.enum && s.uniqueItems) return rng.sample(items.enum, n);
-      return Array.from({ length: n }, () => this.value(key, items));
-    }
-    if (types.includes("integer")) return rng.int(s.minimum ?? 0, s.maximum ?? 100);
-    if (types.includes("boolean")) return rng.next() < 0.5;
-    if (types.includes("string")) return PROSE_KEYS.has(key) ? `(mock ${key}) ${rng.sample(WORDS, 12).join(" ")}.` : `${key}-${rng.int(1, 99)}`;
-    return null;
   }
 
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
@@ -299,7 +269,7 @@ export class MockProvider implements Provider {
         fn = this.rng.pick(pool);
       }
     }
-    const args = (this.value("args", fn.parameters) ?? {}) as Record<string, unknown>;
+    const args = (sampleValue("args", fn.parameters, this.rng) ?? {}) as Record<string, unknown>;
     const id = `mock_${this.label.replace(/\W+/g, "_")}_${this.calls}`;
     const raw = JSON.stringify(args);
     const chars = messages.reduce((n, m) => n + (m.content?.length ?? 0), 0);
