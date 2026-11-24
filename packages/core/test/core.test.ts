@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider,
+  Rng, Table, ToolRejected, findLeaks, runGame, t, tool, validate,
+  type CassetteEntry, type ChatMessage, type Completion, type Game, type Provider, type SeatSpec, type ToolSchema,
+} from "../src/index.ts";
+
+// ---------------------------------------------------------------------------
+// helpers
+// ---------------------------------------------------------------------------
+
+function call(name: string, args: Record<string, unknown>, i = 0): Completion {
+  const raw = JSON.stringify(args);
+  return {
+    message: { role: "assistant", content: null, tool_calls: [{ id: `c${i}`, type: "function", function: { name, arguments: raw } }] },
+    toolCalls: [{ id: `c${i}`, name, arguments: args, raw }],
+    text: "", reasoning: "", latencyMs: 1, model: "scripted", usage: { promptTokens: 1, completionTokens: 1, cachedTokens: 0 },
+  };
+}
+
+class Scripted implements Provider {
+  readonly label = "scripted";
+  readonly model = "scripted";
+  seen: { tools: string[]; choice: string }[] = [];
+  private readonly script: Completion[];
+  constructor(script: Completion[]) { this.script = [...script]; }
+  async complete(_m: ChatMessage[], tools: ToolSchema[], choice = "auto") {
+    this.seen.push({ tools: tools.map((x) => x.function.name), choice });
+    const next = this.script.shift();
+    if (!next) throw new Error("script exhausted");
+    return next;
+  }
+}
+
+class Down implements Provider {
+  readonly label = "down";
+  readonly model = "down";
+  async complete(): Promise<Completion> { throw new ProviderError("endpoint unreachable"); }
+}
+
+function soloAgent(provider: Provider) {
+  const player = new LLMPlayer(provider);
+  const events: unknown[] = [];
+  player.init({ seat: "1", name: "Tester", systemPrompt: "system", trace: (kind, data) => events.push({ kind, data }) });
+  return { player, events };
+}
+
+const end = tool({ name: "end", description: "end", params: t.empty(), terminal: true, handler: () => ({ ack: "ok" }) });
+const look = tool({ name: "look", description: "look", params: t.empty(), handler: () => "seen" });
+
+// A tiny game: everyone is privately dealt a card, bets, highest card wins.
+class HighCard implements Game<{ cards: Record<string, number> }> {
+  readonly id = "high_card";
+  readonly title = "High Card";
+  readonly minSeats = 2;
+  readonly maxSeats = 6;
+  cards: Record<string, number> = {};
+  setup(table: Table) {
+    for (const id of table.ids) {
+      this.cards[id] = table.rng.int(1, 100);
+      table.tell(id, `Your card is ${this.cards[id]}.`);
+    }
+  }
+  systemPrompt() { return "You play High Card."; }
+  async play(table: Table) {
+    const bets: Record<string, number> = {};
+    await table.askAll(table.ids, (id) => ({
+      name: "bet", prompt: "Bet 1-10.", fallback: () => (bets[id] = 1),
+      tools: [tool({ name: "bet", description: "bet", params: t.object({ amount: t.int(1, 10) }), terminal: true, handler: (a) => { bets[id] = a.amount; return { ack: "ok" }; } })],
+    }));
+    table.broadcast(`Bets: ${JSON.stringify(bets)}`);
+    const best = table.ids.reduce((a, b) => (this.cards[b] > this.cards[a] ? b : a));
+    return { winners: [best], summary: `${best} wins`, result: { cards: this.cards } };
+  }
+}
+
+/** A buggy game that echoes each seat's private info publicly. findLeaks must catch it. */
+class LeakyHighCard extends HighCard {
+  override async play(table: Table) {
+    for (const id of table.ids) {
+      for (const e of table.log.viewFor(id)) if (e.kind === "info" && e.visibility !== "public") table.broadcast(`overheard: ${e.text}`);
+    }
+    return super.play(table);
+  }
+}
+
+const mockSeats = (n: number, seed = 1): SeatSpec[] =>
+  Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `P${i + 1}`, player: new LLMPlayer(new MockProvider(`P${i + 1}`, seed)) }));
+
+// ---------------------------------------------------------------------------
+
+describe("schema", () => {
+  it("builds JSON schema and validates", () => {
+    const s = t.object({ a: t.int(1, 3), b: t.nullable(t.oneOf(["x"])), c: t.array(t.int(0, 9), { min: 2, unique: true }) }, { optional: ["c"] });
+    assert.deepEqual(s.json.required, ["a", "b"]);
+    assert.deepEqual(s.json.properties!.b.enum, ["x", null]);
+    assert.deepEqual(validate({ a: 2, b: null, c: [1, 2] }, s.json), []);
+    assert.ok(validate({ a: 5, b: "x" }, s.json).length);
+    assert.ok(validate({ a: 1.5, b: "x" }, s.json).length);
+    assert.ok(validate({ a: 1, b: "x", c: [1, 1] }, s.json).length);
+    assert.ok(validate({ a: 1, b: "x", zzz: 1 }, s.json).length);
+    assert.ok(validate({ a: true, b: "x" }, s.json).length);
+  });
+});
+
+describe("rng", () => {
+  it("is deterministic per seed", () => {
+    const a = new Rng(42), b = new Rng(42), c = new Rng(43);
+    const seq = (r: Rng) => Array.from({ length: 5 }, () => r.int(0, 1000));
+    assert.deepEqual(seq(a), seq(b));
+    assert.notDeepEqual(seq(new Rng(42)), seq(c));
+  });
+});
+
+describe("agent loop", () => {
+  it("feeds a rejected call back and lets the model retry", async () => {
+    const said: string[] = [];
+    const speak = tool({
+      name: "speak", description: "say", terminal: true, params: t.object({ speech: t.str({ max: 10 }) }),
+      handler: (a) => { if (a.speech === "bad") throw new ToolRejected("no bad words"); said.push(a.speech); return { ack: "ok" }; },
+    });
+    const { player } = soloAgent(new Scripted([call("speak", { speech: "x".repeat(50) }, 0), call("speak", { speech: "bad" }, 1), call("speak", { speech: "hi" }, 2)]));
+    const r = await player.act({ name: "t", observation: "go", tools: [speak], maxSteps: 4, fallback: () => null });
+    assert.equal(r.tool, "speak");
+    assert.deepEqual(said, ["hi"]);
+    const toolMsgs = player.messages.filter((m) => m.role === "tool").map((m) => m.content!);
+    assert.match(toolMsgs[0], /too long/);
+    assert.match(toolMsgs[1], /no bad words/);
+  });
+
+  it("refuses tools that were not granted", async () => {
+    const { player } = soloAgent(new Scripted([call("seer_inspect_player", { target: "X" }, 0), call("end", {}, 1)]));
+    const r = await player.act({ name: "t", observation: "go", tools: [end], maxSteps: 3, fallback: () => null });
+    assert.equal(r.tool, "end");
+    assert.match(player.messages.find((m) => m.role === "tool")!.content!, /not available/);
+  });
+
+  it("offers only terminal tools, required, on the last step", async () => {
+    const p = new Scripted([call("look", {}, 0), call("end", {}, 1)]);
+    await soloAgent(p).player.act({ name: "t", observation: "go", tools: [look, end], maxSteps: 2, fallback: () => null });
+    assert.deepEqual(p.seen, [{ tools: ["look", "end"], choice: "auto" }, { tools: ["end"], choice: "required" }]);
+  });
+
+  it("falls back when the budget runs out, keeping the session API-valid", async () => {
+    const { player } = soloAgent(new Scripted([call("look", {}, 0), call("look", {}, 1)]));
+    const r = await player.act({ name: "t", observation: "go", tools: [look], maxSteps: 2, fallback: () => "default" });
+    assert.equal(r.fallback, true);
+    assert.equal(r.value, "default");
+    const ids = new Set(player.messages.filter((m) => m.role === "tool").map((m) => m.tool_call_id));
+    for (const m of player.messages) for (const c of m.tool_calls ?? []) assert.ok(ids.has(c.id), `dangling tool call ${c.id}`);
+  });
+
+  it("falls back on provider errors", async () => {
+    const { player, events } = soloAgent(new Down());
+    const r = await player.act({ name: "t", observation: "go", tools: [end], maxSteps: 2, fallback: () => "fb" });
+    assert.equal(r.fallback, true);
+    assert.ok(events.some((e: any) => e.kind === "provider_error"));
+  });
+
+  it("aborts (does not fall back) when a replay drifts", async () => {
+    const { player } = soloAgent(new ReplayProvider("scripted", []));
+    await assert.rejects(player.act({ name: "t", observation: "go", tools: [end], maxSteps: 2, fallback: () => null }), ReplayDivergence);
+  });
+});
+
+describe("OpenAI-compatible provider", () => {
+  const fakeFetch = (respond: (body: any) => unknown, seen: any[] = []) =>
+    (async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      seen.push(body);
+      return new Response(JSON.stringify(respond(body)), { status: 200 });
+    }) as unknown as typeof fetch;
+
+  it("parses native tool calls and usage", async () => {
+    const p = new OpenAICompatProvider({ baseUrl: "http://x", apiKey: "k", model: "m", fetch: fakeFetch(() => ({
+      model: "m", usage: { prompt_tokens: 10, completion_tokens: 2, prompt_cache_hit_tokens: 4 },
+      choices: [{ message: { content: null, reasoning_content: "hmm", tool_calls: [{ id: "a", type: "function", function: { name: "speak", arguments: "{\"speech\":\"hi\"}" } }] } }],
+    })) });
+    const c = await p.complete([{ role: "user", content: "go" }], []);
+    assert.deepEqual([c.toolCalls[0].name, c.toolCalls[0].arguments], ["speak", { speech: "hi" }]);
+    assert.equal(c.usage.cachedTokens, 4);
+    assert.equal(c.reasoning, "hmm");
+  });
+
+  it("json mode flattens tool traffic and parses {tool,args}", async () => {
+    const seen: any[] = [];
+    const p = new OpenAICompatProvider({ baseUrl: "http://x", apiKey: "k", model: "m", toolMode: "json",
+      fetch: fakeFetch(() => ({ choices: [{ message: { content: "```json\n{\"tool\":\"speak\",\"args\":{\"speech\":\"hi\"}}\n```" } }] }), seen) });
+    const history: ChatMessage[] = [
+      { role: "user", content: "go" },
+      { role: "assistant", content: null, tool_calls: [{ id: "z", type: "function", function: { name: "look", arguments: "{}" } }] },
+      { role: "tool", tool_call_id: "z", name: "look", content: "{\"ok\":true}" },
+    ];
+    const c = await p.complete(history, [{ type: "function", function: { name: "speak", description: "say", parameters: {} } }]);
+    assert.equal(seen[0].tools, undefined);
+    assert.ok(seen[0].messages.every((m: ChatMessage) => m.role !== "tool"));
+    assert.deepEqual(c.toolCalls[0].arguments, { speech: "hi" });
+    assert.equal(c.message.tool_calls![0].function.name, "speak");
+  });
+
+  it("does not echo reasoning_content back unless asked", async () => {
+    const seen: any[] = [];
+    const p = new OpenAICompatProvider({ baseUrl: "http://x", apiKey: "k", model: "m", fetch: fakeFetch(() => ({ choices: [{ message: { content: "ok" } }] }), seen) });
+    await p.complete([{ role: "assistant", content: "a", reasoning_content: "secret" }], []);
+    assert.equal(seen[0].messages[0].reasoning_content, undefined);
+  });
+
+  it("does not retry client errors", async () => {
+    let n = 0;
+    const p = new OpenAICompatProvider({ baseUrl: "http://x", apiKey: "k", model: "m",
+      fetch: (async () => { n++; return new Response("bad key", { status: 401 }); }) as unknown as typeof fetch });
+    await assert.rejects(p.complete([{ role: "user", content: "go" }], []), /HTTP 401/);
+    assert.equal(n, 1);
+  });
+});
+
+describe("table", () => {
+  it("delivers private info only to its seat and never echoes a seat's own broadcast", () => {
+    const table = new Table({ seats: mockSeats(3), seed: 1 });
+    table.tell("1", "secret for 1");
+    table.broadcast("hello from 2", {}, "2");
+    assert.deepEqual(table.inbox("1"), ["(private) secret for 1", "hello from 2"]);
+    assert.deepEqual(table.inbox("2"), []);
+    assert.deepEqual(table.inbox("3"), ["hello from 2"]);
+    assert.deepEqual(table.inbox("1"), []);
+  });
+
+  it("runs a toy game end to end", async () => {
+    const { record } = await runGame(new HighCard(), mockSeats(4), { seed: 5 });
+    assert.equal(record.outcome.winners.length, 1);
+    assert.ok(record.events.some((e) => e.kind === "tool_call"));
+  });
+});
+
+describe("findLeaks (generic)", () => {
+  it("passes a correct game", async () => {
+    const report = await findLeaks(new HighCard(), mockSeats(4), 3);
+    assert.deepEqual(report, { leaks: [], undelivered: [] });
+  });
+  it("catches a game that leaks private info", async () => {
+    const report = await findLeaks(new LeakyHighCard(), mockSeats(3), 3);
+    assert.ok(report.leaks.length > 0);
+  });
+});
+
+describe("record / replay", () => {
+  it("replays a toy game identically", async () => {
+    const tape: CassetteEntry[] = [];
+    const seats = mockSeats(3).map((s) => ({ ...s, player: new LLMPlayer(new RecordingProvider(new MockProvider(s.name, 9), (e) => tape.push(e))) }));
+    const first = await runGame(new HighCard(), seats, { seed: 2 });
+    const replaySeats = mockSeats(3).map((s) => ({ ...s, player: new LLMPlayer(new ReplayProvider(s.name, tape)) }));
+    const again = await runGame(new HighCard(), replaySeats, { seed: 2 });
+    const strip = (r: typeof first) => r.record.events.filter((e) => e.kind === "info").map((e) => e.text);
+    assert.deepEqual(strip(again), strip(first));
+  });
+});

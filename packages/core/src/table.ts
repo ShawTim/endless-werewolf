@@ -1,0 +1,212 @@
+/**
+ * The Table: the only way a game talks to players.
+ *
+ *   tell(seat, text)        private info        -> visible to that seat only
+ *   broadcast(text)         public info         -> everyone
+ *   record(data)            moderator note      -> spectators only
+ *   ask(seat, spec)         one player acts
+ *   askAll(seats, spec)     simultaneous, secret acts (e.g. a vote)
+ *   floor(opts)             floor-bidding discussion (raise_hand / stay_quiet each round)
+ *
+ * Info reaches a player through its inbox: when the table next asks that
+ * player to act, every info event it may see since its last act is prepended
+ * to the observation. Hence what a player can know is fully determined by the
+ * event log, which makes information isolation testable for any game.
+ */
+import { LLMPlayer, tool, type ActResult, type Player, type Tool } from "./agent.ts";
+import { EventLog, canSee, type GameEvent, type SeatId, type Visibility } from "./events.ts";
+import { Rng } from "./rng.ts";
+import { t } from "./schema.ts";
+
+export interface SeatSpec {
+  id: SeatId;
+  name: string;
+  player: Player;
+  meta?: Record<string, unknown>;
+}
+
+export interface AskSpec {
+  name: string;
+  prompt: string;
+  tools: Tool[];
+  fallback: () => unknown;
+  maxSteps?: number;
+}
+
+export interface Bid { urgency: number; intent: string }
+
+export interface FloorOptions {
+  /** Seats allowed to bid this round. */
+  eligible: () => SeatId[];
+  /** Stop after this many turns in which someone actually spoke. */
+  maxTurns: number;
+  /** A silent round ends the discussion only once this many turns happened. */
+  minTurnsBeforeQuietEnd?: number;
+  /** Consecutive silent rounds that always end the discussion. */
+  quietRoundsToEnd?: number;
+  bidPrompt: (seat: SeatId, round: number) => string;
+  /** Score adjustment, e.g. right-of-reply bonus or repeat-speaker penalty. */
+  bonus?: (seat: SeatId, ctx: { lastSpeaker: SeatId | null }) => number;
+  bidMaxSteps?: number;
+  /** Give `seat` the floor. Resolve true if it spoke (false = passed). */
+  take: (seat: SeatId, bid: Bid, round: number) => Promise<boolean>;
+}
+
+class Semaphore {
+  private active = 0;
+  private readonly waiters: (() => void)[] = [];
+  private readonly limit: number;
+  constructor(limit: number) {
+    this.limit = limit;
+  }
+  async run<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.active >= this.limit) await new Promise<void>((r) => this.waiters.push(r));
+    this.active++;
+    try {
+      return await fn();
+    } finally {
+      this.active--;
+      this.waiters.shift()?.();
+    }
+  }
+}
+
+export class Table {
+  readonly log: EventLog;
+  readonly rng: Rng;
+  readonly seats: SeatSpec[];
+  private readonly cursors = new Map<SeatId, number>();
+  private readonly sem: Semaphore;
+
+  constructor(opts: { seats: SeatSpec[]; seed: number | string; concurrency?: number; clock?: () => number }) {
+    if (new Set(opts.seats.map((s) => s.id)).size !== opts.seats.length) throw new Error("seat ids must be unique");
+    this.seats = opts.seats;
+    this.rng = new Rng(opts.seed);
+    this.log = new EventLog(opts.clock);
+    this.sem = new Semaphore(opts.concurrency ?? 6);
+    for (const s of this.seats) this.cursors.set(s.id, 0);
+  }
+
+  // -- seats ---------------------------------------------------------------
+  get ids(): SeatId[] { return this.seats.map((s) => s.id); }
+  seat(id: SeatId): SeatSpec {
+    const s = this.seats.find((x) => x.id === id);
+    if (!s) throw new Error(`no seat ${id}`);
+    return s;
+  }
+  name(id: SeatId): string { return this.seat(id).name; }
+  idOf(name: string): SeatId {
+    const s = this.seats.find((x) => x.name === name);
+    if (!s) throw new Error(`no seat named ${name}`);
+    return s.id;
+  }
+  others(id: SeatId): SeatId[] { return this.ids.filter((x) => x !== id); }
+  otherNames(id: SeatId): string[] { return this.others(id).map((x) => this.name(x)); }
+
+  // -- information -----------------------------------------------------------
+  phase(name: string, text?: string): void {
+    this.log.phase = name;
+    this.log.append({ kind: "phase", visibility: "public", text: text ?? name, data: { phase: name } });
+  }
+
+  tell(to: SeatId | readonly SeatId[], text: string, data?: Record<string, unknown>): GameEvent {
+    const seats = typeof to === "string" ? [to] : [...to];
+    return this.log.append({ kind: "info", visibility: seats, text, data });
+  }
+
+  broadcast(text: string, data?: Record<string, unknown>, actor?: SeatId): GameEvent {
+    return this.log.append({ kind: "info", visibility: "public", text, data, actor });
+  }
+
+  record(data: Record<string, unknown>, opts: { text?: string; visibility?: Visibility; actor?: SeatId } = {}): GameEvent {
+    return this.log.append({ kind: "game", visibility: opts.visibility ?? "gm", data, text: opts.text, actor: opts.actor });
+  }
+
+  /** Pending info for a seat since its last act (advances its cursor). */
+  inbox(seat: SeatId): string[] {
+    const from = this.cursors.get(seat) ?? 0;
+    const lines = this.log.events.slice(from)
+      .filter((e) => e.kind === "info" && e.actor !== seat && canSee(e.visibility, seat) && e.text)
+      .map((e) => (e.visibility === "public" ? e.text! : `(private) ${e.text}`));
+    this.cursors.set(seat, this.log.events.length);
+    return lines;
+  }
+
+  traceFor(seat: SeatId) {
+    return (kind: GameEvent["kind"], data: Record<string, unknown>, visibility?: Visibility) =>
+      void this.log.append({ kind, actor: seat, visibility: visibility ?? [seat], data });
+  }
+
+  // -- acting ----------------------------------------------------------------
+  ask(seat: SeatId, spec: AskSpec): Promise<ActResult> {
+    return this.sem.run(() => {
+      const news = this.inbox(seat);
+      const observation = (news.length ? `Since your last turn:\n${news.map((l) => `- ${l}`).join("\n")}\n\n` : "") + spec.prompt;
+      return this.seat(seat).player.act({
+        name: spec.name, observation, tools: spec.tools, maxSteps: spec.maxSteps ?? 4, fallback: spec.fallback,
+      });
+    });
+  }
+
+  askAll(seats: readonly SeatId[], spec: (seat: SeatId) => AskSpec): Promise<ActResult[]> {
+    return Promise.all(seats.map((s) => this.ask(s, spec(s))));
+  }
+
+  async floor(o: FloorOptions): Promise<{ rounds: number; turns: number }> {
+    let quiet = 0;
+    let turns = 0;
+    let round = 0;
+    let lastSpeaker: SeatId | null = null;
+    while (turns < o.maxTurns) {
+      round++;
+      const eligible = o.eligible();
+      if (!eligible.length) break;
+      const bids = new Map<SeatId, Bid>();
+      await this.askAll(eligible, (seat) => ({
+        name: `bid:r${round}`,
+        prompt: o.bidPrompt(seat, round),
+        maxSteps: o.bidMaxSteps ?? 2,
+        fallback: () => null,
+        tools: [
+          tool({
+            name: "raise_hand",
+            description: "Ask for the floor. urgency 1-10 (10 = you must answer an accusation or reveal something now). " +
+              "intent = what you plan to say (private; only the moderator sees it).",
+            params: t.object({ urgency: t.int(1, 10), intent: t.str({ max: 200 }) }),
+            terminal: true,
+            handler: (a) => { bids.set(seat, a); return { ack: "hand raised" }; },
+          }),
+          tool({
+            name: "stay_quiet",
+            description: "Let others talk this round.",
+            params: t.object({ thought: t.str({ max: 200 }) }, { optional: ["thought"] }),
+            terminal: true,
+            handler: () => ({ ack: "you stay quiet this round" }),
+          }),
+        ],
+      }));
+      const scored = eligible.filter((s) => bids.has(s))
+        .map((s) => ({ s, score: bids.get(s)!.urgency + (o.bonus?.(s, { lastSpeaker }) ?? 0) + this.rng.next() * 0.01 }));
+      this.record({ type: "floor_bids", round, bids: Object.fromEntries(eligible.filter((s) => bids.has(s)).map((s) => [s, bids.get(s)!.urgency])) });
+      if (!scored.length) {
+        quiet++;
+        if (quiet >= (o.quietRoundsToEnd ?? 2) || turns >= (o.minTurnsBeforeQuietEnd ?? 0)) break;
+        continue;
+      }
+      quiet = 0;
+      const winner = scored.reduce((a, b) => (b.score > a.score ? b : a));
+      this.record({ type: "floor_granted", round, seat: winner.s, score: Math.round(winner.score * 100) / 100 });
+      const spoke = await o.take(winner.s, bids.get(winner.s)!, round);
+      if (spoke) {
+        turns++;
+        lastSpeaker = winner.s;
+      }
+    }
+    return { rounds: round, turns };
+  }
+}
+
+/** Convenience: seat an LLM agent per provider. */
+export function llmSeat(id: SeatId, name: string, provider: ConstructorParameters<typeof LLMPlayer>[0], meta?: Record<string, unknown>): SeatSpec {
+  return { id, name, player: new LLMPlayer(provider), meta };
+}

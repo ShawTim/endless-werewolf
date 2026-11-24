@@ -1,0 +1,11 @@
+{
+  "name": "@agent-table/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Game-agnostic runtime for LLM agents at a game table: tools, sessions, visibility-scoped event log, record/replay.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "license": "MIT"
+}

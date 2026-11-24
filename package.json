@@ -1,0 +1,24 @@
+{
+  "name": "agent-table-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "Agent Table (working name): an open-source harness for LLM agents playing multiplayer hidden-information games.",
+  "workspaces": [
+    "packages/*",
+    "games/*"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test",
+    "werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  },
+  "license": "MIT"
+}

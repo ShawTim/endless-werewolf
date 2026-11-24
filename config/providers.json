@@ -1,0 +1,37 @@
+{
+  "deepseek": {
+    "type": "openai",
+    "baseUrlEnv": "DEEPSEEK_BASE_URL",
+    "baseUrl": "https://api.deepseek.com",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "modelEnv": "DEEPSEEK_MODEL",
+    "model": "deepseek-chat",
+    "toolMode": "native",
+    "temperature": 0.9,
+    "maxTokens": 1200
+  },
+  "hydrogen": {
+    "type": "openai",
+    "baseUrlEnv": "HYDROGEN_BASE_URL",
+    "apiKeyEnv": "HYDROGEN_API_KEY",
+    "modelEnv": "HYDROGEN_MODEL",
+    "toolMode": "native",
+    "temperature": 0.9,
+    "maxTokens": 1200
+  },
+  "translator": {
+    "type": "openai",
+    "baseUrlEnv": "DEEPSEEK_BASE_URL",
+    "baseUrl": "https://api.deepseek.com",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "modelEnv": "TRANSLATOR_MODEL",
+    "model": "deepseek-chat",
+    "toolMode": "native",
+    "temperature": 0.2,
+    "maxTokens": 8000,
+    "timeoutMs": 240000
+  },
+  "mock": {
+    "type": "mock"
+  }
+}

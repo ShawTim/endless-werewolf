@@ -1,0 +1,13 @@
+{
+  "name": "@agent-table/werewolf",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "One Night Ultimate Werewolf for Agent Table: night roles, floor-bidding debate, secret vote.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-table/core": "0.1.0"
+  },
+  "license": "MIT"
+}

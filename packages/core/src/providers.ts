@@ -1,0 +1,398 @@
+/**
+ * LLM providers. One internal protocol: OpenAI-style chat messages in, a
+ * `Completion` (assistant message + parsed tool calls + usage) out.
+ *
+ *  - OpenAICompatProvider  any /chat/completions endpoint, via `fetch`
+ *                          (works in Node 18+ and in the browser).
+ *                          toolMode "native" = function calling,
+ *                          toolMode "json"   = tools described in the prompt,
+ *                                              model replies {"tool","args"}.
+ *  - MockProvider          deterministic schema-driven fake agent (offline).
+ *  - RecordingProvider / ReplayProvider   cassette record & strict replay.
+ */
+import { Rng, hashHex } from "./rng.ts";
+import type { JsonSchema } from "./schema.ts";
+
+export const TERMINAL_MARK = "[ENDS TURN]";
+
+export interface ChatToolCall { id: string; type: "function"; function: { name: string; arguments: string } }
+export interface ChatMessage {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string | null;
+  tool_calls?: ChatToolCall[];
+  tool_call_id?: string;
+  name?: string;
+  reasoning_content?: string;
+}
+export interface ToolSchema { type: "function"; function: { name: string; description: string; parameters: JsonSchema } }
+export type ToolChoice = "auto" | "required";
+
+export interface ToolCall { id: string; name: string; arguments: Record<string, unknown> | null; raw: string }
+export interface Usage { promptTokens: number; completionTokens: number; cachedTokens: number }
+export interface Completion {
+  message: ChatMessage;
+  toolCalls: ToolCall[];
+  text: string;
+  reasoning: string;
+  usage: Usage;
+  latencyMs: number;
+  model: string;
+}
+
+export interface Provider {
+  readonly label: string;
+  readonly model: string;
+  complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice?: ToolChoice): Promise<Completion>;
+}
+
+export class ProviderError extends Error {
+  override name = "ProviderError";
+}
+
+/** Not a ProviderError on purpose: a drifting replay must abort the game, never fall back. */
+export class ReplayDivergence extends Error {
+  override name = "ReplayDivergence";
+}
+
+export const zeroUsage = (): Usage => ({ promptTokens: 0, completionTokens: 0, cachedTokens: 0 });
+
+export function requestDigest(messages: ChatMessage[], tools: ToolSchema[]): string {
+  return hashHex(JSON.stringify({ m: messages, t: tools.map((x) => x.function.name) }));
+}
+
+function parseArgs(raw: unknown): Record<string, unknown> | null {
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw as Record<string, unknown>;
+  if (typeof raw !== "string" || !raw.trim()) return {};
+  try {
+    const v = JSON.parse(raw);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function extractJsonObject(text: string): Record<string, unknown> | null {
+  const cleaned = (text ?? "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  const attempt = (s: string) => {
+    try {
+      const v = JSON.parse(s);
+      return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const direct = attempt(cleaned);
+  if (direct) return direct;
+  const a = cleaned.indexOf("{");
+  const b = cleaned.lastIndexOf("}");
+  return a !== -1 && b > a ? attempt(cleaned.slice(a, b + 1)) : null;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------------------------------------------------------------------
+// OpenAI-compatible
+// ---------------------------------------------------------------------------
+
+export interface OpenAICompatOptions {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  label?: string;
+  toolMode?: "native" | "json";
+  temperature?: number | null;
+  maxTokens?: number | null;
+  timeoutMs?: number;
+  maxRetries?: number;
+  extraBody?: Record<string, unknown>;
+  /** Some reasoning endpoints need reasoning_content echoed back inside a tool loop. */
+  sendReasoningBack?: boolean;
+  fetch?: typeof fetch;
+}
+
+export class OpenAICompatProvider implements Provider {
+  readonly label: string;
+  readonly model: string;
+  readonly toolMode: "native" | "json";
+  private readonly o: OpenAICompatOptions;
+
+  constructor(o: OpenAICompatOptions) {
+    if (!o.baseUrl || !o.apiKey || !o.model) throw new ProviderError(`provider ${o.label ?? o.model ?? "?"} needs baseUrl, apiKey and model`);
+    this.o = o;
+    this.label = o.label ?? o.model;
+    this.model = o.model;
+    this.toolMode = o.toolMode ?? "native";
+  }
+
+  /** Exposed for tests: the raw HTTP call. */
+  async post(body: Record<string, unknown>): Promise<any> {
+    const url = this.o.baseUrl.replace(/\/+$/, "") + "/chat/completions";
+    const doFetch = this.o.fetch ?? fetch;
+    let last: Error | null = null;
+    const retries = this.o.maxRetries ?? 4;
+    for (let attempt = 0; attempt < retries; attempt++) {
+      try {
+        const res = await doFetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.o.apiKey}` },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(this.o.timeoutMs ?? 120_000),
+        });
+        if (res.ok) return await res.json();
+        const detail = (await res.text()).slice(0, 500);
+        last = new ProviderError(`HTTP ${res.status} from ${this.label}: ${detail}`);
+        if (![408, 409, 429, 500, 502, 503, 504].includes(res.status)) throw last;
+      } catch (e) {
+        if (e instanceof ProviderError && !/^HTTP (408|409|429|5\d\d)/.test(e.message)) throw e;
+        last = e instanceof ProviderError ? e : new ProviderError(`network error from ${this.label}: ${(e as Error).message}`);
+      }
+      await sleep(Math.min(30_000, 2 ** attempt * 1000 + Math.random() * 1000));
+    }
+    throw last ?? new ProviderError("request failed");
+  }
+
+  private clean(messages: ChatMessage[]): ChatMessage[] {
+    return messages.map((m) => {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(m)) if (v !== undefined && v !== null || k === "content") out[k] = v;
+      if (!this.o.sendReasoningBack) delete out.reasoning_content;
+      return out as unknown as ChatMessage;
+    });
+  }
+
+  private jsonModeHistory(messages: ChatMessage[], tools: ToolSchema[], choice: ToolChoice): ChatMessage[] {
+    const lines = ["You act ONLY by calling tools. Available tools:"];
+    for (const { function: fn } of tools) lines.push(`- ${fn.name}: ${fn.description}\n  args schema: ${JSON.stringify(fn.parameters)}`);
+    lines.push('Reply with exactly ONE JSON object and nothing else: {"tool": "<tool name>", "args": {...}}');
+    if (choice === "required") lines.push("You MUST call one of the tools now.");
+    const out: ChatMessage[] = [];
+    for (const m of this.clean(messages)) {
+      if (m.role === "assistant" && m.tool_calls?.length) {
+        const fn = m.tool_calls[0].function;
+        out.push({ role: "assistant", content: JSON.stringify({ tool: fn.name, args: parseArgs(fn.arguments) ?? {} }) });
+      } else if (m.role === "tool") {
+        out.push({ role: "user", content: `TOOL RESULT (${m.name ?? "tool"}):\n${m.content}` });
+      } else {
+        out.push({ role: m.role, content: m.content ?? "" });
+      }
+    }
+    out.push({ role: "system", content: lines.join("\n") });
+    return out;
+  }
+
+  async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
+    const body: Record<string, unknown> = { model: this.model };
+    if (this.o.temperature !== null) body.temperature = this.o.temperature ?? 0.9;
+    if (this.o.maxTokens !== null) body.max_tokens = this.o.maxTokens ?? 1200;
+    if (this.toolMode === "native") {
+      body.messages = this.clean(messages);
+      if (tools.length) { body.tools = tools; body.tool_choice = toolChoice; }
+    } else {
+      body.messages = this.jsonModeHistory(messages, tools, toolChoice);
+    }
+    Object.assign(body, this.o.extraBody ?? {});
+
+    const started = Date.now();
+    const payload = await this.post(body);
+    const latencyMs = Date.now() - started;
+    const msg = payload?.choices?.[0]?.message;
+    if (!msg) throw new ProviderError(`unexpected response shape: ${JSON.stringify(payload).slice(0, 300)}`);
+
+    const text: string = msg.content ?? "";
+    const reasoning: string = msg.reasoning_content ?? msg.reasoning ?? "";
+    let toolCalls: ToolCall[] = [];
+    let message: ChatMessage;
+    if (this.toolMode === "native") {
+      toolCalls = (msg.tool_calls ?? []).map((tc: any, i: number) => {
+        const raw = tc.function?.arguments ?? "";
+        return { id: tc.id ?? `call_${i}`, name: tc.function?.name ?? "", arguments: parseArgs(raw), raw: typeof raw === "string" ? raw : JSON.stringify(raw) };
+      });
+      message = { role: "assistant", content: text || null, ...(msg.tool_calls?.length ? { tool_calls: msg.tool_calls } : {}) };
+    } else {
+      const obj = extractJsonObject(text);
+      message = { role: "assistant", content: text };
+      if (obj && typeof obj.tool === "string") {
+        const args = obj.args && typeof obj.args === "object" && !Array.isArray(obj.args) ? (obj.args as Record<string, unknown>) : {};
+        const id = `json_${hashHex(text).slice(0, 8)}`;
+        const raw = JSON.stringify(args);
+        toolCalls = [{ id, name: obj.tool, arguments: args, raw }];
+        message = { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: obj.tool, arguments: raw } }] };
+      }
+    }
+    if (reasoning) message.reasoning_content = reasoning;
+    const u = payload.usage ?? {};
+    return {
+      message, toolCalls, text, reasoning, latencyMs, model: payload.model ?? this.model,
+      usage: {
+        promptTokens: u.prompt_tokens ?? 0,
+        completionTokens: u.completion_tokens ?? 0,
+        cachedTokens: u.prompt_cache_hit_tokens ?? u.prompt_tokens_details?.cached_tokens ?? 0,
+      },
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mock: a dull but well-formed agent
+// ---------------------------------------------------------------------------
+
+const INFO_PREFERENCE = new Set(["claims_board", "review_transcript", "notebook_write", "my_private_info"]);
+const TERMINAL_PREFERENCE: Record<string, number> = { speak: 0.8, raise_hand: 0.75 };
+const PROSE_KEYS = new Set(["speech", "quote", "text", "thought", "intent", "lesson", "reason", "note"]);
+const WORDS = ("night table card claim seer robber swap vote doubt story timeline quiet loud trust wolf village center " +
+  "minion tanner pressure alibi contradiction hunch evidence bluff motive silence accusation defense answer question " +
+  "pattern risk odds gut theory record dice bid face").split(" ");
+
+export class MockProvider implements Provider {
+  readonly label: string;
+  readonly model: string;
+  private readonly rng: Rng;
+  private calls = 0;
+
+  constructor(label: string, seed: number | string = 0, model = "mock") {
+    this.label = label;
+    this.model = model;
+    this.rng = new Rng(`${seed}:${label}`);
+  }
+
+  private value(key: string, s: JsonSchema): unknown {
+    const rng = this.rng;
+    const types = Array.isArray(s.type) ? s.type : [s.type];
+    if (s.enum) {
+      const opts = s.enum.filter((v) => v !== null);
+      return rng.pick(opts.length ? opts : s.enum);
+    }
+    if (types.includes("object")) {
+      const out: Record<string, unknown> = {};
+      const req = new Set(s.required ?? []);
+      for (const [k, v] of Object.entries(s.properties ?? {})) if (req.has(k) || rng.next() < 0.6) out[k] = this.value(k, v);
+      return out;
+    }
+    if (types.includes("array")) {
+      const items = s.items ?? {};
+      const n = s.minItems ?? 1;
+      if (items.enum && s.uniqueItems) return rng.sample(items.enum, n);
+      return Array.from({ length: n }, () => this.value(key, items));
+    }
+    if (types.includes("integer")) return rng.int(s.minimum ?? 0, s.maximum ?? 100);
+    if (types.includes("boolean")) return rng.next() < 0.5;
+    if (types.includes("string")) return PROSE_KEYS.has(key) ? `(mock ${key}) ${rng.sample(WORDS, 12).join(" ")}.` : `${key}-${rng.int(1, 99)}`;
+    return null;
+  }
+
+  async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
+    this.calls++;
+    let stepsThisAct = 0;
+    for (let i = messages.length - 1; i >= 0 && messages[i].role !== "user"; i--) if (messages[i].role === "assistant") stepsThisAct++;
+    const fns = tools.map((x) => x.function);
+    const terminal = fns.filter((f) => f.description.startsWith(TERMINAL_MARK));
+    const info = fns.filter((f) => !terminal.includes(f) && INFO_PREFERENCE.has(f.name));
+    let fn: (typeof fns)[number];
+    if (stepsThisAct === 0 && info.length && toolChoice !== "required" && this.rng.next() < 0.6) {
+      fn = this.rng.pick(info);
+    } else {
+      const pool = terminal.length ? terminal : fns;
+      const preferred = pool.find((f) => f.name in TERMINAL_PREFERENCE);
+      if (preferred && pool.length > 1) {
+        fn = this.rng.next() < TERMINAL_PREFERENCE[preferred.name] ? preferred : this.rng.pick(pool.filter((f) => f !== preferred));
+      } else {
+        fn = this.rng.pick(pool);
+      }
+    }
+    const args = (this.value("args", fn.parameters) ?? {}) as Record<string, unknown>;
+    const id = `mock_${this.label.replace(/\W+/g, "_")}_${this.calls}`;
+    const raw = JSON.stringify(args);
+    const chars = messages.reduce((n, m) => n + (m.content?.length ?? 0), 0);
+    return {
+      message: { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: fn.name, arguments: raw } }] },
+      toolCalls: [{ id, name: fn.name, arguments: args, raw }],
+      text: "", reasoning: "", latencyMs: 0, model: this.model,
+      usage: { promptTokens: Math.round(chars / 4), completionTokens: Math.round(raw.length / 4), cachedTokens: 0 },
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Record / replay
+// ---------------------------------------------------------------------------
+
+export interface CassetteEntry { agent: string; digest: string; completion: Completion }
+
+export class RecordingProvider implements Provider {
+  readonly label: string;
+  readonly model: string;
+  private readonly inner: Provider;
+  private readonly sink: (e: CassetteEntry) => void;
+
+  constructor(inner: Provider, sink: (e: CassetteEntry) => void) {
+    this.inner = inner;
+    this.sink = sink;
+    this.label = inner.label;
+    this.model = inner.model;
+  }
+
+  async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
+    const digest = requestDigest(messages, tools);
+    const completion = await this.inner.complete(messages, tools, toolChoice);
+    this.sink({ agent: this.label, digest, completion });
+    return completion;
+  }
+}
+
+export class ReplayProvider implements Provider {
+  readonly label: string;
+  readonly model: string;
+  private readonly entries: CassetteEntry[];
+  private readonly strict: boolean;
+  private index = 0;
+
+  constructor(label: string, entries: CassetteEntry[], strict = true) {
+    this.label = label;
+    this.strict = strict;
+    this.entries = entries.filter((e) => e.agent === label);
+    this.model = this.entries[0]?.completion.model ?? "replay";
+  }
+
+  async complete(messages: ChatMessage[], tools: ToolSchema[]): Promise<Completion> {
+    const entry = this.entries[this.index];
+    if (!entry) throw new ReplayDivergence(`cassette exhausted for ${this.label} at call ${this.index}`);
+    this.index++;
+    if (this.strict && entry.digest !== requestDigest(messages, tools)) {
+      throw new ReplayDivergence(`${this.label} call ${this.index - 1}: request differs from the recording`);
+    }
+    return structuredClone(entry.completion);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Profiles (providers.json)
+// ---------------------------------------------------------------------------
+
+export interface ProviderProfile {
+  type?: "openai" | "mock";
+  baseUrl?: string; baseUrlEnv?: string;
+  apiKey?: string; apiKeyEnv?: string;
+  model?: string; modelEnv?: string;
+  toolMode?: "native" | "json";
+  temperature?: number | null;
+  maxTokens?: number | null;
+  timeoutMs?: number;
+  extraBody?: Record<string, unknown>;
+  sendReasoningBack?: boolean;
+}
+
+export function buildProvider(name: string, profiles: Record<string, ProviderProfile>, label: string,
+  env: Record<string, string | undefined> = {}, seed: number | string = 0): Provider {
+  const p = profiles[name];
+  if (!p) throw new ProviderError(`unknown provider profile "${name}"; known: ${Object.keys(profiles).join(", ")}`);
+  if (p.type === "mock") return new MockProvider(label, seed, p.model ?? `mock-${name}`);
+  const pick = (key: "baseUrl" | "apiKey" | "model") => {
+    const envName = p[`${key}Env` as const];
+    return (envName ? env[envName] : undefined) || p[key] || "";
+  };
+  return new OpenAICompatProvider({
+    baseUrl: pick("baseUrl"), apiKey: pick("apiKey"), model: pick("model"), label,
+    toolMode: p.toolMode, temperature: p.temperature, maxTokens: p.maxTokens, timeoutMs: p.timeoutMs,
+    extraBody: p.extraBody, sendReasoningBack: p.sendReasoningBack,
+  });
+}

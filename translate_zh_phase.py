@@ -140,28 +140,52 @@ def _call_translator_openclaw(prompt: str) -> str:
     return (result[0].get("text") or "").strip()
 
 
-_TRANSLATOR = None
+def _load_dotenv() -> None:
+    env_path = WORKSPACE / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export "):].strip()
+        os.environ.setdefault(key, value.strip().strip("'\""))
 
 
-def _call_translator_harness(prompt: str) -> str:
-    """Call the 'translator' profile from harness/providers.json (OpenAI-compatible)."""
-    global _TRANSLATOR
-    if _TRANSLATOR is None:
-        from harness.providers import build_provider, load_dotenv
-        load_dotenv(WORKSPACE / ".env")
-        profiles = json.loads((WORKSPACE / "harness" / "providers.json").read_text(encoding="utf-8"))
-        _TRANSLATOR = build_provider(os.environ.get("WEREWOLF_TRANSLATOR_PROFILE", "translator"),
-                                     profiles, label="translator")
-    completion = _TRANSLATOR.complete([{"role": "user", "content": prompt}], tools=[])
-    return (completion.text or "").strip()
+def _call_translator_http(prompt: str) -> str:
+    """Call the 'translator' profile of config/providers.json (any OpenAI-compatible endpoint)."""
+    import urllib.request
+
+    _load_dotenv()
+    profiles = json.loads((WORKSPACE / "config" / "providers.json").read_text(encoding="utf-8"))
+    profile = profiles[os.environ.get("WEREWOLF_TRANSLATOR_PROFILE", "translator")]
+
+    def pick(key: str) -> str:
+        env_name = profile.get(f"{key}Env")
+        return (os.environ.get(env_name, "") if env_name else "") or profile.get(key, "")
+
+    base_url, api_key, model = pick("baseUrl"), pick("apiKey"), pick("model")
+    if not (base_url and api_key and model):
+        raise RuntimeError("translator profile needs baseUrl, apiKey and model (see .env.example)")
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+            "temperature": profile.get("temperature", 0.2), "max_tokens": profile.get("maxTokens", 8000)}
+    req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", method="POST",
+                                 data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
+    with urllib.request.urlopen(req, timeout=profile.get("timeoutMs", 240000) / 1000) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    return (payload["choices"][0]["message"].get("content") or "").strip()
 
 
 def _call_translator(prompt: str) -> str:
-    """Translate via the harness provider (default) or openclaw (WEREWOLF_TRANSLATOR=openclaw)."""
+    """Translate via an OpenAI-compatible endpoint (default) or openclaw (WEREWOLF_TRANSLATOR=openclaw)."""
     try:
         if os.environ.get("WEREWOLF_TRANSLATOR") == "openclaw":
             return _call_translator_openclaw(prompt)
-        return _call_translator_harness(prompt)
+        return _call_translator_http(prompt)
     except Exception as e:
         print(f"[translate_zh] LLM call error: {e}")
         return ""

@@ -74,36 +74,47 @@ state_manager.py         game directories, manifests, counters
 run_full_game.py         orchestrates the full pipeline
 ```
 
-This legacy pipeline runs on the **OpenClaw platform**. Games from `game_000010` on are produced by the standalone agent harness below.
+This legacy pipeline runs on the **OpenClaw platform**. Games from `game_000010` on are produced by Agent Table, described below.
 
 ---
 
-## Agent Harness (standalone, no OpenClaw)
+## Agent Table (standalone harness, no OpenClaw)
 
-`harness/` is a zero-dependency (stdlib only, Python 3.9+) multi-agent runtime. Every player is an **agent**, not a single prompt:
+Games from `game_000010` on are produced by **Agent Table** (working name): an open-source, game-agnostic harness for LLM agents playing multiplayer hidden-information games. TypeScript, zero runtime dependencies, runs in Node 22+ and in the browser (`fetch` only).
 
-- **Persistent session** for the whole game, plus a private notebook.
-- **Tools via function calling**, granted per act by the game master. A Villager never sees `seer_inspect_player`; info tools (`my_private_info`, `review_transcript`, `claims_board`, `notebook_write/read`) can be used before the turn-ending tool (`speak`, `pass_turn`, `raise_hand`, `cast_vote`, `give_interview` …).
-- **Agent loop with guardrails**: schema-validated arguments, rejected calls fed back so the model self-corrects (non-English speech, near-duplicate speech, illegal targets), a step budget, terminal-only tools on the last step, and marked fallbacks.
-- **Floor bidding**: each round every agent bids for the floor concurrently (`raise_hand` urgency 1-10 / `stay_quiet`); anyone just accused gets a right-of-reply bonus.
-- **Information isolation**: agents only learn their dealt card and their own night results. They never see their *current* card unless their own action revealed it.
-- **Observability**: `agent_trace.json` logs every model call (latency, tokens, reasoning if the model returns it) and every tool call.
-- **Record / replay**: `--record` writes `cassette.jsonl`; `--replay` re-runs the game byte-for-byte offline (strict mode aborts on drift).
-- **Providers**: any OpenAI-compatible `/chat/completions` endpoint, with `native` function calling or a `json` fallback mode (`harness/providers.json`, keys from `.env`, see `.env.example`).
+- **Agents, not prompts.** Each player has a persistent session, a private notebook, and tools via function calling. The game grants tools per act, so a Villager never sees `seer_inspect_player`.
+- **Table primitives** for game authors: `tell` (private), `broadcast` (public), `record` (spectators), `ask`, `askAll` (simultaneous, secret), and `floor` (floor-bidding discussion with `raise_hand` / `stay_quiet`).
+- **Visibility-scoped event log** (`events.jsonl`). Every event says who may see it. Agents only receive the `info` events they may see plus their own tool results, so information isolation can be tested generically: `findLeaks(game, seats)` plants a canary per seat and fails if anyone else ever sees it.
+- **Guardrails.** Arguments are schema-validated, and rejected calls are fed back so the model self-corrects (non-English speech, near-duplicate speech, illegal targets). Each act has a step budget, only terminal tools are offered on the last step, and fallbacks are explicit and marked.
+- **Record / replay.** `--record` writes `cassette.jsonl`; `--replay` re-runs the game byte-for-byte offline, and strict mode aborts on drift.
+- **Providers.** Any OpenAI-compatible `/chat/completions` endpoint, with `native` function calling or a `json` fallback mode. Profiles live in `config/providers.json`; keys come from `.env` (see `.env.example`).
 
 ```bash
-python3 -m harness.run --mock --out /tmp/ww                 # offline mock game
-python3 -m harness.run --roster data/rosters/hydrogen-vs-deepseek.json --record --post
-python3 scripts/test_harness.py                             # leak, replay, loop, provider tests
+npm install
+npm run check                                     # typecheck + offline tests
+npm run werewolf -- --mock --out /tmp/ww          # offline mock game
+npm run werewolf -- --record --post               # real game: data/rosters/hydrogen-vs-deepseek.json
+npm run werewolf -- --replay data/games/game_000010/cassette.jsonl --out /tmp/replay
 ```
 
 ```
-harness/schema.py      JSON-schema subset validator for tool args
-harness/providers.py   OpenAI-compatible (native/json tools), mock, record, replay
-harness/agent.py       Tool, Agent loop, Tracer
-harness/gm.py          game master: night tools, floor bidding, vote, postgame, output writer
-harness/run.py         CLI
+packages/core/src/
+  schema.ts      typed tool-arg builders (t.object, t.oneOf …) + validator
+  providers.ts   OpenAI-compatible (native/json tools), mock, record, replay
+  agent.ts       Tool, Player interface, LLMPlayer (the agent loop)
+  events.ts      visibility-scoped event log
+  table.ts       tell / broadcast / ask / askAll / floor
+  game.ts        Game interface + runGame
+  testing.ts     findLeaks (generic canary leak test)
+  node/          .env + cassette file helpers (Node only)
+games/werewolf/src/
+  rules.ts       ONUW rules (port of night_phase.py / resolve_phase.py)
+  game.ts        the Werewolf game on Agent Table
+  export.ts      legacy JSON files for the replay site + events.jsonl
+  cli.ts         runner
 ```
+
+Tagging and the Chinese translation are still the Python post-processing steps (`--post`); translation calls the `translator` profile over HTTP.
 
 ---
 

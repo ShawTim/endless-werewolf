@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import {
+  LLMPlayer, MockProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider, ToolRejected,
+  findLeaks, runGame,
+  type CassetteEntry, type Completion, type Provider, type SeatSpec,
+} from "@agent-table/core";
+import { Werewolf, similarity, type WerewolfOptions } from "../src/index.ts";
+import { nightResult } from "../src/export.ts";
+
+const ROOT = new URL("../../../", import.meta.url);
+const profiles = JSON.parse(readFileSync(new URL("data/players.json", ROOT), "utf8"));
+const roles = JSON.parse(readFileSync(new URL("data/roles_pool.json", ROOT), "utf8"));
+
+const seatsWith = (make: (name: string) => Provider): SeatSpec[] =>
+  profiles.map((p: { id: string; name: string }) => ({ id: p.id, name: p.name, player: new LLMPlayer(make(p.name)), meta: { model: "mock" } }));
+const mockSeats = (seed = 1) => seatsWith((n) => new MockProvider(n, seed));
+const game = (o: Partial<WerewolfOptions> = {}) => new Werewolf({ profiles, roles, gameId: "game_test", ...o });
+
+class Down implements Provider {
+  readonly label = "down";
+  readonly model = "down";
+  async complete(): Promise<Completion> { throw new ProviderError("endpoint unreachable"); }
+}
+
+describe("werewolf", () => {
+  it("plays a full mock game and produces the legacy schema", async () => {
+    const { record } = await runGame(game(), mockSeats(), { seed: 3 });
+    const r = record.outcome.result;
+    assert.equal(Object.keys(r.vote.votes).length, 6);
+    assert.ok(["village_win", "werewolf_win", "tanner_win", "village_win_no_wolf", "no_team_win"].includes(r.resolve.outcome));
+    const night = nightResult(r);
+    assert.equal(Object.keys(night.players).length, 6);
+    assert.equal(night.center_cards.length, 3);
+    const speeches = r.day.day_trace.filter((e) => e.type === "speech");
+    assert.ok(speeches.length > 0);
+    for (const e of speeches) {
+      for (const k of ["player_name", "speech", "target", "reply_to", "stance", "claimed_role", "suspicions", "bid"]) assert.ok(k in e, k);
+      assert.ok(!(String(e.player_name) in (e.suspicions as object)));
+    }
+    const counts = Object.fromEntries(Object.entries(r.day.player_stats).map(([n, s]) => [n, s.speak_count]));
+    for (const [n, c] of Object.entries(counts)) assert.equal(c, speeches.filter((e) => e.player_name === n).length);
+    for (const rows of Object.values(r.postgame.interviews)) for (const q of rows) assert.ok(String(q.quote).length > 0);
+  });
+
+  it("is reproducible from the seed", async () => {
+    const a = await runGame(game(), mockSeats(4), { seed: 21 });
+    const b = await runGame(game(), mockSeats(4), { seed: 21 });
+    const strip = (x: typeof a) => x.record.events.map(({ t: _t, ...e }) => JSON.stringify(e).replace(/"latencyMs":\d+/g, ""));
+    assert.deepEqual(strip(a), strip(b));
+  });
+
+  it("grants night tools only to their role holders", async () => {
+    const { record } = await runGame(game(), mockSeats(5), { seed: 5 });
+    const state = record.outcome.result.state;
+    const nightTools = ["peek_center_card", "seer_inspect_player", "seer_inspect_center", "robber_rob", "troublemaker_swap"];
+    const owner: Record<string, string> = {
+      peek_center_card: "Werewolf", seer_inspect_player: "Seer", seer_inspect_center: "Seer", robber_rob: "Robber", troublemaker_swap: "Troublemaker",
+    };
+    for (const e of record.events) {
+      if (e.kind !== "act_start") continue;
+      for (const tool of (e.data!.tools as string[]).filter((x) => nightTools.includes(x))) {
+        assert.equal(state.players[e.actor!].initial_role, owner[tool], `${tool} granted to ${state.players[e.actor!].initial_role}`);
+      }
+    }
+  });
+
+  it("has no information leaks (generic canary test)", async () => {
+    for (const seed of [1, 2, 3]) {
+      const report = await findLeaks(game(), mockSeats(seed), seed);
+      assert.deepEqual(report, { leaks: [], undelivered: [] }, `seed ${seed}`);
+    }
+  });
+
+  it("never shows center cards to players who did not look", async () => {
+    const seats = mockSeats(9);
+    const { record } = await runGame(game(), seats, { seed: 9 });
+    const state = record.outcome.result.state;
+    for (const s of seats) {
+      const role = state.players[s.id].initial_role;
+      const lookedAtCenter = state.players[s.id].night_actions.some((a) => a.action === "inspect_center");
+      if (lookedAtCenter) continue;
+      const beforeReveal = JSON.stringify(s.player.transcript()).split("Cards revealed:")[0];
+      assert.doesNotMatch(beforeReveal, /center card \d (is|and saw)/, `${s.name} (${role}) saw a center card`);
+    }
+  });
+
+  it("does not tell players their current card unless their own action revealed it", async () => {
+    const seats = mockSeats(11);
+    const { record } = await runGame(game(), seats, { seed: 11 });
+    const state = record.outcome.result.state;
+    for (const s of seats) {
+      const p = state.players[s.id];
+      if (["Robber", "Insomniac"].includes(p.initial_role)) continue;
+      const beforeReveal = JSON.stringify(s.player.transcript()).split("Cards revealed:")[0];
+      assert.doesNotMatch(beforeReveal, /you are now:/i, `${s.name} was told their current card`);
+    }
+  });
+
+  it("replays a recorded game identically and aborts on drift", async () => {
+    const tape: CassetteEntry[] = [];
+    const first = await runGame(game(), seatsWith((n) => new RecordingProvider(new MockProvider(n, 4), (e) => tape.push(e))), { seed: 11 });
+    const again = await runGame(game(), seatsWith((n) => new ReplayProvider(n, tape)), { seed: 11 });
+    const speeches = (x: typeof first) => x.record.outcome.result.day.day_trace.map((e) => e.speech);
+    assert.deepEqual(speeches(again), speeches(first));
+    assert.deepEqual(again.record.outcome.result.vote.votes, first.record.outcome.result.vote.votes);
+    await assert.rejects(runGame(game(), seatsWith((n) => new ReplayProvider(n, tape)), { seed: 12 }), ReplayDivergence);
+  });
+
+  it("finishes with marked fallbacks when every endpoint is down", async () => {
+    const { record } = await runGame(game(), seatsWith(() => new Down()), { seed: 1 });
+    const r = record.outcome.result;
+    assert.ok(r.vote.vote_trace.every((e) => e.source === "fallback"));
+    assert.ok(r.state.night_trace.filter((e) => e.source !== "deterministic").every((e) => e.source === "fallback"));
+    assert.ok(record.events.some((e) => e.kind === "provider_error"));
+  });
+
+  it("rejects near-duplicate speeches, including ones from earlier games", async () => {
+    const old = "I am the Seer and I looked at the Prosecutor, who is a Werewolf, believe me.";
+    const g = game({ priorSpeeches: [old] });
+    await runGame(g, mockSeats(), { seed: 1 }); // initialise state
+    const box: Record<string, unknown> = {};
+    const speak = (g as any).speakTools("1", box).find((x: { name: string }) => x.name === "speak");
+    const others = profiles.filter((p: { id: string }) => p.id !== "1").map((p: { name: string }) => p.name);
+    const args = { speech: old.toUpperCase(), target: null, reply_to: null, stance: null, claimed_role: null,
+      suspicions: Object.fromEntries(others.map((n: string) => [n, 50])), thought: "t" };
+    assert.throws(() => speak.handler(args), ToolRejected);
+    speak.handler({ ...args, speech: "Fresh words about the Robber claim nobody has addressed yet." });
+    assert.equal(box.action, "speak");
+    assert.ok(similarity("hello world", "hello world") === 1 && similarity("abc", "xyz") === 0);
+  });
+});

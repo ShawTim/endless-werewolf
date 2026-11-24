@@ -22,8 +22,16 @@ allow_patterns=(
   "data/players.json"
   "data/roles_pool.json"
   "data/games/"
+  "data/rosters/"
   "docs/"
   "scripts/"
+  ".env.example"
+  "package.json"
+  "package-lock.json"
+  "tsconfig.json"
+  "config/"
+  "packages/"
+  "games/"
 )
 
 is_allowed() {

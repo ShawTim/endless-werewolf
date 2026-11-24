@@ -28,3 +28,6 @@ data/games_archive/
 openclaw-workspace-state.json
 data/index.json
 data/roster_v2_reference.json
+
+# Node
+node_modules/
