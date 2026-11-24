@@ -43,7 +43,7 @@ export const DEFAULT_CONFIG: WerewolfConfig = {
   maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
-  debate: "live", debateMs: 240_000, maxActsPerPlayer: 10,
+  debate: "live", debateMs: 300_000, maxActsPerPlayer: 10,
   notebook: true, claimsBoard: true,
 };
 
@@ -100,7 +100,9 @@ Rules of One Night Ultimate Werewolf (this table):
   night action told you. You win or lose with the card in front of you at the END of the night.
 - Day: one discussion, then everyone votes at once. The player(s) with the most votes die.
 - Village team wins if a Werewolf dies (or, with no Werewolf among the players, if nobody dies).
-  Werewolf team (Werewolves + Minion) wins if no Werewolf dies. The Tanner wins only if the Tanner dies.
+  Werewolf team (Werewolves + Minion) wins if a Werewolf is in play and no Werewolf dies.
+  If no Werewolf is among the players and someone is executed, no team wins (unless a Tanner was executed).
+  The Tanner wins only if the Tanner dies.
 - Anyone may lie. Claims are not proof.`;
 
 function bigrams(s: string): Map<string, number> {
@@ -189,7 +191,7 @@ How you act:
 - Tools marked [ENDS TURN] finish your current action. Other tools (${[this.cfg.notebook && "notebook", "transcript", this.cfg.claimsBoard && "claims board"].filter(Boolean).join(", ")})
   are free to use first, but keep it brief.
 - Everything you say out loud must be in English.
-- Speak like a person at a table: react to specific people and specific claims, do not monologue.
+- Speak like a person at a table: keep it punchy (2-5 sentences), react to specific people and specific claims, do not monologue.
 - Never invent private information you were not given. You may lie about it strategically.${lessons.length
       ? `\n\nLessons you wrote for yourself after earlier games (strategy only, every game is new):\n${lessons.map((l) => `- ${l}`).join("\n")}` : ""}`;
   }
@@ -234,7 +236,7 @@ How you act:
       tools.push(
         tool({
           name: "notebook_write", description: "Write a short private note to yourself (nobody else can read it).",
-          params: t.object({ note: t.str({ max: 300 }) }),
+          params: t.object({ note: t.str({ max: 600 }) }),
           handler: (a) => { notebook.push(a.note.trim()); return `saved (${notebook.length} notes)`; },
         }) as Tool,
         tool({ name: "notebook_read", description: "Read your private notes.", params: t.empty(), handler: () => (notebook.length ? notebook.slice(-20) : "(empty)") }) as Tool,
@@ -397,13 +399,13 @@ How you act:
       tool({
         name: "speak", description: "Say something out loud to the whole table.", terminal: true,
         params: t.object({
-          speech: t.str({ max: 900, desc: "What you say, in character, English." }),
+          speech: t.str({ max: 1500, desc: "What you say, in character, English (2-5 sentences)." }),
           target: nullableName("Player your speech is aimed at, or null."),
           reply_to: nullableName("Player whose earlier speech you are answering, or null."),
           stance: t.nullable(t.oneOf(STANCES), "Your attitude toward target (null if no target)."),
           claimed_role: t.nullable(t.oneOf(roles), "Role you publicly claim as your STARTING card in this speech, or null."),
           suspicions: this.suspicions(id),
-          thought: t.str({ max: 500, desc: "Private reasoning (not shown to players)." }),
+          thought: t.str({ max: 800, desc: "Private reasoning (not shown to players)." }),
         }),
         handler: (a) => {
           const speech = a.speech.trim();
@@ -549,7 +551,7 @@ How you act:
         fallback: () => ({ target: table.rng.pick(this.others(id)) }),
         tools: [tool({
           name: "cast_vote", description: "Cast your secret, final vote. Everyone votes at the same time.", terminal: true,
-          params: t.object({ target: t.oneOf(this.others(id)), suspicions: this.suspicions(id), thought: t.str({ max: 500 }) }),
+          params: t.object({ target: t.oneOf(this.others(id)), suspicions: this.suspicions(id), thought: t.str({ max: 800 }) }),
           handler: (a) => {
             if (CJK.test(a.thought)) throw new ToolRejected("thought must be in English");
             Object.assign(box, a);
@@ -594,7 +596,7 @@ How you act:
       const name = this.p(id).name;
       const tools: Tool[] = [tool({
         name: "give_interview", description: "Give the reporter a 1-2 sentence in-character reaction to the result.", terminal: true,
-        params: t.object({ quote: t.str({ max: 400 }), thought: t.str({ max: 300 }) }, { optional: ["thought"] }),
+        params: t.object({ quote: t.str({ max: 600 }), thought: t.str({ max: 400 }) }, { optional: ["thought"] }),
         handler: (a) => {
           if (CJK.test(a.quote)) throw new ToolRejected("quote must be in English");
           box.quote = a.quote.trim();

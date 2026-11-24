@@ -183,7 +183,7 @@ export class OpenAICompatProvider implements Provider {
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
     const body: Record<string, unknown> = { model: this.model };
     if (this.o.temperature !== null) body.temperature = this.o.temperature ?? 0.9;
-    if (this.o.maxTokens !== null) body.max_tokens = this.o.maxTokens ?? 1200;
+    if (this.o.maxTokens !== null) body.max_tokens = this.o.maxTokens ?? 4096;
     if (this.toolMode === "native") {
       body.messages = this.clean(messages);
       if (tools.length) { body.tools = tools; body.tool_choice = toolChoice; }

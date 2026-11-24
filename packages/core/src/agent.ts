@@ -191,7 +191,10 @@ export class LLMPlayer implements Player {
       });
 
       if (!c.toolCalls.length) {
-        this.push({ role: "user", content: "Nobody can see plain-text replies. Act by calling exactly one of your tools." });
+        const hint = !c.text && c.reasoning
+          ? "Your response ran out of tokens while thinking before calling a tool. Think briefly and call one of your tools now."
+          : "Nobody can see plain-text replies. Act by calling exactly one of your tools.";
+        this.push({ role: "user", content: hint });
         continue;
       }
 

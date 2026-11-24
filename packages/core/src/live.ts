@@ -71,7 +71,7 @@ const KIND_ORDER = { air: 0, land: 1, wake: 2 } as const;
 export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> {
   const seats = o.seats ?? table.ids;
   const order = new Map(seats.map((s, i) => [s, i]));
-  const wpm = o.wordsPerMinute ?? 170;
+  const wpm = o.wordsPerMinute ?? 220;
   const minThink = o.minThinkMs ?? 1500;
   const idle = o.idleWakeMs ?? 20_000;
   const maxSpeeches = o.maxSpeechesPerSeat ?? 4;
@@ -183,6 +183,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
         push({ t: Math.max(now, airUntil), kind: "air", seat: next.seat, startedAt: next.startedAt, thinkMs: next.thinkMs, utter: next.utter });
       } else if (next.utter) {
         table.record({ type: "cut_off", seat: next.seat, atMs: now });
+        table.tell(next.seat, "Time ran out before you got the floor — nobody heard what you were about to say.");
       }
       const l = next.listen;
       listening.set(next.seat, l);
@@ -192,7 +193,11 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       else if (heard && !next.utter) wake(next.seat, now);
       else wake(next.seat, now + idle);
     } else {
-      if (now >= o.durationMs) { table.record({ type: "cut_off", seat: next.seat, atMs: now }); continue; }
+      if (now >= o.durationMs) {
+        table.record({ type: "cut_off", seat: next.seat, atMs: now });
+        table.tell(next.seat, "Time ran out before you got the floor — nobody heard what you were about to say.");
+        continue;
+      }
       if (now < airUntil) { push({ ...next, t: airUntil }); continue; }   // someone is still talking: wait for the floor
       waitingForFloor.delete(next.seat);
       goOnAir(next);
