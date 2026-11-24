@@ -354,6 +354,18 @@ describe("live discussion", () => {
     assert.ok(talkerActs >= 2);
   });
 
+  it("queues overlapping speakers strictly FIFO so seat 1 cannot starve higher seats", async () => {
+    // Every seat speaks immediately on wake; seat 1 must not starve seats 2..4 when waiting for the floor.
+    const eager = (label: string) => new ScriptedPlayer(({ tools }) =>
+      tools.some((x) => x.name === "speak")
+        ? { tool: "speak", args: { speech: `${label} ${"word ".repeat(35)}`, to: null } }
+        : { tool: "listen", args: { until: "seconds", seconds: 60 } });
+    const seats: SeatSpec[] = ["1", "2", "3", "4"].map((id) => ({ id, name: `P${id}`, player: eager(`P${id}`) }));
+    const { record } = await runGame(new Chat(), seats, { seed: 7 });
+    const firstFour = record.events.filter((e) => e.data?.fromPlayer).slice(0, 4).map((e) => e.actor);
+    assert.equal(new Set(firstFour).size, 4, `expected all 4 seats to speak before any seat repeated, got ${firstFour}`);
+  });
+
   it("replays identically from a cassette", async () => {
     const tape: CassetteEntry[] = [];
     const rec = mockSeats(3, 5).map((s) => ({ ...s, player: new LLMPlayer(new RecordingProvider(new MockProvider(s.name, 5), (e) => tape.push(e))) }));

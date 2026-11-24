@@ -64,7 +64,7 @@ export interface LiveStats { speeches: number; acts: number; endedAtMs: number; 
 type Item =
   | { t: number; kind: "wake"; seat: SeatId }
   | { t: number; kind: "land"; seat: SeatId; startedAt: number; thinkMs: number; utter: Utterance | null; listen: ListenSpec }
-  | { t: number; kind: "air"; seat: SeatId; startedAt: number; thinkMs: number; utter: Utterance };
+  | { t: number; kind: "air"; seat: SeatId; startedAt: number; readyAt: number; thinkMs: number; utter: Utterance };
 
 interface ListenSpec { until: ListenUntil; seconds: number }
 const KIND_ORDER = { air: 0, land: 1, wake: 2 } as const;
@@ -87,7 +87,12 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   const queue: Item[] = [];
   const push = (it: Item) => {
     queue.push(it);
-    queue.sort((a, b) => a.t - b.t || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || order.get(a.seat)! - order.get(b.seat)!);
+    queue.sort((a, b) =>
+      a.t - b.t
+      || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
+      // FIFO for speeches waiting on the floor so lower seat numbers cannot starve higher seats.
+      || (a.kind === "air" && b.kind === "air" ? a.readyAt - b.readyAt : 0)
+      || order.get(a.seat)! - order.get(b.seat)!);
   };
   const pendingWake = new Map<SeatId, number>();
   const wake = (seat: SeatId, at: number) => {
@@ -181,7 +186,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       if (next.utter && now < o.durationMs) {
         committed.set(next.seat, committed.get(next.seat)! + 1);
         waitingForFloor.add(next.seat);
-        push({ t: Math.max(now, airUntil), kind: "air", seat: next.seat, startedAt: next.startedAt, thinkMs: next.thinkMs, utter: next.utter });
+        push({ t: Math.max(now, airUntil), kind: "air", seat: next.seat, startedAt: next.startedAt, readyAt: now, thinkMs: next.thinkMs, utter: next.utter });
       } else if (next.utter) {
         table.record({ type: "cut_off", seat: next.seat, atMs: now });
         table.tell(next.seat, "Time ran out before you got the floor — nobody heard what you were about to say.");
