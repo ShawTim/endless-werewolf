@@ -90,7 +90,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   };
   const pendingWake = new Map<SeatId, number>();
   const wake = (seat: SeatId, at: number) => {
-    if (inflight.has(seat) || acts.get(seat)! >= maxActs || at >= o.durationMs) return;
+    if (inflight.has(seat) || waitingForFloor.has(seat) || acts.get(seat)! >= maxActs || at >= o.durationMs) return;
     const cur = pendingWake.get(seat);
     if (cur !== undefined && cur <= at) return;
     if (cur !== undefined) queue.splice(queue.findIndex((q) => q.kind === "wake" && q.seat === seat), 1);
@@ -99,6 +99,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   };
 
   const inflight = new Map<SeatId, { startedAt: number; done: Promise<void> }>();
+  const waitingForFloor = new Set<SeatId>();   // has a finished speech queued behind someone else's
   const acts = new Map(seats.map((s) => [s, 0]));
   const spoken = new Map(seats.map((s) => [s, 0]));      // aired
   const committed = new Map(seats.map((s) => [s, 0]));   // landed (aired or waiting for the floor)
@@ -178,6 +179,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
     } else if (next.kind === "land") {
       if (next.utter && now < o.durationMs) {
         committed.set(next.seat, committed.get(next.seat)! + 1);
+        waitingForFloor.add(next.seat);
         push({ t: Math.max(now, airUntil), kind: "air", seat: next.seat, startedAt: next.startedAt, thinkMs: next.thinkMs, utter: next.utter });
       } else if (next.utter) {
         table.record({ type: "cut_off", seat: next.seat, atMs: now });
@@ -192,6 +194,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
     } else {
       if (now >= o.durationMs) { table.record({ type: "cut_off", seat: next.seat, atMs: now }); continue; }
       if (now < airUntil) { push({ ...next, t: airUntil }); continue; }   // someone is still talking: wait for the floor
+      waitingForFloor.delete(next.seat);
       goOnAir(next);
       const l = listening.get(next.seat) ?? { until: "any_speech", seconds: 0 };
       if (l.until === "seconds") wake(next.seat, airUntil + l.seconds * 1000);
