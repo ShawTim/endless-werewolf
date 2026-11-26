@@ -4,6 +4,7 @@ export * from "./events.ts";
 export * from "./providers.ts";
 export * from "./agent.ts";
 export * from "./table.ts";
+export * from "./workspace.ts";
 export * from "./game.ts";
 export * from "./testing.ts";
 export * from "./players.ts";

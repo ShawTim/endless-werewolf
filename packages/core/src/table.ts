@@ -16,6 +16,7 @@
 import { LLMPlayer, tool, type ActResult, type Player, type Tool } from "./agent.ts";
 import { EventLog, canSee, type EventListener, type GameEvent, type SeatId, type Visibility } from "./events.ts";
 import { Rng } from "./rng.ts";
+import { SeatWorkspace } from "./workspace.ts";
 import { t } from "./schema.ts";
 
 export interface SeatSpec {
@@ -92,6 +93,7 @@ export class Table {
   readonly log: EventLog;
   readonly rng: Rng;
   readonly seats: SeatSpec[];
+  private readonly workspaces = new Map<SeatId, SeatWorkspace>();
   private readonly cursors = new Map<SeatId, number>();
   private readonly sem: Semaphore;
 
@@ -101,7 +103,10 @@ export class Table {
     this.rng = new Rng(opts.seed);
     this.log = new EventLog(opts.clock, opts.onEvent);
     this.sem = new Semaphore(opts.concurrency ?? 6);
-    for (const s of this.seats) this.cursors.set(s.id, 0);
+    for (const s of this.seats) {
+      this.cursors.set(s.id, 0);
+      this.workspaces.set(s.id, new SeatWorkspace());
+    }
   }
 
   // -- seats ---------------------------------------------------------------
@@ -110,6 +115,11 @@ export class Table {
     const s = this.seats.find((x) => x.id === id);
     if (!s) throw new Error(`no seat ${id}`);
     return s;
+  }
+  workspace(id: SeatId): SeatWorkspace {
+    const w = this.workspaces.get(id);
+    if (!w) throw new Error(`no seat ${id}`);
+    return w;
   }
   name(id: SeatId): string { return this.seat(id).name; }
   idOf(name: string): SeatId {

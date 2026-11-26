@@ -36,6 +36,8 @@ export interface WerewolfConfig {
   /** Optional per-player speech cap in live debate (null = unlimited, bounded only by the clock). */
   maxSpeechesLive: number | null;
   maxActsPerPlayer: number;
+  reviewDrafts: boolean;
+  idleWakeMs: number | null;
   /** Ablation switches: disable private notebook or claims board to measure their impact. */
   notebook: boolean;
   claimsBoard: boolean;
@@ -45,7 +47,7 @@ export const DEFAULT_CONFIG: WerewolfConfig = {
   maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
-  debate: "live", debateMs: 240_000, maxSpeechesLive: null, maxActsPerPlayer: 16,
+  debate: "live", debateMs: 240_000, maxSpeechesLive: null, maxActsPerPlayer: 16, reviewDrafts: true, idleWakeMs: 20_000,
   notebook: true, claimsBoard: true,
 };
 
@@ -145,7 +147,6 @@ export class Werewolf implements Game<WerewolfResult> {
   private readonly chat: string[] = [];
   private readonly speakCount: Record<string, number> = {};
   private readonly turns: Record<string, number> = {};
-  private readonly notebooks: Record<string, string[]> = {};
 
   constructor(o: WerewolfOptions) {
     this.o = o;
@@ -171,7 +172,9 @@ export class Werewolf implements Game<WerewolfResult> {
     for (const id of this.state.seating_order) {
       this.speakCount[id] = 0;
       this.turns[id] = 0;
-      this.notebooks[id] = [];
+      const workspace = table.workspace(id);
+      workspace.mount("rules.md", RULES([...new Set(this.o.roles)].join(", ")));
+      workspace.mount("character.md", `${this.p(id).name}\nYour starting card: ${this.p(id).initial_role}. This is not a live view of your card.`);
       table.tell(id, `You were dealt: ${this.p(id).initial_role}.`);
     }
     R.applyPassiveInfo(this.state, this.remember);
@@ -210,7 +213,7 @@ How you act:
     const day = {
       status: "completed" as const, game_id: this.state.game_id,
       config: {
-        mode: "agent_table", debate: this.cfg.debate, notebook: this.cfg.notebook, claims_board: this.cfg.claimsBoard,
+        mode: "agent_table", debate: this.cfg.debate, review_drafts: this.cfg.reviewDrafts, idle_wake_ms: this.cfg.idleWakeMs, max_live_acts: this.cfg.maxActsPerPlayer, notebook: this.cfg.notebook, claims_board: this.cfg.claimsBoard,
         max_speeches: this.cfg.maxSpeeches, max_speaks_per_player: this.cfg.maxTurnsPerPlayer,
       },
       player_stats: Object.fromEntries(this.state.seating_order.map((id) => [this.p(id).name, { speak_count: this.speakCount[id] }])),
@@ -225,7 +228,6 @@ How you act:
 
   // -- shared tools ---------------------------------------------------------------
   private infoTools(id: SeatId, includePublic = true): Tool[] {
-    const notebook = this.notebooks[id];
     const tools: Tool[] = [
       tool({
         name: "my_private_info", description: "Recall your dealt card and what you privately learned at night.",
@@ -234,16 +236,7 @@ How you act:
           note: "Your card may have moved since; you only know what is listed here." }),
       }),
     ];
-    if (this.cfg.notebook) {
-      tools.push(
-        tool({
-          name: "notebook_write", description: "Write a short private note to yourself (nobody else can read it).",
-          params: t.object({ note: t.str({ max: 600 }) }),
-          handler: (a) => { notebook.push(a.note.trim()); return `saved (${notebook.length} notes)`; },
-        }) as Tool,
-        tool({ name: "notebook_read", description: "Read your private notes.", params: t.empty(), handler: () => (notebook.length ? notebook.slice(-20) : "(empty)") }) as Tool,
-      );
-    }
+    tools.push(...this.table.workspace(id).tools({ notebook: this.cfg.notebook }));
     if (!includePublic) return tools;
     tools.push(
       tool({
@@ -428,7 +421,7 @@ How you act:
           if (utter) {
             const snapshot = { ...box };
             utter({
-              text: speech, to: target, tag: stance, data: this.speechData({ target, reply_to, stance, claimed_role: a.claimed_role }),
+              text: speech, to: target, tag: stance, replyToSeat: reply_to ? this.table.idOf(reply_to) : undefined, data: this.speechData({ target, reply_to, stance, claimed_role: a.claimed_role }),
               onAir: (info) => this.recordSpeech(id, snapshot, { live: { at_ms: info.atMs, think_ms: info.thinkMs, stale: info.stale } },
                 { latencyMs: info.thinkMs, steps: 0 }, false),
             });
@@ -524,6 +517,8 @@ How you act:
       durationMs: this.cfg.debateMs,
       maxSpeechesPerSeat: this.cfg.maxSpeechesLive,
       maxActsPerSeat: this.cfg.maxActsPerPlayer,
+      reviewDrafts: this.cfg.reviewDrafts,
+      idleWakeMs: this.cfg.idleWakeMs,
       maxSteps: this.cfg.floorMaxSteps,
       prompt: (id, c) => {
         const addressed = this.addressedSinceLastSpeech(id);

@@ -1,5 +1,5 @@
 /** Write a finished game in the legacy file layout the replay site reads, plus the full event log. */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GameRecord } from "@agent-table/core";
 import type { WerewolfResult } from "./game.ts";
@@ -27,15 +27,15 @@ export function writeGame(record: GameRecord<WerewolfResult>, dir: string, extra
   const dump = (name: string, payload: unknown) => writeFileSync(join(dir, name), JSON.stringify(payload, null, 2), "utf8");
   const night = nightResult(r);
   const now = new Date().toISOString();
-  dump("manifest.json", {
+  const manifest = {
     game_id: r.state.game_id, status: "completed", created_at: record.startedAt, updated_at: now, completed_at: record.finishedAt,
     outcome: r.resolve.outcome,
     phases: Object.fromEntries(["night", "day", "vote", "resolve", "postgame"].map((k) => [k, { file: `${k}_result.json`, updated_at: now }])),
     harness: {
       name: HARNESS, version: HARNESS_VERSION, game: record.game, seed: record.seed, config: extra.config, roster: extra.roster,
-      seats: record.seats.map((s) => ({ id: s.id, name: s.name, kind: s.kind, provider_model: s.model, meta: s.meta, usage: s.stats })),
+      seats: record.seats.map((s) => ({ id: s.id, name: s.name, kind: s.kind, provider_model: s.model, display_name: s.displayName, meta: s.meta, usage: s.stats })),
     },
-  });
+  };
   dump("night_result.json", night);
   dump("day_result.json", r.day);
   dump("vote_result.json", r.vote);
@@ -50,4 +50,7 @@ export function writeGame(record: GameRecord<WerewolfResult>, dir: string, extra
       night_memory_list: p.night_memory, night_actions: p.night_actions,
     });
   }
+  // Publishing the completed manifest is the archive builder's commit point.
+  dump("manifest.json.tmp", manifest);
+  renameSync(join(dir, "manifest.json.tmp"), join(dir, "manifest.json"));
 }

@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
+import argparse
+import hashlib
 import json
+import re
 import shutil
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 DATA_GAMES = WORKSPACE / "data" / "games"
 DOCS = WORKSPACE / "docs"
-DOCS_DATA = DOCS / "data"
-DOCS_GAMES = DOCS_DATA / "games"
-INDEX_PATH = DOCS_DATA / "index.json"
+# Only these public viewer assets and FILES_TO_COPY may enter a standalone site.
+VIEWER_FILES = ("index.html", "app.min.js", "styles.min.css", "players.json", "favicon.ico",
+                "favicon-32.png", "apple-touch-icon.png", "og-image.jpg", "welcome-bg.webp",
+                "tex-cottage.webp", "tex-grass.webp", "tex-roof.webp", "tex-stone.webp", "tex-wood.webp")
 
 FILES_TO_COPY = [
     "manifest.json",
@@ -35,12 +40,6 @@ def read_json(path: Path, default=None):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def ensure_dirs():
-    DOCS.mkdir(parents=True, exist_ok=True)
-    DOCS_DATA.mkdir(parents=True, exist_ok=True)
-    DOCS_GAMES.mkdir(parents=True, exist_ok=True)
-
-
 def copy_game_dir(src_game_dir: Path, dst_game_dir: Path):
     dst_game_dir.mkdir(parents=True, exist_ok=True)
     # English chat is embedded in day_result.json and intentionally ignored by
@@ -48,8 +47,11 @@ def copy_game_dir(src_game_dir: Path, dst_game_dir: Path):
     (dst_game_dir / "chat_history.md").unlink(missing_ok=True)
     for name in FILES_TO_COPY:
         src = src_game_dir / name
-        if src.exists():
-            shutil.copy2(src, dst_game_dir / name)
+        dst = dst_game_dir / name
+        if src.is_file():
+            shutil.copy2(src, dst)
+        else:
+            dst.unlink(missing_ok=True)  # don't serve a stale translation from an earlier build
 
 
 def build_summary(game_dir: Path) -> dict:
@@ -76,33 +78,55 @@ def build_summary(game_dir: Path) -> dict:
     }
 
 
-def build_index():
-    ensure_dirs()
+def build_index(games_root=DATA_GAMES, site=DOCS):
+    games_root, site = games_root.resolve(), site.resolve()
+    if not games_root.is_dir() or (games_root / 'manifest.json').exists():
+        raise ValueError(f'Expected an existing archive root (not a single game): {games_root}')
+    if games_root == site or site in games_root.parents or games_root in site.parents:
+        raise ValueError('The public viewer and private game archive must not overlap')
+    if site == DOCS and games_root != DATA_GAMES:
+        raise ValueError('For an external archive specify a separate --site-dir; refusing to replace docs/data')
+    if site != DOCS:
+        site.mkdir(parents=True, exist_ok=True)
+        marker = site / '.replay-site'
+        source = hashlib.sha256(str(games_root).encode()).hexdigest()
+        if any(site.iterdir()) and not (marker.is_file() and marker.read_text() == source):
+            raise ValueError('Use a new/empty --site-dir or one previously built from this archive')
+        marker.write_text(source)
+        for name in VIEWER_FILES:
+            shutil.copy2(DOCS / name, site / name)
+    dest = site / 'data' / 'games'
+    dest.mkdir(parents=True, exist_ok=True)
     summaries = []
-
-    if not DATA_GAMES.exists():
-        INDEX_PATH.write_text(json.dumps({"games": []}, ensure_ascii=False, indent=2), encoding="utf-8")
-        return
-
-    for game_dir in sorted(DATA_GAMES.glob("game_*")):
-        manifest = read_json(game_dir / "manifest.json", {})
-        if manifest.get("status") != "completed":
+    for game_dir in games_root.iterdir():
+        if not game_dir.is_dir() or not re.fullmatch(r'game_\d+', game_dir.name):
             continue
-
-        copy_game_dir(game_dir, DOCS_GAMES / game_dir.name)
+        manifest = read_json(game_dir / 'manifest.json', {})
+        if manifest.get('status') != 'completed' or manifest.get('harness', {}).get('game', 'werewolf') != 'werewolf':
+            continue
+        if not all((game_dir / name).is_file() for name in FILES_TO_COPY[:6]):
+            continue
+        copy_game_dir(game_dir, dest / game_dir.name)
         summaries.append(build_summary(game_dir))
-
-    summaries.sort(key=lambda x: x["game_id"], reverse=True)
-    payload = {
-        "schema_version": 1,
-        "games": summaries,
-    }
-    INDEX_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    summaries.sort(key=lambda x: int(x['game_id'][5:]), reverse=True)
+    index = site / 'data' / 'index.json'
+    with NamedTemporaryFile('w', dir=index.parent, encoding='utf-8', delete=False) as tmp:
+        json.dump({'schema_version': 1, 'games': summaries}, tmp, ensure_ascii=False, indent=2)
+    Path(tmp.name).chmod(0o644)
+    Path(tmp.name).replace(index)
+    return index
 
 
 def main():
-    build_index()
-    print(f"Built pages index: {INDEX_PATH}")
+    parser = argparse.ArgumentParser(description='Build an English/translated Werewolf 3D replay site without publishing.')
+    parser.add_argument('--games-dir', type=Path, default=DATA_GAMES, help='archive root used as --out by either game CLI')
+    parser.add_argument('--site-dir', type=Path, default=DOCS, help='standalone viewer directory (default: repository docs)')
+    args = parser.parse_args()
+    try:
+        index = build_index(args.games_dir, args.site_dir)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(f'Built pages index: {index}')
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ import {
   LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, buildProvider, discoverEnvProfiles, parseSeatSpecs, runGame,
   type GameRecord, type Provider, type ProviderProfile, type SeatSpec,
 } from "@agent-table/core";
-import { cassetteWriter, loadDotenv, readCassette } from "@agent-table/core/node";
+import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@agent-table/core/node";
 import { Werewolf, type WerewolfConfig, type WerewolfResult } from "./game.ts";
 import { writeGame } from "./export.ts";
 import type { PlayerProfile } from "./rules.ts";
@@ -39,10 +39,12 @@ const { values: args } = parseArgs({
     replay: { type: "string" },
     "loose-replay": { type: "boolean", default: false },
     memory: { type: "string", default: "off" },
+    "memory-dir": { type: "string" },
     debate: { type: "string", default: "live" },
     "no-notebook": { type: "boolean", default: false },
     "no-claims-board": { type: "boolean", default: false },
     "max-speeches": { type: "string", default: "14" },
+    "live-acts": { type: "string" },
     post: { type: "boolean", default: false },
   },
 });
@@ -53,9 +55,9 @@ const profiles = readJson<PlayerProfile[]>(join(ROOT, roster?.players_file ?? "d
 const providersPath = join(ROOT, "config/providers.json");
 const providerProfiles = existsSync(providersPath) ? readJson<Record<string, ProviderProfile>>(providersPath) : {};
 const roles = readJson<string[]>(join(ROOT, "data/roles_pool.json"));
-const gamesDir = resolve(args.out ?? join(ROOT, "data/games"));
-const memoryDir = join(ROOT, "data/agent_memory");
-const useRealData = !args.mock && !args.replay && !args.out;
+const gamesDir = gamesRoot(ROOT, args.out);
+const memoryDir = resolve(args["memory-dir"] ?? join(gamesDir, "agent_memory"));
+const useRealData = !args.mock && !args.replay;
 
 function resolveSeatAssignments(): { spec: string; label?: string }[] {
   if (args.seats) return parseSeatSpecs(args.seats, profiles.length).map((spec) => ({ spec }));
@@ -74,13 +76,8 @@ function resolveSeatAssignments(): { spec: string; label?: string }[] {
   return profiles.map((_, i) => ({ spec: envNames[i % envNames.length] }));
 }
 
-function nextGameId(): string {
-  const nums = existsSync(gamesDir) ? readdirSync(gamesDir).map((d) => /^game_(\d+)$/.exec(d)?.[1]).filter(Boolean).map(Number) : [];
-  return `game_${String((nums.length ? Math.max(...nums) : 0) + 1).padStart(6, "0")}`;
-}
-
 function priorSpeeches(): string[] {
-  const dir = join(ROOT, "data/games");
+  const dir = gamesDir;
   const out: string[] = [];
   for (const g of readdirSync(dir)) {
     const f = join(dir, g, "day_result.json");
@@ -108,6 +105,9 @@ function saveLessons(gameId: string, lessons: Record<string, string>): void {
     writeFileSync(f, JSON.stringify(data, null, 2));
   }
 }
+
+const liveActs = args["live-acts"] === undefined ? undefined : Number(args["live-acts"]);
+if (liveActs !== undefined && (!Number.isSafeInteger(liveActs) || liveActs < 1)) throw new Error("--live-acts requires a positive integer");
 
 const assignments: { spec: string; label?: string }[] = args.replay ? profiles.map(() => ({ spec: "replay" })) : resolveSeatAssignments();
 
@@ -140,14 +140,15 @@ if (args.replay && !args.seed) {
 }
 
 for (let i = 0; i < Number(args.games); i++) {
-  const gameId = nextGameId();
-  const gameDir = join(gamesDir, gameId);
+  const { gameId, gameDir } = reserveGame(gamesDir);
+  console.log(`Game directory: ${gameDir}`);
   const config: Partial<WerewolfConfig> = {
     memory: args.memory === "lessons" ? "lessons" : "off",
     debate: args.debate === "floor" ? "floor" : "live",
     notebook: !args["no-notebook"],
     claimsBoard: !args["no-claims-board"],
     maxSpeeches: Number(args["max-speeches"]),
+    ...(liveActs !== undefined ? { maxActsPerPlayer: liveActs } : {}),
   };
   const game = new Werewolf({
     profiles, roles, gameId, config,

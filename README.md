@@ -47,7 +47,7 @@ Requires **Node 22.6+** (for direct `.ts` execution in dev; the compiled `@agent
 
 ```bash
 npm install
-npm run check                                                # build @agent-table/core + typecheck + 52 offline tests
+npm run check                                                # build @agent-table/core + typecheck + offline tests
 npm run agent-table -- run werewolf --mock --seed 7          # live-streaming mock Werewolf game in terminal
 npm run agent-table -- tournament liars-dice --seats heuristic,random --games 8
 npm run eval:werewolf -- --run --ablation notebook --games 6 --mock --out /tmp/ablation
@@ -62,11 +62,11 @@ Copy `.env.example` to `.env` (gitignored) and define **any** OpenAI-compatible 
 npm run agent-table -- probe
 
 # Live-streaming real game (auto-alternates .env providers, or pass --seats profile:model,...)
-npm run agent-table -- run werewolf --record --out /tmp/ww-run
+npm run agent-table -- run werewolf --seed 7 --record --out /tmp/ww-run
 npm run agent-table -- run liars-dice --record --out /tmp/dice-run
 
 # Terminal Seat Inspector: compare God view vs what Seat 2 actually saw (proves isolation)
-npm run agent-table -- inspect /tmp/ww-run/events.jsonl --seat 2
+npm run agent-table -- inspect /tmp/ww-run/game_000001/events.jsonl --seat 2
 
 # Rotated-seat tournament + Markdown/JSON eval report (Werewolf or Liar's Dice)
 npm run agent-table -- tournament liars-dice --games 12 --out /tmp/dice-tourney
@@ -75,11 +75,55 @@ npm run eval:werewolf -- --run --games 30 --record --out data/tournaments/run-1
 # Paired notebook ablation on the exact same seeds
 npm run eval:werewolf -- --run --ablation notebook --games 18 --record --out data/tournaments/ablation-notebook
 
-# Replay any recorded game offline, byte-for-byte
-npm run agent-table -- run werewolf --replay /tmp/ww-run/cassette.jsonl
+# Strict offline replay: use the original seed and live options
+npm run agent-table -- run werewolf --seed 7 --replay /tmp/ww-run/game_000001/cassette.jsonl
 ```
 
 ---
+
+## Run storage and local 3D replay
+
+`werewolf --out ROOT` and `agent-table run GAME --out ROOT` both reserve a new `ROOT/game_NNNNNN/` before play. They print the absolute directory; IDs in the example commands assume an initially empty archive. Without `--out` both write to the repo's `data/games/`. Incomplete runs retain their number; the viewer indexes completed Werewolf runs only. A legacy single-run output directory is not an archive root: pass its parent or start a new root. Tournament `--out` remains a report destination, not a single-game runner.
+
+```bash
+npm run build
+npm run werewolf -- --mock --record --out /tmp/ww-archive
+npm run agent-table -- run werewolf --mock --record --out /tmp/ww-archive
+python3 scripts/build_pages.py --games-dir /tmp/ww-archive --site-dir /tmp/ww-viewer
+python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/ww-viewer
+```
+
+Open `http://127.0.0.1:8000/`. Serve the **viewer**, not the archive: private event traces and provider cassettes are not copied. Rebuild the viewer after new games. Use a fresh/empty standalone directory, or reuse one built from the same archive. With no arguments `build_pages.py` still builds the repository's existing Pages layout. This step does not publish or call a model.
+
+For the optional Werewolf `--memory lessons` feature, the archive-local default is `ROOT/agent_memory/`; pass `--memory-dir PATH` to intentionally share lessons (including an existing `data/agent_memory/`). This is not a session checkpoint.
+
+## Testing open discussion
+
+Werewolf live debate records a seat-private `live_wake` (opening, speech, address, requested timer, idle, or draft review). Speech-triggered wakes reference the public speech's event sequence. `--event-only` disables the default 20s idle wake, not timers a player requests: a quiet table can move straight on to voting.
+
+A queued utterance is not public until aired. If another speech addressed its author or came from the player the draft answers/targets, the author can keep, replace or withdraw it once. The floor remains free during review; a reviewed speech rejoins FIFO when ready. An unrelated speech does not cause another model call. Reviews share the same `--live-acts` budget per seat; with no acts left the draft airs as-is. `inspect --seat` shows that seat's wake reasons and draft decisions. Other seats see only aired speech.
+
+```bash
+# Use fresh output directories for each recording. Drop --mock for real model calls.
+npm run agent-table -- run werewolf --mock --seed 7 --live-acts 5 --no-draft-review --record --out /tmp/ww-off
+npm run agent-table -- run werewolf --mock --seed 7 --live-acts 5 --record --out /tmp/ww-on
+npm run agent-table -- inspect /tmp/ww-on/game_000001/events.jsonl --seat 2
+npm run agent-table -- run werewolf --seed 7 --live-acts 5 --replay /tmp/ww-on/game_000001/cassette.jsonl
+```
+
+## Seat workspace: files and private notes
+
+A game mounts text into each seat's **in-memory** workspace in `setup`, then grants tools explicitly in `table.ask` (or `runLive`'s `infoTools`). No host path or other seat's workspace is exposed. Mounting the same file name for two seats can supply different contents.
+
+```ts
+const ws = table.workspace(seatId);
+ws.mount("rules.md", publicRules);
+ws.mount("character.md", privateStartingCard);
+// In an act, alongside the game's terminal action:
+const tools = [...ws.tools({ notebook: true }), submitAction];
+```
+
+`read_file` only accepts the mounted names. `notebook_write`, `notebook_read`, and LLM context compaction use the same seat-local notes. Remote, human and scripted adapters receive earlier tool results in `toolResults` within the act. This is not a disk checkpoint or process resume. Reproduce the isolated acceptance tests with `node --experimental-strip-types --test packages/core/test/workspace.test.ts`.
 
 ## Writing a New Game
 

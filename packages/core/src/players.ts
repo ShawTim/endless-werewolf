@@ -12,7 +12,10 @@ import { zeroUsage } from "./providers.ts";
 import { Rng } from "./rng.ts";
 import { sampleValue, validate } from "./schema.ts";
 
+export interface ToolFeedback { tool: string; ok: boolean; result: unknown }
+
 export interface PolicyInput {
+  toolResults?: readonly ToolFeedback[];
   seat: string;
   name: string;
   observation: string;
@@ -54,9 +57,10 @@ export class ScriptedPlayer implements Player {
     const { trace } = this.ctx;
     this.shown.push({ role: "user", content: req.observation });
     trace("act_start", { act: req.name, tools: req.tools.map((x) => x.name) });
+    const toolResults: ToolFeedback[] = [];
     let lastError: string | undefined;
     for (let step = 0; step < req.maxSteps; step++) {
-      const choice = this.policy({ seat: this.ctx.seat, name: this.ctx.name, observation: req.observation, tools: req.tools, rng: this.rng, lastError });
+      const choice = this.policy({ seat: this.ctx.seat, name: this.ctx.name, observation: req.observation, tools: req.tools, rng: this.rng, lastError, toolResults: toolResults.slice() });
       if (!choice) break;
       const t = req.tools.find((x) => x.name === choice.tool);
       this.stats.toolCalls++;
@@ -76,8 +80,11 @@ export class ScriptedPlayer implements Player {
           }
         }
       }
-      this.shown.push({ role: "tool", name: choice.tool, content: ok ? "ok" : lastError });
-      trace("tool_call", { act: req.name, step, tool: choice.tool, args: choice.args, ok, result: ok ? "ok" : lastError });
+      const result = ok ? (t!.terminal ? "ok" : value) : lastError;
+      if (ok) lastError = undefined;
+      toolResults.push({ tool: choice.tool, ok, result });
+      this.shown.push({ role: "tool", name: choice.tool, content: result });
+      trace("tool_call", { act: req.name, step, tool: choice.tool, args: choice.args, ok, result });
       if (ok && t!.terminal) {
         trace("act_end", { act: req.name, tool: t!.name, steps: step + 1, latencyMs: 0 });
         return { tool: t!.name, value, args: choice.args, steps: step + 1, fallback: false, thought: "", latencyMs: 0, usage: zeroUsage() };
@@ -127,6 +134,7 @@ export interface RemoteActPayload {
   systemPrompt: string;
   observation: string;
   tools: RemoteToolView[];
+  toolResults?: readonly ToolFeedback[];
   lastError?: string;
 }
 export type RemoteActResponse = { tool: string; args: Record<string, unknown>; thought?: string };
@@ -173,6 +181,7 @@ export class RemotePlayer implements Player {
     trace("act_start", { act: req.name, tools: req.tools.map((x) => x.name) });
     const doFetch = this.o.fetch ?? fetch;
     const terminal = req.tools.filter((x) => x.terminal);
+    const toolResults: ToolFeedback[] = [];
     let lastError: string | undefined;
     let totalLatency = 0;
 
@@ -182,6 +191,7 @@ export class RemotePlayer implements Player {
         seat: this.ctx.seat, name: this.ctx.name, act: req.name, step,
         systemPrompt: this.ctx.systemPrompt, observation: req.observation,
         tools: offered.map((x) => ({ name: x.name, description: x.description, terminal: Boolean(x.terminal), parameters: x.params.json })),
+        toolResults,
         ...(lastError ? { lastError } : {}),
       };
       const started = Date.now();
@@ -233,6 +243,8 @@ export class RemotePlayer implements Player {
           }
         }
       }
+      if (ok) lastError = undefined;
+      toolResults.push({ tool: reply?.tool ?? "", ok, result });
       this.shown.push({ role: "tool", name: reply?.tool ?? "", content: JSON.stringify({ ok, result }) });
       trace("tool_call", { act: req.name, step, tool: reply?.tool ?? "", args: reply?.args, ok, result });
       if (ok && t!.terminal) {
@@ -250,7 +262,7 @@ export class RemotePlayer implements Player {
 }
 
 export type HumanChooser = (input: {
-  seat: string; name: string; act: string; observation: string; tools: Tool[]; lastError?: string;
+  seat: string; name: string; act: string; observation: string; tools: Tool[]; lastError?: string; toolResults: readonly ToolFeedback[];
 }) => Promise<PolicyChoice>;
 
 /** Interactive player driven by any async UI (CLI readline, web form, bot). */
@@ -280,10 +292,11 @@ export class HumanPlayer implements Player {
     const { trace } = this.ctx;
     this.shown.push({ role: "user", content: req.observation });
     trace("act_start", { act: req.name, tools: req.tools.map((x) => x.name) });
+    const toolResults: ToolFeedback[] = [];
     let lastError: string | undefined;
     const started = Date.now();
     for (let step = 0; step < Math.max(req.maxSteps, 6); step++) {
-      const choice = await this.choose({ seat: this.ctx.seat, name: this.ctx.name, act: req.name, observation: req.observation, tools: req.tools, lastError });
+      const choice = await this.choose({ seat: this.ctx.seat, name: this.ctx.name, act: req.name, observation: req.observation, tools: req.tools, lastError, toolResults: toolResults.slice() });
       if (!choice) break;
       const t = req.tools.find((x) => x.name === choice.tool);
       this.stats.toolCalls++;
@@ -303,8 +316,11 @@ export class HumanPlayer implements Player {
           }
         }
       }
-      this.shown.push({ role: "tool", name: choice.tool, content: ok ? "ok" : lastError });
-      trace("tool_call", { act: req.name, step, tool: choice.tool, args: choice.args, ok, result: ok ? "ok" : lastError });
+      const result = ok ? (t!.terminal ? "ok" : value) : lastError;
+      if (ok) lastError = undefined;
+      toolResults.push({ tool: choice.tool, ok, result });
+      this.shown.push({ role: "tool", name: choice.tool, content: result });
+      trace("tool_call", { act: req.name, step, tool: choice.tool, args: choice.args, ok, result });
       if (ok && t!.terminal) {
         const latencyMs = Date.now() - started;
         trace("act_end", { act: req.name, tool: t!.name, steps: step + 1, latencyMs });

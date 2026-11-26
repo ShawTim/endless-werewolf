@@ -2985,7 +2985,7 @@ function buildNameTags() {
     d.style.setProperty('--tag-accent', accentHex);
     d.style.setProperty('--tag-text', readableHex);
     const main = lang === 'zh' ? (p.name_zh || p.name) : p.name;
-    d.innerHTML = `<div class="tag-name">${main}</div><div class="speaking-label"></div><div class="tag-sub-row">${modelBadgeHTML(p.model, 'tag-model')}<span class="role-sub"></span></div>`;
+    d.innerHTML = `<div class="tag-name">${main}</div><div class="speaking-label"></div><div class="tag-sub-row">${modelBadgeHTML(p.model, 'tag-model', p.name)}<span class="role-sub"></span></div>`;
     tagsContainer.appendChild(d);
     tagEls.push(d);
   });
@@ -3104,7 +3104,7 @@ function showBubble(playerIndex, text, duration = 4000) {
     ? plain.slice(0, BUBBLE_MAX).replace(/\s+\S*$/, '').replace(/[<\[][^>\]]*$/, '').trimEnd() + '…'
     : plain;
   el.innerHTML = `
-    <div class="speaker" style="color:${readableHex}">${displayName} ${modelBadgeHTML(p.model, 'mini')}</div>
+    <div class="speaker" style="color:${readableHex}">${displayName} ${modelBadgeHTML(p.model, 'mini', p.name)}</div>
     <div class="text">${formatGameText(excerpt)}</div>
     <div class="arrow" style="border-top-color:${hex}"></div>
   `;
@@ -3956,11 +3956,12 @@ function modelInfo(modelId) {
   return { id, label, vendor: '', color: '#e8c468' };
 }
 
-function modelBadgeHTML(modelId, extraClass = '') {
+function modelBadgeHTML(modelId, extraClass = '', seatName) {
   const info = modelInfo(modelId);
+  const label = gameData.manifest?.harness?.seats?.find(s => s.name === seatName)?.display_name || info.label;
   if (!info.id) return '';
   const title = [info.vendor, info.id].filter(Boolean).join(' · ');
-  return `<span class="model-badge ${extraClass}" style="--model-color:${info.color}" title="${escapeHTML(title)}">${escapeHTML(info.label)}</span>`;
+  return `<span class="model-badge ${extraClass}" style="--model-color:${info.color}" title="${escapeHTML(title)}">${escapeHTML(label)}</span>`;
 }
 
 function renderWelcomeModels() {
@@ -3968,7 +3969,7 @@ function renderWelcomeModels() {
   if (!box) return;
   box.innerHTML = PLAYERS.map(p => `
     <span class="welcome-model" style="--model-color:${modelInfo(p.model).color}">
-      ${modelBadgeHTML(p.model)}
+      ${modelBadgeHTML(p.model, '', p.name)}
       <span class="who">${escapeHTML(lang === 'zh' ? (p.name_zh || p.name) : p.name)}</span>
     </span>`).join('');
 }
@@ -5321,7 +5322,7 @@ function renderStoryStep() {
       : (lang === 'zh' ? '遊戲規則引擎' : 'Game rules engine');
   const model = (step.model || '').split('/').pop();
   document.getElementById('story-agent-sub').innerHTML =
-    `${escapeHTML(actor)}${model ? ` ${modelBadgeHTML(model)}` : ''}`;
+    `${escapeHTML(actor)}${model ? ` ${modelBadgeHTML(model, '', step.actor)}` : ''}`;
   const recordedSteps = storySteps.filter(storyStep => !storyStep.isCheckpoint);
   const phaseSteps = recordedSteps.filter(storyStep => storyStep.phase === step.phase);
   if (step.isCheckpoint) {
@@ -5560,7 +5561,7 @@ function showProofPanel() {
   </div>`;
   html += `<div class="panel-section"><h3>${lang === 'zh' ? '模型陣容' : 'Model Roster'}</h3>`;
   for (const agent of meta.roster || []) {
-    html += `<div class="agent-trace-card"><strong>${displayPlayerName(agent.name)}</strong> ${modelBadgeHTML(agent.model)}
+    html += `<div class="agent-trace-card"><strong>${displayPlayerName(agent.name)}</strong> ${modelBadgeHTML(agent.model, '', agent.name)}
       <div class="meta">${agent.model} · thinking=${agent.thinking} · seat ${Number(agent.seat) + 1}</div></div>`;
   }
   html += '</div>';

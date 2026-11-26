@@ -221,6 +221,7 @@ describe("OpenAI-compatible provider", () => {
       ACME_BASE_URL: "https://acme.example/v1",
       ACME_API_KEY: "secret",
       ACME_MODEL: "acme-1",
+      ACME_DISPLAY_NAME: " Acme / Research ",
       ACME_TOOL_MODE: "json",
     };
     const found = discoverEnvProfiles(env);
@@ -228,8 +229,11 @@ describe("OpenAI-compatible provider", () => {
     const p1 = buildProvider("acme", {}, "Seat1", env) as OpenAICompatProvider;
     assert.equal(p1.model, "acme-1");
     assert.equal(p1.toolMode, "json");
+    assert.equal(p1.displayName, "Acme / Research");
+    assert.equal(new LLMPlayer(new RecordingProvider(p1, () => {})).displayName, "Acme / Research");
     const p2 = buildProvider("acme:acme-2-pro", {}, "Seat2", env) as OpenAICompatProvider;
     assert.equal(p2.model, "acme-2-pro");
+    assert.equal(p2.displayName, undefined);
     assert.deepEqual(parseSeatSpecs("a*2, b", 5), ["a", "a", "b", "a", "a"]);
   });
 

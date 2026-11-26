@@ -40,6 +40,8 @@ export interface Completion {
 }
 
 export interface Provider {
+  /** Optional human-facing label; never sent as the API model ID. */
+  readonly displayName?: string;
   readonly label: string;
   readonly model: string;
   complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice?: ToolChoice): Promise<Completion>;
@@ -97,6 +99,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export type ReasoningEffort = "minimal" | "low" | "medium" | "high" | "none";
 
 export interface OpenAICompatOptions {
+  displayName?: string;
   baseUrl: string;
   apiKey: string;
   model: string;
@@ -115,6 +118,7 @@ export interface OpenAICompatOptions {
 }
 
 export class OpenAICompatProvider implements Provider {
+  get displayName() { return this.o.displayName; }
   readonly label: string;
   readonly model: string;
   readonly toolMode: "native" | "json";
@@ -304,9 +308,10 @@ export class MockProvider implements Provider {
 // Record / replay
 // ---------------------------------------------------------------------------
 
-export interface CassetteEntry { agent: string; digest: string; completion: Completion }
+export interface CassetteEntry { agent: string; digest: string; completion: Completion; displayName?: string }
 
 export class RecordingProvider implements Provider {
+  get displayName() { return this.inner.displayName; }
   readonly label: string;
   readonly model: string;
   private readonly inner: Provider;
@@ -322,12 +327,13 @@ export class RecordingProvider implements Provider {
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
     const digest = requestDigest(messages, tools);
     const completion = await this.inner.complete(messages, tools, toolChoice);
-    this.sink({ agent: this.label, digest, completion });
+    this.sink({ agent: this.label, digest, completion, ...(this.displayName && { displayName: this.displayName }) });
     return completion;
   }
 }
 
 export class ReplayProvider implements Provider {
+  get displayName() { return this.entries[0]?.displayName; }
   readonly label: string;
   readonly model: string;
   private readonly entries: CassetteEntry[];
@@ -357,6 +363,7 @@ export class ReplayProvider implements Provider {
 // ---------------------------------------------------------------------------
 
 export interface ProviderProfile {
+  displayName?: string;
   type?: "openai" | "mock";
   baseUrl?: string; baseUrlEnv?: string;
   apiKey?: string; apiKeyEnv?: string;
@@ -389,7 +396,7 @@ export function discoverEnvProfiles(env: Record<string, string | undefined>): Re
     const mode = env[`${prefix}_TOOL_MODE`]?.trim().toLowerCase();
     const temp = env[`${prefix}_TEMPERATURE`];
     const maxTok = env[`${prefix}_MAX_TOKENS`];
-    const effortRaw = (env[`${prefix}_REASONING_EFFORT`] ?? env.LLM_REASONING_EFFORT)?.trim().toLowerCase();
+    const effortRaw = (env[`${prefix}_REASONING_EFFORT`]?.trim() || env.LLM_REASONING_EFFORT?.trim())?.toLowerCase();
     const effort: ReasoningEffort | null | undefined =
       effortRaw === "off" ? null
         : effortRaw && ["minimal", "low", "medium", "high", "none"].includes(effortRaw) ? (effortRaw as ReasoningEffort)
@@ -399,6 +406,7 @@ export function discoverEnvProfiles(env: Record<string, string | undefined>): Re
       baseUrlEnv: `${prefix}_BASE_URL`,
       apiKeyEnv: `${prefix}_API_KEY`,
       modelEnv: `${prefix}_MODEL`,
+      ...(env[`${prefix}_DISPLAY_NAME`]?.trim() ? { displayName: env[`${prefix}_DISPLAY_NAME`]!.trim() } : {}),
       ...(mode === "json" || mode === "native" ? { toolMode: mode } : {}),
       ...(temp ? { temperature: Number(temp) } : {}),
       ...(maxTok ? { maxTokens: Number(maxTok) } : {}),
@@ -438,6 +446,8 @@ export function buildProvider(spec: string, profiles: Record<string, ProviderPro
   };
   return new OpenAICompatProvider({
     baseUrl: pick("baseUrl"), apiKey: pick("apiKey"), model: modelOverride || pick("model"), label,
+    // An explicit override selecting a different model must not inherit the default model's badge.
+    displayName: !modelOverride || modelOverride === pick("model") ? p.displayName : undefined,
     toolMode: p.toolMode, temperature: p.temperature, maxTokens: p.maxTokens, reasoningEffort: p.reasoningEffort,
     timeoutMs: p.timeoutMs, extraBody: p.extraBody, sendReasoningBack: p.sendReasoningBack,
   });

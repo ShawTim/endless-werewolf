@@ -1,6 +1,28 @@
 /** Node-only helpers (fs, env). Kept out of the main entry so the core stays browser-safe. */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+
+/** --out always names an archive, never a single run. Relative overrides resolve from the caller's cwd. */
+export function gamesRoot(projectRoot: string, out?: string): string {
+  return resolve(out ?? join(projectRoot, "data", "games"));
+}
+
+/** mkdir (not recursive) is the reservation: concurrent writers cannot acquire the same id.
+ * Failed/incomplete runs retain their number and are never silently reused. */
+export function reserveGame(root: string): { gameId: string; gameDir: string } {
+  if (["manifest.json", "events.jsonl", "cassette.jsonl", "record.json"].some(f => existsSync(join(root, f)))) {
+    throw new Error(`Expected an archive root, not a single-game directory: ${root}`);
+  }
+  mkdirSync(root, { recursive: true });
+  let last = readdirSync(root).reduce((n, f) => Math.max(n, Number(/^game_(\d+)$/.exec(f)?.[1] ?? 0)), 0);
+  while (Number.isSafeInteger(last + 1)) {
+    const gameId = `game_${String(++last).padStart(6, "0")}`;
+    const gameDir = join(root, gameId);
+    try { mkdirSync(gameDir); return { gameId, gameDir }; }
+    catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
+  }
+  throw new Error(`Game ID range exhausted: ${root}`);
+}
 import type { CassetteEntry } from "../providers.ts";
 
 /** Tiny .env loader (KEY=VALUE, # comments, optional `export`). Never overrides real env vars. */

@@ -29,7 +29,7 @@ export interface GameRecord<R = unknown> {
   finishedAt: string;
   outcome: Outcome<R>;
   events: GameEvent[];
-  seats: { id: SeatId; name: string; kind: string; model: string; meta?: Record<string, unknown>; stats: PlayerStats }[];
+  seats: { id: SeatId; name: string; kind: string; model: string; displayName?: string; meta?: Record<string, unknown>; stats: PlayerStats }[];
 }
 
 export interface RunOptions {
@@ -48,7 +48,10 @@ export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOpti
   const table = new Table({ seats, seed: opts.seed, concurrency: opts.concurrency, clock: opts.clock, onEvent: opts.onEvent });
   table.record({ type: "game_start", game: game.id, seed: opts.seed, seats: seats.map((s) => ({ id: s.id, name: s.name, model: s.player.model })) });
   await game.setup(table);
-  for (const s of seats) s.player.init({ seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table) + TABLE_PROTOCOL, trace: table.traceFor(s.id) });
+  for (const s of seats) s.player.init({
+    seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table) + TABLE_PROTOCOL, trace: table.traceFor(s.id),
+    recentNotes: (limit) => table.workspace(s.id).recentNotes(limit),
+  });
   const outcome = await game.play(table);
   table.log.phase = "done";
   table.log.append({ kind: "outcome", visibility: "public", text: outcome.summary, data: { winners: outcome.winners } });
@@ -57,7 +60,7 @@ export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOpti
     record: {
       game: game.id, seed: opts.seed, startedAt, finishedAt: new Date().toISOString(), outcome,
       events: table.log.events,
-      seats: seats.map((s) => ({ id: s.id, name: s.name, kind: s.player.kind, model: s.player.model, meta: s.meta, stats: { ...s.player.stats } })),
+      seats: seats.map((s) => ({ id: s.id, name: s.name, kind: s.player.kind, model: s.player.model, displayName: s.player.displayName, meta: s.meta, stats: { ...s.player.stats } })),
     },
   };
 }

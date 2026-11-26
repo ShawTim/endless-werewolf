@@ -17,8 +17,8 @@ import {
   discoverEnvProfiles, formatEvent, parseSeatSpecs, randomPolicy, runGame, runTournament, t, tool, toolSchema,
   type Game, type GameEvent, type Provider, type ProviderProfile, type SeatSpec,
 } from "@agent-table/core";
-import { cassetteWriter, loadDotenv, readCassette } from "@agent-table/core/node";
-import { Werewolf } from "../games/werewolf/src/game.ts";
+import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@agent-table/core/node";
+import { Werewolf, type WerewolfConfig } from "../games/werewolf/src/game.ts";
 import { writeGame as writeWerewolf } from "../games/werewolf/src/export.ts";
 import type { PlayerProfile } from "../games/werewolf/src/rules.ts";
 import { LiarsDice, heuristicPolicy } from "../games/liars-dice/src/index.ts";
@@ -33,7 +33,7 @@ const providerProfiles = existsSync(providersPath) ? readJson<Record<string, Pro
 function usage(): never {
   console.log(`Usage:
   npm run agent-table -- probe
-  npm run agent-table -- run <werewolf|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <dir>] [--quiet]
+  npm run agent-table -- run <werewolf|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--live-acts N]
   npm run agent-table -- tournament <werewolf|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
   npm run agent-table -- inspect <events.jsonl> [--seat <id|gm>]`);
   process.exit(0);
@@ -89,13 +89,13 @@ function resolveSpecs(seatCount: number, args: { seats?: string; mock?: boolean;
   return Array.from({ length: seatCount }, (_, i) => envNames[i % envNames.length]);
 }
 
-function makeGameFactory(gameName: string): { seatDefs: { id: string; name: string }[]; create: (gameId: string) => Game<unknown>; isWerewolf: boolean } {
+function makeGameFactory(gameName: string, config?: Partial<WerewolfConfig>): { seatDefs: { id: string; name: string }[]; create: (gameId: string) => Game<unknown>; isWerewolf: boolean } {
   if (gameName === "werewolf") {
     const profiles = readJson<PlayerProfile[]>(join(ROOT, "data/players.json"));
     const roles = readJson<string[]>(join(ROOT, "data/roles_pool.json"));
     return {
       seatDefs: profiles.map((p) => ({ id: p.id, name: p.name })),
-      create: (gameId: string) => new Werewolf({ profiles, roles, gameId }),
+      create: (gameId: string) => new Werewolf({ profiles, roles, gameId, config }),
       isWerewolf: true,
     };
   }
@@ -120,22 +120,35 @@ async function cmdRun(gameName: string, rest: string[]) {
       mock: { type: "boolean", default: false },
       record: { type: "boolean", default: false },
       replay: { type: "string" },
+      "event-only": { type: "boolean" },
+      "no-draft-review": { type: "boolean" },
+      "live-acts": { type: "string" },
       "loose-replay": { type: "boolean", default: false },
       quiet: { type: "boolean", default: false },
     },
   });
-  const factory = makeGameFactory(gameName);
+  const config: Partial<WerewolfConfig> = {};
+  if (args["live-acts"] !== undefined) {
+    const n = Number(args["live-acts"]);
+    if (!Number.isSafeInteger(n) || n < 1) throw new Error("--live-acts requires a positive integer");
+    config.maxActsPerPlayer = n;
+  }
+  if (args["event-only"]) config.idleWakeMs = null;
+  if (args["no-draft-review"]) config.reviewDrafts = false;
+  if (gameName !== "werewolf" && Object.keys(config).length) throw new Error("live discussion options require werewolf");
+  const factory = makeGameFactory(gameName, config);
   const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 2 ** 31);
-  const outDir = args.out ? resolve(args.out) : null;
   const replay = args.replay ? readCassette(resolve(args.replay)) : null;
-  const record = args.record && outDir && !replay ? cassetteWriter(join(outDir, "cassette.jsonl")) : null;
   const specs = resolveSpecs(factory.seatDefs.length, { seats: args.seats, mock: args.mock, replay: args.replay });
+  const { gameId, gameDir } = reserveGame(gamesRoot(ROOT, args.out));
+  console.log(`Game directory: ${gameDir}`);
+  const record = args.record && !replay ? cassetteWriter(join(gameDir, "cassette.jsonl")) : null;
   const seatNames = Object.fromEntries(factory.seatDefs.map((s) => [s.id, s.name]));
   const seats: SeatSpec[] = factory.seatDefs.map((s, i) => {
     const { player, model } = makePlayer(specs[i], s.name, seed, { mock: args.mock, record: record ?? undefined, replay: replay ?? undefined, loose: args["loose-replay"] });
     return { id: s.id, name: s.name, player, meta: { profile: specs[i], model } };
   });
-  const game = factory.create("game_000001");
+  const game = factory.create(gameId);
   const { record: rec } = await runGame(game, seats, {
     seed,
     onEvent: args.quiet ? undefined : (e) => {
@@ -143,13 +156,10 @@ async function cmdRun(gameName: string, rest: string[]) {
       if (line) console.log(line);
     },
   });
-  if (outDir) {
-    mkdirSync(outDir, { recursive: true });
-    if (factory.isWerewolf) writeWerewolf(rec as any, outDir);
-    else {
-      writeFileSync(join(outDir, "record.json"), JSON.stringify(rec, null, 2));
-      writeFileSync(join(outDir, "events.jsonl"), rec.events.map((e) => JSON.stringify(e)).join("\n") + "\n");
-    }
+  if (factory.isWerewolf) writeWerewolf(rec as any, gameDir);
+  else {
+    writeFileSync(join(gameDir, "record.json"), JSON.stringify(rec, null, 2));
+    writeFileSync(join(gameDir, "events.jsonl"), rec.events.map((e) => JSON.stringify(e)).join("\n") + "\n");
   }
   const calls = rec.seats.reduce((a, s) => a + s.stats.calls, 0);
   const tokens = rec.seats.reduce((a, s) => a + s.stats.promptTokens + s.stats.completionTokens, 0);

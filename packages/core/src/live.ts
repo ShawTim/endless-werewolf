@@ -19,12 +19,14 @@ import { tool, type ActResult, type Tool } from "./agent.ts";
 import type { SeatId } from "./events.ts";
 import type { Rng } from "./rng.ts";
 import { t } from "./schema.ts";
-import { clockLabel, type Table } from "./table.ts";
+import { clockLabel, quoteUntrusted, type Table } from "./table.ts";
 
 export interface Utterance {
   text: string;
   to?: string | null;
   tag?: string | null;
+  /** Seat the draft answers, if different from the person it addresses. */
+  replyToSeat?: SeatId;
   data?: Record<string, unknown>;
   /** Called when the speech actually goes on air (after thinking, and after anyone already talking). */
   onAir?: (info: { atMs: number; stale: number; thinkMs: number }) => void;
@@ -43,7 +45,9 @@ export interface LiveOptions {
   wordsPerMinute?: number;
   minThinkMs?: number;
   /** Wake a silent seat after this long even if its condition never fires. */
-  idleWakeMs?: number;
+  idleWakeMs?: number | null; // null: sleep until the requested event/timer
+  /** Recheck a queued draft at most once, only on relevant new speech. */
+  reviewDrafts?: boolean;
   maxSteps?: number;
   /** Short situational prompt for each wake-up (news is prepended automatically). */
   prompt: (seat: SeatId, ctx: LiveContext) => string;
@@ -61,10 +65,15 @@ export interface LiveContext {
 
 export interface LiveStats { speeches: number; acts: number; endedAtMs: number; reason: string }
 
+type WakeReason = "opening" | "any_speech" | "addressed" | "timer" | "idle" | "draft_review";
+interface Speech { seat: SeatId; addressed: Set<SeatId>; seq: number }
+interface Decision { seat: SeatId; seen: number; thinkMs: number; reviewed: boolean }
+interface ReviewResult { decision: "keep" | "replace" | "withdraw"; fallback: boolean }
 type Item =
-  | { t: number; kind: "wake"; seat: SeatId }
-  | { t: number; kind: "land"; seat: SeatId; startedAt: number; thinkMs: number; utter: Utterance | null; listen: ListenSpec }
-  | { t: number; kind: "air"; seat: SeatId; startedAt: number; readyAt: number; thinkMs: number; utter: Utterance };
+  | { t: number; kind: "wake"; seat: SeatId; reason: WakeReason; eventSeq?: number }
+  | (Decision & { t: number; kind: "land"; utter: Utterance | null; listen: ListenSpec; review?: ReviewResult })
+  | (Decision & { t: number; kind: "air"; readyAt: number; utter: Utterance });
+type Draft = Extract<Item, { kind: "air" }>;
 
 interface ListenSpec { until: ListenUntil; seconds: number }
 const KIND_ORDER = { air: 0, land: 1, wake: 2 } as const;
@@ -74,7 +83,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   const order = new Map(seats.map((s, i) => [s, i]));
   const wpm = o.wordsPerMinute ?? 220;
   const minThink = o.minThinkMs ?? 1500;
-  const idle = o.idleWakeMs ?? 20_000;
+  const idle = o.idleWakeMs === undefined ? 20_000 : o.idleWakeMs;
   const maxSpeeches = o.maxSpeechesPerSeat ?? Infinity;
   const maxActs = o.maxActsPerSeat ?? 12;
   const thinkRng = new Map<SeatId, Rng>(seats.map((s) => [s, table.rng.fork(`think:${s}`)]));
@@ -95,34 +104,45 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       || order.get(a.seat)! - order.get(b.seat)!);
   };
   const pendingWake = new Map<SeatId, number>();
-  const wake = (seat: SeatId, at: number) => {
+  const wake = (seat: SeatId, at: number, reason: WakeReason, eventSeq?: number) => {
     if (inflight.has(seat) || waitingForFloor.has(seat) || acts.get(seat)! >= maxActs || at >= o.durationMs) return;
     const cur = pendingWake.get(seat);
     if (cur !== undefined && cur <= at) return;
     if (cur !== undefined) queue.splice(queue.findIndex((q) => q.kind === "wake" && q.seat === seat), 1);
     pendingWake.set(seat, at);
-    push({ t: at, kind: "wake", seat });
+    push({ t: at, kind: "wake", seat, reason, eventSeq });
   };
 
   const inflight = new Map<SeatId, { startedAt: number; done: Promise<void> }>();
   const waitingForFloor = new Set<SeatId>();   // has a finished speech queued behind someone else's
   const acts = new Map(seats.map((s) => [s, 0]));
   const spoken = new Map(seats.map((s) => [s, 0]));      // aired
-  const committed = new Map(seats.map((s) => [s, 0]));   // landed (aired or waiting for the floor)
   const listening = new Map<SeatId, ListenSpec>();
-  const aired: { seat: SeatId; at: number; to: string | null }[] = [];
+  const aired: Speech[] = [];
+  const matches = (a: Speech, s: SeatId, l: ListenSpec) => a.seat !== s &&
+    (l.until === "any_speech" || (l.until === "addressed" && a.addressed.has(s)));
+  const privateEvent = (seat: SeatId, data: Record<string, unknown>) =>
+    table.record(data, { actor: seat, visibility: [seat] });
+  const sleep = (s: SeatId, from: number, l: ListenSpec) => {
+    if (l.until === "seconds") wake(s, from + l.seconds * 1000, "timer");
+    else if (idle !== null) wake(s, from + idle, "idle");
+  };
   let airUntil = 0;
   let reason = "time";
 
   const ctx = (): LiveContext => ({ nowMs: now, durationMs: o.durationMs, speeches: aired.length, spokenBy: (s) => spoken.get(s)! });
 
-  const startAct = (seat: SeatId) => {
+  const startAct = (seat: SeatId, reason: WakeReason, eventSeq?: number, draft?: Draft) => {
     const startedAt = now;
+    const seen = aired.length;
+    privateEvent(seat, { type: "live_wake", reason, eventSeq, atMs: now });
     acts.set(seat, acts.get(seat)! + 1);
     let utter: Utterance | null = null;
     let listen: ListenSpec = { until: "any_speech", seconds: 0 };
-    const canSpeak = committed.get(seat)! < maxSpeeches;
+    const canSpeak = spoken.get(seat)! < maxSpeeches;
     const tools: Tool[] = [
+      ...(draft ? [tool({ name: "keep_draft", description: "Air your existing draft unchanged.", params: t.empty(), terminal: true,
+        handler: () => { utter = draft.utter; return { ack: "queued unchanged" }; } })] : []),
       ...(canSpeak ? o.speakTools(seat, (u) => { utter = u; }) : []),
       tool({
         name: "listen", terminal: true,
@@ -134,38 +154,39 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       ...(o.infoTools?.(seat) ?? []),
     ];
     const done = table.ask(seat, {
-      name: `live@${clockLabel(startedAt)}`,
-      prompt: o.prompt(seat, ctx()) + (canSpeak ? "" : "\n(You have used all your speeches; you can only listen now.)"),
+      name: `${draft ? "review" : "live"}@${clockLabel(startedAt)}`,
+      prompt: o.prompt(seat, ctx()) + (draft ? `\nNobody heard your queued draft: «${quoteUntrusted(draft.utter.text)}». Read the updates. Use keep_draft, speak a replacement, or listen to withdraw. You don't hold the floor while deciding.` : "") + (canSpeak ? "" : "\n(You have used all your speeches; you can only listen now.)"),
       tools, maxSteps: o.maxSteps ?? 4,
       fallback: () => ({ listen: "any_speech" }),
     }).then((res: ActResult) => {
       const thinkMs = Math.max(minThink, res.latencyMs || thinkRng.get(seat)!.int(1500, 5000));
       inflight.delete(seat);
-      push({ t: startedAt + thinkMs, kind: "land", seat, startedAt, thinkMs, utter, listen });
+      const kept = draft && utter === draft.utter;
+      const review: ReviewResult | undefined = draft ? { decision: kept ? "keep" : utter ? "replace" : "withdraw", fallback: res.fallback } : undefined;
+      push({ t: startedAt + thinkMs, kind: "land", seat, seen: kept ? draft.seen : seen, thinkMs, reviewed: !!draft, utter, listen, review });
     });
     inflight.set(seat, { startedAt, done });
   };
 
   const goOnAir = (it: Extract<Item, { kind: "air" }>) => {
-    const stale = aired.filter((a) => a.at > it.startedAt && a.seat !== it.seat).length;
+    const stale = aired.slice(it.seen).filter((a) => a.seat !== it.seat).length;
     spoken.set(it.seat, spoken.get(it.seat)! + 1);
     const airMs = Math.round((it.utter.text.split(/\s+/).length / wpm) * 60_000);
     airUntil = now + airMs;
-    table.say(it.seat, it.utter.text, { to: it.utter.to, tag: it.utter.tag,
+    const event = table.say(it.seat, it.utter.text, { to: it.utter.to, tag: it.utter.tag,
       data: { ...it.utter.data, atMs: now, airMs, thinkMs: it.thinkMs, stale } });
     it.utter.onAir?.({ atMs: now, stale, thinkMs: it.thinkMs });
-    aired.push({ seat: it.seat, at: now, to: it.utter.to ?? null });
+    const speech = { seat: it.seat, seq: event.seq, addressed: new Set(seats.filter((s) =>
+      it.utter.to === table.name(s) || it.utter.text.includes(table.name(s)))) };
+    aired.push(speech);
     for (const s of seats) {
-      if (s === it.seat) continue;
       const l = listening.get(s);
-      if (!l) continue;
-      const addressed = it.utter.to === table.name(s) || it.utter.text.includes(table.name(s));
-      if (l.until === "any_speech" || (l.until === "addressed" && addressed)) wake(s, airUntil);
+      if (l && matches(speech, s, l)) wake(s, airUntil, l.until === "addressed" ? "addressed" : "any_speech", event.seq);
     }
   };
 
   // Everyone opens their eyes at slightly different moments.
-  for (const s of seats) wake(s, thinkRng.get(s)!.int(0, 3000));
+  for (const s of seats) wake(s, thinkRng.get(s)!.int(0, 3000), "opening");
 
   while (queue.length || inflight.size) {
     const next = queue[0];
@@ -181,23 +202,21 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       pendingWake.delete(next.seat);
       if (now >= o.durationMs) continue;
       listening.delete(next.seat);
-      startAct(next.seat);
+      startAct(next.seat, next.reason, next.eventSeq);
     } else if (next.kind === "land") {
+      if (next.review) privateEvent(next.seat, { type: "draft_decision", ...next.review, atMs: now });
       if (next.utter && now < o.durationMs) {
-        committed.set(next.seat, committed.get(next.seat)! + 1);
         waitingForFloor.add(next.seat);
-        push({ t: Math.max(now, airUntil), kind: "air", seat: next.seat, startedAt: next.startedAt, readyAt: now, thinkMs: next.thinkMs, utter: next.utter });
+        push({ ...next, t: Math.max(now, airUntil), kind: "air", readyAt: now, utter: next.utter });
       } else if (next.utter) {
         table.record({ type: "cut_off", seat: next.seat, atMs: now });
         table.tell(next.seat, "Time ran out before you got the floor — nobody heard what you were about to say.");
       }
       const l = next.listen;
       listening.set(next.seat, l);
-      const heard = aired.some((a) => a.at > next.startedAt && a.seat !== next.seat &&
-        (l.until === "any_speech" || (l.until === "addressed" && a.to === table.name(next.seat))));
-      if (l.until === "seconds") wake(next.seat, now + l.seconds * 1000);
-      else if (heard && !next.utter) wake(next.seat, now);
-      else wake(next.seat, now + idle);
+      const heard = aired.slice(next.seen).find((a) => matches(a, next.seat, l));
+      if (heard && !next.utter) wake(next.seat, now, l.until === "addressed" ? "addressed" : "any_speech", heard.seq);
+      else sleep(next.seat, now, l);
     } else {
       if (now >= o.durationMs) {
         table.record({ type: "cut_off", seat: next.seat, atMs: now });
@@ -206,10 +225,17 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       }
       if (now < airUntil) { push({ ...next, t: airUntil }); continue; }   // someone is still talking: wait for the floor
       waitingForFloor.delete(next.seat);
+      if (o.reviewDrafts && !next.reviewed && now > next.readyAt && acts.get(next.seat)! < maxActs) {
+        const trigger = aired.slice(next.seen).find((a) => a.seat !== next.seat && (a.addressed.has(next.seat) ||
+          a.seat === next.utter.replyToSeat || table.name(a.seat) === next.utter.to));
+        if (trigger) {
+          listening.delete(next.seat);
+          startAct(next.seat, "draft_review", trigger.seq, next);
+          continue; // no floor reservation; other queued speakers can go on air now
+        }
+      }
       goOnAir(next);
-      const l = listening.get(next.seat) ?? { until: "any_speech", seconds: 0 };
-      if (l.until === "seconds") wake(next.seat, airUntil + l.seconds * 1000);
-      else wake(next.seat, airUntil + idle);
+      sleep(next.seat, airUntil, listening.get(next.seat) ?? { until: "any_speech", seconds: 0 });
     }
     if (!queue.length && !inflight.size) reason = "everyone done";
   }

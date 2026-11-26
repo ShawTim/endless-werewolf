@@ -104,6 +104,11 @@ export function formatEvent(e: GameEvent, seatNames: Record<string, string> = {}
     }
     return `[${sec}] [${vis}] ${e.text ?? ""}`;
   }
+  if (e.kind === "game" && e.data?.type === "live_wake") {
+    const cause = e.data.eventSeq === undefined ? "" : ` from event #${e.data.eventSeq}`;
+    return `[${sec}] [${vis}] ${who} woke: ${e.data.reason}${cause}`;
+  }
+  if (e.kind === "game" && e.data?.type === "draft_decision") return `[${sec}] [${vis}] ${who} draft: ${e.data.decision}`;
   if (e.kind === "tool_call") {
     const tool = String(e.data?.tool ?? "");
     const ok = e.data?.ok === false ? "✗ REJECTED" : "✓";

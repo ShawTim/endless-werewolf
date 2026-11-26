@@ -67,11 +67,14 @@ export interface PlayerContext {
   name: string;
   systemPrompt: string;
   trace: TraceFn;
+  /** Read-only view of this seat's notebook for compaction. */
+  recentNotes?: (limit: number) => readonly string[];
 }
 
 export interface PlayerStats extends Usage { calls: number; toolCalls: number }
 
 export interface Player {
+  readonly displayName?: string;
   readonly kind: string;
   readonly model: string;
   readonly stats: PlayerStats;
@@ -110,7 +113,6 @@ export class LLMPlayer implements Player {
   readonly kind = "llm";
   readonly provider: Provider;
   readonly stats: PlayerStats = { ...zeroUsage(), calls: 0, toolCalls: 0 };
-  readonly notebook: string[] = [];
   messages: ChatMessage[] = [];
   private readonly shown: ChatMessage[] = [];
   private ctx!: PlayerContext;
@@ -127,6 +129,8 @@ export class LLMPlayer implements Player {
     this.maxTotalCalls = opts.maxTotalCalls;
     this.hooks = opts.hooks;
   }
+
+  get displayName() { return this.provider.displayName; }
 
   get model(): string {
     return this.provider.model;
@@ -159,7 +163,7 @@ export class LLMPlayer implements Player {
     const userIdx = this.messages.map((m, i) => (m.role === "user" && i > 1 ? i : -1)).filter((i) => i > 0);
     if (userIdx.length <= 2) return;
     const keepFrom = userIdx[Math.floor(userIdx.length / 2)];
-    const notes = this.notebook.slice(-12).map((n) => `- ${n}`).join("\n") || "(empty)";
+    const notes = (this.ctx.recentNotes?.(12) ?? []).map((n) => `- ${n}`).join("\n") || "(empty)";
     this.messages = [
       this.messages[0],
       { role: "user", content: `[Context compacted: ${keepFrom - 1} older messages removed. Use review tools for the full public record.]\nYour notebook so far:\n${notes}` },
