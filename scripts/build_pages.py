@@ -104,6 +104,10 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
         manifest = read_json(game_dir / 'manifest.json', {})
         if manifest.get('status') != 'completed' or manifest.get('harness', {}).get('game', 'werewolf') != 'werewolf':
             continue
+        zh = manifest.get('localization', {}).get('zh-Hant')
+        if zh is not None and (zh != 'ready' or not all((game_dir / name).is_file() for name in FILES_TO_COPY[6:])):
+            print(f'Skipping {game_dir.name}: bilingual replay not ready')
+            continue
         if not all((game_dir / name).is_file() for name in FILES_TO_COPY[:6]):
             continue
         copy_game_dir(game_dir, dest / game_dir.name)

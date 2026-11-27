@@ -19,7 +19,7 @@ build_js() {
   # format=esm keeps the bare "three" specifiers intact for the import map.
   # Sourcemaps cost repo bytes but nothing on the wire (browsers only fetch a
   # map when devtools is open), and they keep production stack traces readable.
-  $ESBUILD app.js \
+  $ESBUILD app.js --bundle --external:three '--external:three/*' \
     --minify \
     --format=esm \
     --target=es2020 \

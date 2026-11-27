@@ -13,10 +13,13 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory, NamedTemporaryFile
 from typing import Any
 
 import state_manager
 from scripts.audit_all_games import (
+    audit_language,
     CANTONESE_RE,
     SIMPLIFIED_ONLY_RE,
     UNTRANSLATED_LATIN_RE,
@@ -101,6 +104,7 @@ def _build_translation_prompt(items: list[tuple[str, str]]) -> str:
     lines.append("    [The Therapist] -> [心理諮商師], [The Chaos Agent] -> [攪局者]")
     lines.append("    [The Gut Player] -> [直覺俠], [The Statistician] -> [統計學家]")
     lines.append("    [The Underdog] -> [小人物]")
+    lines.append("- Use these same Chinese names for bare or shortened references too. Translate acronyms, shorthand and idioms into Chinese words; do not leave English words or romanized player names in the output.")
     lines.append("- Keep < > for roles and [ ] for player names. Do NOT swap or remove them.")
     lines.append("")
     lines.append("Return ONLY a JSON array of translated strings, same order as input. No explanation.")
@@ -187,7 +191,8 @@ def _call_translator_http(prompt: str) -> str:
             "temperature": 0.2, "max_tokens": 8000}
     req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", method="POST",
                                  data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}",
+                                          "User-Agent": "agent-table/0.1"})
     with urllib.request.urlopen(req, timeout=240) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     return (payload["choices"][0]["message"].get("content") or "").strip()
@@ -250,9 +255,8 @@ def _translate_batch(items: list[tuple[str, str]]) -> list[str]:
 
     # Preserve complete speeches. Batches are bounded by both item count and
     # source characters instead of truncating individual records.
-    BATCH_SIZE = 8
-    MAX_BATCH_CHARS = 12000
-    results = []
+    BATCH_SIZE = 6
+    MAX_BATCH_CHARS = 4500
     batches = []
     batch = []
     batch_chars = 0
@@ -267,24 +271,33 @@ def _translate_batch(items: list[tuple[str, str]]) -> list[str]:
     if batch:
         batches.append(batch)
 
-    for batch in batches:
+    def translate_group(batch):
         prompt = _build_translation_prompt(batch)
         response = _call_translator(prompt)
+        if not response:
+            raise RuntimeError('Empty response from translator')
         translations = _parse_llm_response(response, len(batch))
         if len(translations) != len(batch):
-            raise RuntimeError(
-                f"Chinese translation returned {len(translations)} items; "
-                f"expected {len(batch)}"
-            )
-
-        # Never leak English, Cantonese, or Simplified source prose into a
-        # Traditional-Chinese archive.
+            # Split malformed arrays rather than retrying the same large prompt.
+            if len(batch) > 1:
+                mid = len(batch) // 2
+                return translate_group(batch[:mid]) + translate_group(batch[mid:])
+            translations = _parse_llm_response(_call_translator(prompt), 1)
+            if not translations:
+                raise RuntimeError('Invalid response for a single translation item')
         for j, (key, orig) in enumerate(batch):
-            _validate_chinese_translation(translations[j], orig)
+            try:
+                _validate_chinese_translation(translations[j], orig)
+            except RuntimeError:
+                replacement = _parse_llm_response(_call_translator(_build_translation_prompt([(key, orig)])), 1)
+                if not replacement:
+                    raise RuntimeError("Invalid translator response for individual item")
+                _validate_chinese_translation(replacement[0], orig)
+                translations[j] = replacement[0]
+        return translations
 
-        results.extend(translations)
-
-    return results
+    with ThreadPoolExecutor(max_workers=min(3, len(batches))) as pool:
+        return [text for group in pool.map(translate_group, batches) for text in group]
 
 
 def _collect_translatable(
@@ -354,7 +367,9 @@ def _rebuild_chinese_day_log(
         speaker = en_to_zh_players.get(event.get("player_name", ""), event.get("player_name", ""))
         target = en_to_zh_players.get(event.get("target", ""), event.get("target", ""))
         timestamp = event.get("timestamp", "")
-        prefix = f"[{timestamp}] " if timestamp else ""
+        # Keep the canonical timestamp field unchanged; localize its display suffix only.
+        display_time = re.sub(r" UTC$", " 世界協調時間", timestamp)
+        prefix = f"[{display_time}] " if timestamp else ""
         target_part = f" @{target}" if target else ""
         line = f"{prefix}{speaker}{target_part}: {event.get('speech', '')}"
         event["log_line"] = line
@@ -373,6 +388,17 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _set_locale_state(dir: Path, state: str) -> None:
+    path = dir / 'manifest.json'
+    payload = _load_json(path)
+    if not payload:  # legacy pipeline may not yet have a manifest
+        return
+    payload.setdefault('localization', {})['zh-Hant'] = state
+    with NamedTemporaryFile('w', dir=dir, encoding='utf-8', delete=False) as tmp:
+        json.dump(payload, tmp, ensure_ascii=False, indent=2)
+    Path(tmp.name).replace(path)
+
+
 def run_translate_zh_phase(game_dir: Path | None = None) -> dict[str, Any]:
     """Main entry: translate all game data to Chinese."""
     if game_dir is None:
@@ -380,7 +406,6 @@ def run_translate_zh_phase(game_dir: Path | None = None) -> dict[str, Any]:
         game_dir = current["game_dir"]
     else:
         game_dir = Path(game_dir)
-        current = {"game_id": game_dir.name, "game_dir": game_dir}
 
     files = {
         "night": game_dir / "night_result.json",
@@ -390,6 +415,18 @@ def run_translate_zh_phase(game_dir: Path | None = None) -> dict[str, Any]:
         "postgame": game_dir / "postgame_result.json",
     }
 
+    if not all(src.is_file() for src in files.values()):
+        raise RuntimeError('All five English phase records must exist before localization')
+    # Even a killed worker must not leave a half-written track marked ready.
+    _set_locale_state(game_dir, 'pending')
+    try:
+        return _export_chinese_track(game_dir, files)
+    except Exception:
+        _set_locale_state(game_dir, 'failed')
+        raise
+
+
+def _export_chinese_track(game_dir: Path, files: dict[str, Path]) -> dict[str, Any]:
     # Collect all translatable texts across all files
     all_texts: dict[str, str] = {}  # original -> original (dedup)
     file_data: dict[str, Any] = {}
@@ -433,36 +470,44 @@ def run_translate_zh_phase(game_dir: Path | None = None) -> dict[str, Any]:
     for orig, translated in zip(unique_items, translated_texts):
         translation_map[orig] = translated
 
-    # Apply translations and write _zh files
+    # Stage the whole track, audit it, then make it visible to archive readers.
     output_files: dict[str, str] = {}
-    for key, src in files.items():
-        if key not in file_data:
-            continue
-        translated_obj = _apply_translations(file_data[key], translation_map)
-        if key == "day":
-            _rebuild_chinese_day_log(translated_obj, en_to_zh_players)
-        dst = game_dir / f"{src.stem}_zh.json"
-        _write_json(dst, translated_obj)
-        output_files[key] = str(dst)
-
-    # The localized Markdown transcript is derived from the translated Day
-    # record, so it cannot drift from the UI's canonical discussion data.
-    translated_day = game_dir / "day_result_zh.json"
-    if translated_day.exists():
-        day_payload = _load_json(translated_day)
-        chat_dst = game_dir / "chat_history_zh.md"
-        chat_dst.write_text(day_payload.get("chat_history", ""), encoding="utf-8")
-        output_files["chat"] = str(chat_dst)
+    payloads = {src.name: file_data[key] for key, src in files.items()}
+    with TemporaryDirectory(dir=game_dir, prefix='.zh-') as tmp:
+        stage = Path(tmp)
+        for key, src in files.items():
+            translated = _apply_translations(file_data[key], translation_map)
+            if key == 'day':
+                _rebuild_chinese_day_log(translated, en_to_zh_players)
+                (stage / 'chat_history_zh.md').write_text(translated['chat_history'], encoding='utf-8')
+                output_files['chat'] = str(game_dir / 'chat_history_zh.md')
+            name = f'{src.stem}_zh.json'
+            _write_json(stage / name, translated)
+            payloads[name] = translated
+            output_files[key] = str(game_dir / name)
+        errors = []
+        audit_language(payloads, errors)
+        if errors:
+            raise RuntimeError('Replay localization audit failed: ' + '; '.join(errors[:4]))
+        for file in stage.iterdir():
+            file.replace(game_dir / file.name)
+    _set_locale_state(game_dir, 'ready')
 
     print(f"[translate_zh] Done. {len(translation_map)} texts translated.")
 
     return {
         "status": "completed",
-        "game_id": current["game_id"],
+        "game_id": game_dir.name,
         "translated_files": output_files,
         "text_count": len(translation_map),
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(run_translate_zh_phase(), ensure_ascii=False, indent=2))
+    import argparse
+    parser = argparse.ArgumentParser(description="Translate an existing Werewolf replay without replaying the game")
+    parser.add_argument("--game-dir", type=Path, help="Directory containing the five English phase files")
+    args = parser.parse_args()
+    if args.game_dir and not all((args.game_dir / f"{phase}_result.json").is_file() for phase in ("night", "day", "vote", "resolve", "postgame")):
+        parser.error("--game-dir must contain all five phase files")
+    print(json.dumps(run_translate_zh_phase(args.game_dir), ensure_ascii=False, indent=2))

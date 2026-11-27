@@ -8,7 +8,6 @@
  *   npm run werewolf -- --roster path/to/roster.json --record --post       custom roster file
  *   npm run werewolf -- --replay data/games/game_000010/cassette.jsonl --out /tmp/replay
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -19,7 +18,7 @@ import {
 } from "@agent-table/core";
 import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@agent-table/core/node";
 import { Werewolf, type WerewolfConfig, type WerewolfResult } from "./game.ts";
-import { writeGame } from "./export.ts";
+import { exportReplay, needsChinese } from "./replay-export.ts";
 import type { PlayerProfile } from "./rules.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -45,7 +44,9 @@ const { values: args } = parseArgs({
     "no-claims-board": { type: "boolean", default: false },
     "max-speeches": { type: "string", default: "14" },
     "live-acts": { type: "string" },
-    post: { type: "boolean", default: false },
+    post: { type: "boolean", default: false }, // legacy opt-in for offline archives
+    "english-only": { type: "boolean", default: false },
+    "inline-bilingual": { type: "boolean", default: false },
   },
 });
 
@@ -106,6 +107,7 @@ function saveLessons(gameId: string, lessons: Record<string, string>): void {
   }
 }
 
+if (args['inline-bilingual'] && args['english-only']) throw new Error('--inline-bilingual conflicts with --english-only');
 const liveActs = args["live-acts"] === undefined ? undefined : Number(args["live-acts"]);
 if (liveActs !== undefined && (!Number.isSafeInteger(liveActs) || liveActs < 1)) throw new Error("--live-acts requires a positive integer");
 
@@ -143,6 +145,7 @@ for (let i = 0; i < Number(args.games); i++) {
   const { gameId, gameDir } = reserveGame(gamesDir);
   console.log(`Game directory: ${gameDir}`);
   const config: Partial<WerewolfConfig> = {
+    inlineBilingual: args['inline-bilingual'],
     memory: args.memory === "lessons" ? "lessons" : "off",
     debate: args.debate === "floor" ? "floor" : "live",
     notebook: !args["no-notebook"],
@@ -156,15 +159,7 @@ for (let i = 0; i < Number(args.games); i++) {
     lessons: config.memory === "lessons" ? loadLessons() : {},
   });
   const { record } = await runGame(game, seatsFor(gameDir, seed + i), { seed: seed + i });
-  writeGame(record, gameDir, { config: game.cfg, roster: roster?.name ?? args.seats ?? "auto" });
-  if (useRealData && config.memory === "lessons") saveLessons(gameId, record.outcome.result.newLessons);
   console.log(summarize(record));
-  if (args.post) {
-    execFileSync("python3", ["-c", `import sys; sys.path.insert(0, ${JSON.stringify(ROOT)})
-from pathlib import Path
-import tag_phase, translate_zh_phase
-d = Path(${JSON.stringify(gameDir)})
-tag_phase.run_tag_phase(game_dir=d)
-translate_zh_phase.run_translate_zh_phase(game_dir=d)`], { stdio: "inherit", cwd: ROOT });
-  }
+  if (useRealData && config.memory === "lessons") saveLessons(gameId, record.outcome.result.newLessons);
+  exportReplay(record, gameDir, needsChinese(record, args), { config: game.cfg, roster: roster?.name ?? args.seats ?? "auto" });
 }

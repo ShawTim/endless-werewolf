@@ -19,7 +19,7 @@ import {
 } from "@agent-table/core";
 import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@agent-table/core/node";
 import { Werewolf, type WerewolfConfig } from "../games/werewolf/src/game.ts";
-import { writeGame as writeWerewolf } from "../games/werewolf/src/export.ts";
+import { exportReplay, needsChinese } from "../games/werewolf/src/replay-export.ts";
 import type { PlayerProfile } from "../games/werewolf/src/rules.ts";
 import { LiarsDice, heuristicPolicy } from "../games/liars-dice/src/index.ts";
 
@@ -33,7 +33,7 @@ const providerProfiles = existsSync(providersPath) ? readJson<Record<string, Pro
 function usage(): never {
   console.log(`Usage:
   npm run agent-table -- probe
-  npm run agent-table -- run <werewolf|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--live-acts N]
+  npm run agent-table -- run <werewolf|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--live-acts N] [--english-only | --inline-bilingual]
   npm run agent-table -- tournament <werewolf|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
   npm run agent-table -- inspect <events.jsonl> [--seat <id|gm>]`);
   process.exit(0);
@@ -121,6 +121,8 @@ async function cmdRun(gameName: string, rest: string[]) {
       record: { type: "boolean", default: false },
       replay: { type: "string" },
       "event-only": { type: "boolean" },
+      "english-only": { type: "boolean" },
+      "inline-bilingual": { type: "boolean" },
       "no-draft-review": { type: "boolean" },
       "live-acts": { type: "string" },
       "loose-replay": { type: "boolean", default: false },
@@ -128,6 +130,10 @@ async function cmdRun(gameName: string, rest: string[]) {
     },
   });
   const config: Partial<WerewolfConfig> = {};
+  if (args['inline-bilingual']) {
+    if (args['english-only']) throw new Error('--inline-bilingual conflicts with --english-only');
+    config.inlineBilingual = true;
+  }
   if (args["live-acts"] !== undefined) {
     const n = Number(args["live-acts"]);
     if (!Number.isSafeInteger(n) || n < 1) throw new Error("--live-acts requires a positive integer");
@@ -156,7 +162,7 @@ async function cmdRun(gameName: string, rest: string[]) {
       if (line) console.log(line);
     },
   });
-  if (factory.isWerewolf) writeWerewolf(rec as any, gameDir);
+  if (factory.isWerewolf) exportReplay(rec as any, gameDir, needsChinese(rec, args));
   else {
     writeFileSync(join(gameDir, "record.json"), JSON.stringify(rec, null, 2));
     writeFileSync(join(gameDir, "events.jsonl"), rec.events.map((e) => JSON.stringify(e)).join("\n") + "\n");

@@ -13,11 +13,13 @@ import {
   type ActResult, type Utterance, type Game, type Outcome, type SeatId, type SeatSpec, type Table, type Tool,
 } from "@agent-table/core";
 import * as R from "./rules.ts";
+import { inlineTool, outcomeZh, roleZh, validZh } from './bilingual.ts';
 
 export const STANCES = ["accuse", "defend", "question", "support"] as const;
 const CJK = /[\u3400-\u9fff]/;
 
 export interface WerewolfConfig {
+  inlineBilingual: boolean;
   maxSpeeches: number;
   maxTurnsPerPlayer: number;
   minSpeechesBeforeQuietEnd: number;
@@ -44,7 +46,7 @@ export interface WerewolfConfig {
 }
 
 export const DEFAULT_CONFIG: WerewolfConfig = {
-  maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
+  inlineBilingual: false, maxSpeeches: 14, maxTurnsPerPlayer: 3, minSpeechesBeforeQuietEnd: 6,
   bidMaxSteps: 2, floorMaxSteps: 5, nightMaxSteps: 4, voteMaxSteps: 4, postgameMaxSteps: 3,
   replyBonus: 3, repeatSpeakerPenalty: 2, duplicateThreshold: 0.85, memory: "off",
   debate: "live", debateMs: 240_000, maxSpeechesLive: null, maxActsPerPlayer: 16, reviewDrafts: true, idleWakeMs: 20_000,
@@ -63,6 +65,7 @@ export interface WerewolfOptions {
 }
 
 export interface SpeechEvent {
+  $zh?: { speech: string; thought: string; log_line: string };
   type: "speech";
   player_name: string;
   target: string | null;
@@ -84,6 +87,7 @@ export interface SpeechEvent {
 }
 
 export interface WerewolfResult {
+  inlineBilingual?: boolean;
   state: R.WerewolfState;
   day: { status: "completed"; game_id: string; config: Record<string, unknown>; player_stats: Record<string, { speak_count: number }>; day_trace: Record<string, unknown>[]; chat_history: string };
   vote: R.VoteResult;
@@ -156,8 +160,10 @@ export class Werewolf implements Game<WerewolfResult> {
 
   // -- helpers ------------------------------------------------------------------
   private p(id: SeatId): R.PlayerState { return this.state.players[id]; }
-  private remember: R.Remember = (id, text) => {
+  private proseTool = (tool: Tool): Tool => this.cfg.inlineBilingual ? inlineTool(tool) : tool;
+  private remember: R.Remember = (id, text, zh) => {
     this.p(id).night_memory.push(text);
+    this.p(id).$zh?.night_memory.push(zh);
     this.table.tell(id, text);
   };
   private others(id: SeatId): string[] { return this.table.otherNames(id); }
@@ -166,12 +172,18 @@ export class Werewolf implements Game<WerewolfResult> {
   // -- Game interface -------------------------------------------------------------
   setup(table: Table): void {
     this.table = table;
+    if (this.cfg.inlineBilingual && this.o.roles.some(role => !Object.hasOwn(roleZh, role))) throw new Error('Inline bilingual mode requires localized role names');
     const profiles = this.o.profiles.map((pr) => ({ ...pr, model: (table.seat(pr.id).meta?.model as string) ?? table.seat(pr.id).player.model }));
     this.state = R.deal(profiles, this.o.roles, table.rng.fork("deal"), this.o.gameId ?? "game_local");
     table.record({ type: "deal", center: this.state.center_cards, cards: Object.fromEntries(this.state.seating_order.map((id) => [id, this.p(id).initial_role])) });
     for (const id of this.state.seating_order) {
       this.speakCount[id] = 0;
       this.turns[id] = 0;
+      if (this.cfg.inlineBilingual) {
+        const pr = this.o.profiles.find(p => p.id === id)!;
+        if (!validZh(pr.persona_zh) || !validZh(pr.name_zh)) throw new Error(`Inline bilingual mode requires Chinese name and persona for seat ${id}`);
+        this.p(id).$zh = { persona: pr.persona_zh, night_memory: [] };
+      }
       const workspace = table.workspace(id);
       workspace.mount("rules.md", RULES([...new Set(this.o.roles)].join(", ")));
       workspace.mount("character.md", `${this.p(id).name}\nYour starting card: ${this.p(id).initial_role}. This is not a live view of your card.`);
@@ -186,7 +198,7 @@ export class Werewolf implements Game<WerewolfResult> {
     const lessons = this.cfg.memory === "lessons" ? (this.o.lessons?.[seat.id] ?? []).slice(-5) : [];
     return `You are ${seat.name}, a player at a One Night Ultimate Werewolf table of ${this.table.seats.length} AI agents.
 
-Persona (stay in character, it shapes how you talk and decide):
+Perspective (what tends to catch your attention, not a script or a required move):
 ${pr.persona}
 
 ${RULES(roles)}
@@ -195,8 +207,9 @@ How you act:
 - You act ONLY through tool calls. Plain-text replies are private scratch that nobody sees.
 - Tools marked [ENDS TURN] finish your current action. Other tools (${[this.cfg.notebook && "notebook", "transcript", this.cfg.claimsBoard && "claims board"].filter(Boolean).join(", ")})
   are free to use first, but keep it brief.
-- Everything you say out loud must be in English.
-- Speak like a person at a table: keep it punchy (2-5 sentences), react to specific people and specific claims, do not monologue.
+- Everything you say out loud must be in English.${this.cfg.inlineBilingual ? `\n- This game produces a bilingual record at the point of action. On tools with zh_Hant, supply equivalent, concise Traditional Chinese for each English prose field, with identical claims and no extra information. Only the English speech is broadcast. Keep targets, enums and numbers canonical. Use these names in Chinese prose, never English words: ${this.o.profiles.map(p=>`${p.name}=${p.name_zh}`).join('; ')}. Roles: ${Object.entries(roleZh).map(([en,zh])=>`${en}=${zh}`).join('; ')}.` : ''}
+- Play the hand you have. Choose what to reveal, challenge, hold back, or listen for based on what you know and what has actually been said.
+- Day discussion is a conversation, not a report. If someone just asked you something, your answer can stand on its own. Once the table has something to respond to, leave room for the reply instead of arguing both sides yourself. If nothing changes what you want to say, listening is fine.
 - Never invent private information you were not given. You may lie about it strategically.${lessons.length
       ? `\n\nLessons you wrote for yourself after earlier games (strategy only, every game is new):\n${lessons.map((l) => `- ${l}`).join("\n")}` : ""}`;
   }
@@ -205,7 +218,8 @@ How you act:
     await this.night();
     await this.day();
     const vote = await this.vote();
-    const resolve = R.resolve(this.state, vote);
+    const resolution = R.resolve(this.state, vote);
+    const resolve = this.cfg.inlineBilingual ? { ...resolution, $zh: { reason: outcomeZh[resolution.outcome] } } : resolution;
     table.phase("resolve");
     table.broadcast(`GAME OVER: ${resolve.outcome} (${resolve.reason}) Executed: ${resolve.executed.join(", ") || "nobody"}.`, { type: "resolve", ...resolve });
     const { postgame, lessons } = await this.postgame(resolve);
@@ -218,11 +232,12 @@ How you act:
       },
       player_stats: Object.fromEntries(this.state.seating_order.map((id) => [this.p(id).name, { speak_count: this.speakCount[id] }])),
       day_trace: this.dayTrace, chat_history: chatHistory,
+      ...(this.cfg.inlineBilingual && { $zh: { chat_history: this.speeches.map(e=>e.$zh!.log_line + '\n').join('') } }),
     };
     return {
       winners: resolve.winners.map((n) => table.idOf(n)),
       summary: `${resolve.outcome}: ${resolve.reason}`,
-      result: { state: this.state, day, vote, resolve, postgame, chatHistory, newLessons: lessons },
+      result: { ...(this.cfg.inlineBilingual && { inlineBilingual: true }), state: this.state, day, vote, resolve, postgame, chatHistory, newLessons: lessons },
     };
   }
 
@@ -355,7 +370,7 @@ How you act:
       const res = await table.ask(id, {
         name: `night:${role}`,
         prompt: `NIGHT. Everyone else is asleep. You wake up as the ${role}. Use your night ability now. Other players: ${this.others(id).join(", ")}.`,
-        tools: [...this.nightTools(id, role, chosen), ...this.infoTools(id, false)],
+        tools: [...this.nightTools(id, role, chosen).map(this.proseTool), ...this.infoTools(id, false)],
         maxSteps: this.cfg.nightMaxSteps,
         fallback: this.nightFallback(id, role),
       });
@@ -369,9 +384,10 @@ How you act:
       const actorId = this.table.idOf(tr.actor);
       const res = provenance[tr.actor];
       Object.assign(tr, { model: this.p(actorId).model, thinking: "off", thought: res?.thought ?? "", latency_ms: res ? res.latencyMs : null });
+      if (this.cfg.inlineBilingual && res?.args?.zh_Hant) tr.$zh = res.args.zh_Hant;
       if (res) tr.agent_steps = res.steps;
       for (const a of this.p(actorId).night_actions) {
-        if (a.action === tr.action) Object.assign(a, { model: tr.model, thinking: "off", thought: tr.thought, latency_ms: tr.latency_ms });
+        if (a.action === tr.action) Object.assign(a, { model: tr.model, thinking: "off", thought: tr.thought, ...(tr.$zh ? { $zh: tr.$zh } : {}), latency_ms: tr.latency_ms });
       }
     }
   }
@@ -394,7 +410,7 @@ How you act:
       tool({
         name: "speak", description: "Say something out loud to the whole table.", terminal: true,
         params: t.object({
-          speech: t.str({ max: 1500, desc: "What you say, in character, English (2-5 sentences)." }),
+          speech: t.str({ max: 1500, desc: "Your words to the table, in English." }),
           target: nullableName("Player your speech is aimed at, or null."),
           reply_to: nullableName("Player whose earlier speech you are answering, or null."),
           stance: t.nullable(t.oneOf(STANCES), "Your attitude toward target (null if no target)."),
@@ -417,7 +433,7 @@ How you act:
           const reply_to = a.reply_to && spoken.has(a.reply_to) ? a.reply_to : null;
           if (stance && !target) target = reply_to;
           if (!target) stance = null;
-          Object.assign(box, { action: "speak", speech, target, reply_to, stance, claimed_role: a.claimed_role, suspicions: a.suspicions, thought: a.thought });
+          Object.assign(box, { ...('zh_Hant' in a && { $zh: a.zh_Hant }), action: "speak", speech, target, reply_to, stance, claimed_role: a.claimed_role, suspicions: a.suspicions, thought: a.thought });
           if (utter) {
             const snapshot = { ...box };
             utter({
@@ -433,9 +449,9 @@ How you act:
       tool({
         name: "pass_turn", description: "Give up the floor without speaking.", terminal: true,
         params: t.object({ suspicions: this.suspicions(id), thought: t.str({ max: 300 }) }, { optional: ["thought"] }),
-        handler: (a) => { Object.assign(box, { action: "pass", suspicions: a.suspicions, thought: a.thought ?? "" }); return { ack: "you passed" }; },
+        handler: (a) => { Object.assign(box, { ...('zh_Hant' in a && { $zh: a.zh_Hant }), action: "pass", suspicions: a.suspicions, thought: a.thought ?? "" }); return { ack: "you passed" }; },
       }),
-    ].filter((x) => !utter || x.name !== "pass_turn") as Tool[];
+    ].filter((x) => !utter || x.name !== "pass_turn").map(this.proseTool);
   }
 
   private recordSpeech(id: SeatId, box: Record<string, any>, extra: Pick<SpeechEvent, "bid" | "live">,
@@ -447,6 +463,7 @@ How you act:
     this.speakCount[id]++;
     this.turns[id]++;
     const event: SpeechEvent = {
+      ...(box.$zh && { $zh: { ...box.$zh, log_line: `[${ts.replace('UTC','世界協調時間')}] ${this.p(id).name_zh}${box.target ? ' @' + this.p(this.table.idOf(box.target)).name_zh : ''}: ${box.$zh.speech}` } }),
       type: "speech", player_name: name, target: box.target ?? null, speech: box.speech, log_line: line, timestamp: ts,
       reply_to: box.reply_to ?? null, stance: box.stance ?? null, claimed_role: box.claimed_role ?? null,
       suspicions: box.suspicions ?? null, thought: box.thought ?? "", model: this.p(id).model, thinking: "off",
@@ -498,7 +515,7 @@ How you act:
         this.turns[id]++;          // a pass still uses a turn, so a stuck agent cannot stall the day
         this.dayTrace.push({
           type: "pass", player_name: this.p(id).name, mentioned_recently: this.addressedSinceLastSpeech(id).length > 0,
-          thought: box.thought ?? "", model: this.p(id).model, thinking: "off", latency_ms: res.latencyMs,
+          ...(box.$zh && { $zh: box.$zh }), thought: box.thought ?? "", model: this.p(id).model, thinking: "off", latency_ms: res.latencyMs,
           source: res.fallback ? "fallback" : "agent", suspicions: box.suspicions ?? null,
         });
         table.broadcast(`${this.p(id).name} passes.`, { type: "pass" }, id);
@@ -554,7 +571,7 @@ How you act:
             Object.assign(box, a);
             return { ack: `vote locked for ${a.target}` };
           },
-        }) as Tool, ...this.infoTools(id)],
+        }) as Tool].map(this.proseTool).concat(this.infoTools(id)),
       };
     });
     const votes: Record<string, string> = {};
@@ -565,6 +582,7 @@ How you act:
       const target = boxes[id].target ?? (res.value as { target: string }).target;
       votes[name] = target;
       trace.push({
+        ...(this.cfg.inlineBilingual && { $zh: { ...boxes[id].zh_Hant, ...(res.fallback && { error: '未收到有效選票，已由系統代投。' }) } }),
         type: "vote", player: name, target, suspicions: boxes[id].suspicions ?? null, thought: boxes[id].thought ?? "",
         model: this.p(id).model, thinking: "off", latency_ms: res.latencyMs, source: res.fallback ? "fallback" : "agent",
         agent_steps: res.steps, ...(res.fallback ? { error: res.error, fallback: target } : {}),
@@ -597,6 +615,7 @@ How you act:
         handler: (a) => {
           if (CJK.test(a.quote)) throw new ToolRejected("quote must be in English");
           box.quote = a.quote.trim();
+          if ('zh_Hant' in a) box.quoteZh = (a.zh_Hant as {quote:string}).quote;
           return { ack: "thanks!" };
         },
       }) as Tool];
@@ -608,7 +627,7 @@ How you act:
         }) as Tool);
       }
       return {
-        name: "postgame", maxSteps: this.cfg.postgameMaxSteps, fallback: () => ({}), tools,
+        name: "postgame", maxSteps: this.cfg.postgameMaxSteps, fallback: () => ({}), tools: tools.map(this.proseTool),
         prompt: `You ${winners.has(name) ? "WON" : "LOST"}${executed.has(name) ? " and were voted out" : ""}. ` +
           (memory ? "Write a lesson for yourself, then " : "") + "give the reporter your reaction.",
       };
@@ -623,7 +642,8 @@ How you act:
       interviews[dead ? "dead" : status === "winner" ? "winners" : "losers"].push({
         player_name: name, player_name_zh: p.name_zh, player_name_en: p.name_en, role: role.current_role, team: role.team,
         status, executed: dead, mood: status === "winner" ? (dead ? "defiant" : "relieved") : dead ? "frustrated" : "bitter",
-        quote: boxes[id].quote ?? "",
+        quote: boxes[id].quote ?? "", ...(boxes[id].quoteZh && { $zh: { quote: boxes[id].quoteZh } }),
+        ...(this.cfg.inlineBilingual && !boxes[id].quote && { source: 'fallback', quote: 'No interview was recorded.', $zh: { quote: '系統未收到有效的賽後訪問。' } }),
       });
       if (boxes[id].lesson) lessons[id] = boxes[id].lesson;
     }

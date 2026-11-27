@@ -1,5 +1,6 @@
 /* ===== Endless Werewolf — 3D Village Table ===== */
 import * as THREE from 'three';
+import { ballotDistance, ballotRoutes, createCouncilCues } from './council-cues.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -7,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const CACHE_VERSION = '20260913-p1p2-sky-webp-gable';
+const CACHE_VERSION = 'council-cues-v1';
 function versionedUrl(url) {
   return `${url}${url.includes('?') ? '&' : '?'}v=${CACHE_VERSION}`;
 }
@@ -57,7 +58,8 @@ const I18N = {
     agentState: '代理狀態', decisionTrace: '決策軌跡',
   }
 };
-let lang = (navigator.language || 'en').startsWith('zh') ? 'zh' : 'en';
+const requestedLanguage = new URL(location.href).searchParams.get('lang');
+let lang = ['zh', 'en'].includes(requestedLanguage) ? requestedLanguage : (navigator.language || 'en').startsWith('zh') ? 'zh' : 'en';
 function t(key) { return I18N[lang][key] || I18N.en[key] || key; }
 
 // --- Player visual styles (covers both V1 and V2 rosters) ---
@@ -676,7 +678,8 @@ function addOutline(mesh, scale = 1.05) {
 let fireflies = null;   // night fireflies
 let dustMotes = null;   // day dust motes
 // --- State for per-frame updates ---
-let activeVotes = null;   // stored votes object for per-frame redraw
+let councilCues;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let activeBubblesData = []; // [{playerIndex, text, duration, startTime, el, hex}]
 let bubbleGeneration = 0;
 let deathAnims = [];     // [{index, startTime, duration, baseY}]
@@ -687,7 +690,6 @@ const canvas = document.getElementById('c');
 const speakerFocusEl = document.getElementById('speaker-focus');
 const tagsContainer = document.getElementById('tags');
 const bubblesContainer = document.getElementById('bubbles');
-const voteOverlay = document.getElementById('vote-overlay');
 const hoverCard = document.getElementById('hover-card');
 const loadingEl = document.getElementById('loading');
 const resultBanner = document.getElementById('result-banner');
@@ -848,6 +850,7 @@ function initThree() {
   composer.addPass(new OutputPass());
 
   scene = new THREE.Scene();
+  councilCues = createCouncilCues(THREE, scene, sp);
   scene.background = new THREE.Color(0x1a1520);
   scene.fog = new THREE.Fog(0x1a1520, 14, 32);
 
@@ -3082,7 +3085,7 @@ function updateNameTags() {
 // ===== Speech Bubbles =====
 const MAX_BUBBLES = 3;
 
-function showBubble(playerIndex, text, duration = 4000) {
+function showBubble(playerIndex, text, duration = 4000, targetName = null) {
   const p = PLAYERS[playerIndex];
   if (!p) return;
   const generation = bubbleGeneration;
@@ -3115,7 +3118,7 @@ function showBubble(playerIndex, text, duration = 4000) {
     chars[playerIndex].userData.highlight.material.opacity = 0.6;
   }
   setSpeaking(playerIndex, true);
-  if (currentPhase === 'day') setSpeakerFocus(playerIndex, true);
+  if (currentPhase === 'day') setSpeakerFocus(playerIndex, true, targetName);
 
   const bubbleData = { playerIndex, text, duration, startTime: performance.now(), el, hex };
   activeBubblesData.push(bubbleData);
@@ -3220,186 +3223,39 @@ function clearBubbles() {
   });
 }
 
-// ===== Vote Arrows =====
-// Vote arrow elements are created once, then only coordinates updated per frame.
-// Player names already appear in the overhead tags and voting panel, so the
-// arrows deliberately avoid adding a second, overlapping name label.
-let voteArrowEls = []; // [{pathUnderlay, path, head, voter, target, laneOffset, decisive}]
-let voteArrowSettleTimer = null;
+// ===== World-space ballot and speech cues =====
+const ballotLens = document.createElement('label');
+ballotLens.id = 'ballot-lens'; ballotLens.hidden = true;
+const ballotSelect = document.createElement('select');
+ballotLens.append(document.createElement('span'), ballotSelect);
+canvas.after(ballotLens);
+ballotSelect.addEventListener('change', () => selectBallot(Number(ballotSelect.value)));
 
 function showVoteArrows(votes) {
-  activeVotes = votes;
-  if (voteArrowSettleTimer) clearTimeout(voteArrowSettleTimer);
-  voteOverlay.innerHTML = '';
-  voteOverlay.classList.remove('revealed', 'settled');
-  voteArrowEls = [];
-  if (!activeVotes) return;
+  const routes = ballotRoutes(PLAYERS, votes, gameData.vote?.executed || []);
+  councilCues.votes(routes, PLAYERS, performance.now(), reduceMotion.matches);
+  ballotLens.hidden = !routes.length;
+  ballotLens.querySelector('span').textContent = lang === 'zh' ? '投票視角' : 'BALLOT LENS';
+  ballotSelect.replaceChildren(new Option(lang === 'zh' ? `全部 ${routes.length} 票` : `All ${routes.length} ballots`, '-1'));
+  for (const r of routes) ballotSelect.add(new Option(`${displayPlayerName(PLAYERS[r.from].name)} → ${displayPlayerName(PLAYERS[r.to].name)}`, String(r.from)));
+  if (!routes.length) return;
   directCamera('vote');
-
-  const entries = Object.entries(activeVotes);
-  const targetGroups = new Map();
-  entries.forEach(([voter, target]) => {
-    if (!targetGroups.has(target)) targetGroups.set(target, []);
-    targetGroups.get(target).push(voter);
-  });
-  const executed = new Set(gameData.vote?.executed || []);
-
-  for (const [order, [voter, target]] of entries.entries()) {
-    const vi = PLAYERS.findIndex(p => p.name === voter);
-    const ti = PLAYERS.findIndex(p => p.name === target);
-    if (vi < 0 || ti < 0) continue;
-    pointAt(vi, ti, 1900, 300 + order * 75); // voter points as its arrow draws in
-
-    const voterP = PLAYERS.find(x => x.name === voter);
-    const voterAccent = voterP?.color || voterP?.accent || 0xe74c3c;
-    const voterColor = hexColor(readableAccent(voterAccent));
-    const targetVoters = targetGroups.get(target) || [];
-    const targetIndex = targetVoters.indexOf(voter);
-    const laneOffset = (targetIndex - ((targetVoters.length - 1) / 2)) * 11;
-    const decisive = executed.has(target);
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', `vote-arrow-svg ${decisive ? 'decisive' : 'secondary'}`);
-    svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;';
-    svg.style.setProperty('--vote-delay', `${order * 75}ms`);
-
-    const pathUnderlay = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    pathUnderlay.setAttribute('class', 'vote-arrow-underlay');
-    pathUnderlay.setAttribute('stroke', '#050812');
-    pathUnderlay.setAttribute('stroke-width', decisive ? '6' : '4.5');
-    pathUnderlay.setAttribute('stroke-dasharray', '6,4');
-    pathUnderlay.setAttribute('fill', 'none');
-    svg.appendChild(pathUnderlay);
-
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', 'vote-arrow-path');
-    path.setAttribute('stroke', voterColor);
-    path.setAttribute('stroke-width', decisive ? '3' : '2');
-    path.setAttribute('stroke-dasharray', '6,4');
-    path.setAttribute('fill', 'none');
-    svg.appendChild(path);
-
-    const head = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    head.setAttribute('class', 'vote-arrow-head');
-    head.setAttribute('fill', voterColor);
-    head.setAttribute('stroke', '#050812');
-    head.setAttribute('stroke-width', '2');
-    svg.appendChild(head);
-
-    voteOverlay.appendChild(svg);
-
-    voteArrowEls.push({
-      pathUnderlay,
-      path,
-      head,
-      voter,
-      target,
-      laneOffset,
-      decisive,
-    });
-  }
-  redrawVoteArrows();
-  requestAnimationFrame(() => voteOverlay.classList.add('revealed'));
-  voteArrowSettleTimer = setTimeout(() => {
-    voteOverlay.classList.add('settled');
-  }, 1350);
+  if (!reduceMotion.matches) routes.forEach((r, i) => pointAt(r.from, r.to, 1900, 300 + i * 55));
 }
 
-function redrawVoteArrows() {
-  if (!activeVotes || voteArrowEls.length === 0) return;
-  const centerProjected = new THREE.Vector3(0, 0.5, 0).project(camera);
-  const centerX = (centerProjected.x * 0.5 + 0.5) * innerWidth;
-  const centerY = (-centerProjected.y * 0.5 + 0.5) * innerHeight;
-  for (const va of voteArrowEls) {
-    const vi = PLAYERS.findIndex(p => p.name === va.voter);
-    const ti = PLAYERS.findIndex(p => p.name === va.target);
-    if (vi < 0 || ti < 0) continue;
-
-    const vpos = sp(vi);
-    const tpos = sp(ti);
-    const vStart = new THREE.Vector3(vpos[0], vpos[1] + 0.5, vpos[2]);
-    const vEnd = new THREE.Vector3(tpos[0], tpos[1] + 0.5, tpos[2]);
-    const startScreen = vStart.clone().project(camera);
-    const endScreen = vEnd.clone().project(camera);
-    let sx = (startScreen.x * 0.5 + 0.5) * innerWidth;
-    let sy = (-startScreen.y * 0.5 + 0.5) * innerHeight;
-    let ex = (endScreen.x * 0.5 + 0.5) * innerWidth;
-    let ey = (-endScreen.y * 0.5 + 0.5) * innerHeight;
-
-    let dx = ex - sx;
-    let dy = ey - sy;
-    let len = Math.sqrt(dx*dx + dy*dy);
-    if (len < 10) {
-      va.pathUnderlay.setAttribute('d', '');
-      va.path.setAttribute('d', '');
-      continue;
-    }
-
-    // Keep arrows clear of the character bodies and separate arrows that share
-    // a target, so simultaneous voting remains legible.
-    const dirX = dx / len;
-    const dirY = dy / len;
-    sx += dirX * 18;
-    sy += dirY * 18;
-    ex -= dirX * 24;
-    ey -= dirY * 24;
-
-    const targetRadialX = ex - centerX;
-    const targetRadialY = ey - centerY;
-    const targetRadialLen = Math.sqrt(
-      (targetRadialX * targetRadialX) + (targetRadialY * targetRadialY),
-    ) || 1;
-    ex += (-targetRadialY / targetRadialLen) * va.laneOffset;
-    ey += (targetRadialX / targetRadialLen) * va.laneOffset;
-
-    dx = ex - sx;
-    dy = ey - sy;
-    len = Math.sqrt(dx*dx + dy*dy);
-    const midX = (sx + ex) / 2;
-    const midY = (sy + ey) / 2;
-    let routeX = midX - centerX;
-    let routeY = midY - centerY;
-    let routeLen = Math.sqrt((routeX * routeX) + (routeY * routeY));
-    if (routeLen < 24) {
-      const clockwiseDistance = (ti - vi + PLAYERS.length) % PLAYERS.length;
-      const routeSign = clockwiseDistance <= PLAYERS.length / 2 ? 1 : -1;
-      routeX = (-dy / Math.max(1, len)) * routeSign;
-      routeY = (dx / Math.max(1, len)) * routeSign;
-      routeLen = 1;
-    }
-    routeX /= routeLen;
-    routeY /= routeLen;
-    const routeBend = THREE.MathUtils.clamp(44 + (len * 0.16), 54, 112);
-    const routeLane = va.laneOffset * 0.7;
-    const controlX = midX + (routeX * routeBend) + ((-dy / Math.max(1, len)) * routeLane);
-    const controlY = midY + (routeY * routeBend) + ((dx / Math.max(1, len)) * routeLane);
-    const c1x = sx + ((controlX - sx) * 0.64);
-    const c1y = sy + ((controlY - sy) * 0.64);
-    const c2x = ex + ((controlX - ex) * 0.64);
-    const c2y = ey + ((controlY - ey) * 0.64);
-    const pathData = `M ${sx},${sy} C ${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`;
-    va.pathUnderlay.setAttribute('d', pathData);
-    va.path.setAttribute('d', pathData);
-
-    // Arrowhead tangent at end of curve
-    const tdx = ex - c2x, tdy = ey - c2y;
-    const tlen = Math.sqrt(tdx*tdx + tdy*tdy) || 1;
-    const tangentAngle = Math.atan2(tdy / tlen, tdx / tlen);
-    const headLen = va.decisive ? 15 : 11;
-    const hx1c = ex - headLen * Math.cos(tangentAngle - 0.4);
-    const hy1c = ey - headLen * Math.sin(tangentAngle - 0.4);
-    const hx2c = ex - headLen * Math.cos(tangentAngle + 0.4);
-    const hy2c = ey - headLen * Math.sin(tangentAngle + 0.4);
-    va.head.setAttribute('points', `${ex},${ey} ${hx1c},${hy1c} ${hx2c},${hy2c}`);
-
-  }
+function selectBallot(index) {
+  councilCues.select(index);
+  ballotSelect.value = String(index);
+  const target = gameData.vote?.votes?.[PLAYERS[index]?.name];
+  tagEls.forEach((tag, i) => tag.classList.toggle('ballot-dim', index >= 0 && i !== index && PLAYERS[i]?.name !== target));
+  document.querySelectorAll('[data-ballot-seat]').forEach(el => {
+    el.setAttribute('aria-pressed', String(Number(el.dataset.ballotSeat) === index));
+  });
 }
 
 function clearVoteArrows() {
-  if (voteArrowSettleTimer) clearTimeout(voteArrowSettleTimer);
-  voteArrowSettleTimer = null;
-  activeVotes = null;
-  voteOverlay.innerHTML = '';
-  voteOverlay.classList.remove('revealed', 'settled');
+  councilCues.clear(); ballotLens.hidden = true;
+  tagEls.forEach(tag => tag.classList.remove('ballot-dim'));
 }
 
 // ===== Result Banner =====
@@ -3460,15 +3316,17 @@ function focusSpeakerCamera(index) {
   };
 }
 
-function setSpeakerFocus(index, active) {
+function setSpeakerFocus(index, active, targetName = null) {
   tagEls.forEach(tag => tag.classList.remove('speaking'));
   if (!active || currentPhase !== 'day' || index < 0 || !chars[index]) {
+    councilCues.clearSpeech();
     speakerFocusIndex = -1;
     speakerFocusEl.classList.remove('visible');
     return;
   }
 
   speakerFocusIndex = index;
+  councilCues.speech(index, PLAYERS.findIndex(p => p.name === targetName), PLAYERS[index].color, performance.now(), reduceMotion.matches);
   focusSpeakerCamera(index);
   speakerFocusEl.classList.add('visible');
   if (tagEls[index]) {
@@ -3812,7 +3670,7 @@ function buildArchiveList(games) {
     const outcome = outcomeLabels[rawOutcome] || rawOutcome;
     const date = g.date || g.timestamp || '';
     el.innerHTML = `
-      <div class="gid">Game ${String(id).replace('game_', '').replace('game-', '')}${index === 0 ? `<span class="latest-badge">${lang === 'zh' ? '最新' : 'LATEST'}</span>` : ''}</div>
+      <div class="gid">${lang === 'zh' ? '對局' : 'Game'} ${String(id).replace('game_', '').replace('game-', '')}${index === 0 ? `<span class="latest-badge">${lang === 'zh' ? '最新' : 'LATEST'}</span>` : ''}</div>
       <div class="outcome">${outcome}</div>
       <div class="date">${date}</div>
     `;
@@ -3964,7 +3822,13 @@ function modelBadgeHTML(modelId, extraClass = '', seatName) {
   return `<span class="model-badge ${extraClass}" style="--model-color:${info.color}" title="${escapeHTML(title)}">${escapeHTML(label)}</span>`;
 }
 
+function updateWelcomeModelCount() {
+  const count = new Set(PLAYERS.map(p => p.model).filter(Boolean)).size;
+  document.getElementById('welcome-fact-models').textContent = count ? (lang === 'zh' ? `${count} 款語言模型` : `${count} different LLMs`) : (lang === 'zh' ? '模型陣容' : 'Model roster');
+}
+
 function renderWelcomeModels() {
+  updateWelcomeModelCount();
   const box = document.getElementById('welcome-models');
   if (!box) return;
   box.innerHTML = PLAYERS.map(p => `
@@ -4118,7 +3982,7 @@ function renderStoryInsight(step) {
     } else {
       says += `<span class="dim">${lang === 'zh' ? '未聲稱身分' : 'No role claimed yet'}</span>`;
     }
-    const to = step.replyTo || step.target;
+    const to = step.target || step.replyTo;
     if (to) {
       says += `<span class="addressed">${stanceLabel(step.stance)} <b style="color:${getPlayerColor(to)}">@${escapeHTML(displayPlayerName(to))}</b></span>`;
     }
@@ -4396,6 +4260,7 @@ function buildCenterCards() {
 // ===== Phase Management =====
 function setPhase(phase) {
   currentPhase = phase;
+  document.body.classList.toggle('viewing-ballots', phase === 'vote');
   followSuspended = false; // story progression re-engages the cinematic camera
   document.getElementById('panel-content').dataset.panelView = 'phase';
   // Update timeline UI
@@ -4548,14 +4413,14 @@ function buildNightReplaySeq() {
     inspect_player: '查驗',
     rob: '搶奪了',
     swap: '交換了',
-    peek_wolf: '偷看狼人',
+    peek_wolf: '偷看狼人', peek_wolves: '查看狼人同伴', identify_wolves: '辨認狼人', inspect_self: '查看自己的牌',
     none: '無行動',
   } : {
     inspect_center: 'Inspected center cards',
     inspect_player: 'Inspected',
     rob: 'Robbed',
     swap: 'Swapped',
-    peek_wolf: 'Peeked for wolves',
+    peek_wolf: 'Peeked for wolves', peek_wolves: 'Checked for fellow wolves', identify_wolves: 'Identified wolves', inspect_self: 'Checked own card',
     none: 'No action',
   };
   const seq = [];
@@ -4594,7 +4459,7 @@ function showNightInfo() {
   const trace = gameData.night.night_trace || [];
   
   let html = '<div class="panel-section"><h3>' + t('nightPhase') + '</h3>';
-  html += '<div class="row"><span class="key">' + t('centerCards') + '</span><span class="val">' + (gameData.night.center_cards || []).join(', ') + '</span></div>';
+  html += '<div class="row"><span class="key">' + t('centerCards') + '</span><span class="val">' + (gameData.night.center_cards || []).map(r => lang === 'zh' ? roleZh(r) : r).join(lang === 'zh' ? '、' : ', ') + '</span></div>';
   
   html += '<h3 style="margin-top:16px;">' + t('roles') + '</h3>';
   for (const [, p] of Object.entries(players)) {
@@ -4609,14 +4474,14 @@ function showNightInfo() {
       inspect_player: '查驗玩家',
       rob: '搶奪',
       swap: '交換',
-      peek_wolf: '偷看狼人',
+      peek_wolf: '偷看狼人', peek_wolves: '查看狼人同伴', identify_wolves: '辨認狼人', inspect_self: '查看自己的牌',
       none: '無行動',
     } : {
       inspect_center: 'Inspects Center',
       inspect_player: 'Inspects Player',
       rob: 'Robs',
       swap: 'Swaps',
-      peek_wolf: 'Peeks at Wolf',
+      peek_wolf: 'Peeks at Wolf', peek_wolves: 'Checks for fellow wolves', identify_wolves: 'Identifies wolves', inspect_self: 'Checks own card',
       none: 'No Action',
     };
     html += '<h3 style="margin-top:16px;">' + t('nightActions') + '</h3>';
@@ -4682,15 +4547,15 @@ function showVoteInfo() {
   const executed = gameData.vote.executed || [];
   
   let html = '<div class="panel-section"><h3>' + t('voting') + '</h3>';
-  html += '<h3 style="margin-top:12px;">' + t('votes') + '</h3>';
+  html += `<div class="ballot-heading"><h3>${t('votes')}</h3><button type="button" data-ballot-seat="-1" aria-pressed="true">${lang === 'zh' ? '顯示全部' : 'Show all'}</button></div>`;
+  html += `<p class="ballot-hint">${lang === 'zh' ? '選一張票，在桌上查看方向。' : 'Select a ballot to trace its path on the table.'}</p>`;
   for (const [voter, target] of Object.entries(votes)) {
     const voterColor = getPlayerColor(voter);
-    const targetColor = getPlayerColor(target);
     const vp = PLAYERS.find(x => x.name === voter);
     const tp = PLAYERS.find(x => x.name === target);
     const voterName = lang === 'zh' && vp ? (vp.name_zh || voter) : voter;
     const targetName = lang === 'zh' && tp ? (tp.name_zh || target) : target;
-    html += `<div class="row"><span class="key" style="color:${voterColor}">${voterName}</span><span class="val" style="color:${targetColor}">→ ${targetName}</span></div>`;
+    html += `<button type="button" class="ballot-row" data-ballot-seat="${PLAYERS.indexOf(vp)}" aria-pressed="false" style="--voter:${voterColor}"><span>${escapeHTML(voterName)}</span><span aria-hidden="true">→</span><span>${escapeHTML(targetName)}</span></button>`;
   }
   
   html += '<h3 style="margin-top:12px;">' + t('tally') + '</h3>';
@@ -4700,7 +4565,7 @@ function showVoteInfo() {
     const p = PLAYERS.find(x => x.name === name);
     const displayName = lang === 'zh' && p ? (p.name_zh || name) : name;
     const isExecuted = executed.includes(name);
-    html += `<div class="row"><span class="key" style="color:${accent}">${displayName}</span><span class="val">${count} ${t('vote')}${count !== 1 ? 's' : ''}${isExecuted ? ' *' : ''}</span></div>`;
+    html += `<div class="row"><span class="key" style="color:${accent}">${displayName}</span><span class="val">${lang === 'zh' ? `${count} 票` : `${count} vote${count !== 1 ? 's' : ''}`}${isExecuted ? ' *' : ''}</span></div>`;
   }
   
   if (executed.length > 0) {
@@ -4714,7 +4579,10 @@ function showVoteInfo() {
   document.getElementById('panel-content').innerHTML = html;
   openSidePanel(true);
 
-  // Show vote arrows
+  document.querySelectorAll('[data-ballot-seat]').forEach(button => button.addEventListener('click', () => {
+    const seat = Number(button.dataset.ballotSeat);
+    selectBallot(councilCues.selected === seat ? -1 : seat);
+  }));
   showVoteArrows(votes);
   
   // Dim executed players
@@ -5468,15 +5336,16 @@ function renderStoryStep() {
     }
   }
   chars.forEach((_, i) => highlightCharacter(i, false));
+  if (step.phase === 'vote') selectBallot(step.type === 'vote' ? PLAYERS.findIndex(p => p.name === step.actor) : -1);
   if (step.actor) {
     const idx = PLAYERS.findIndex(p => p.name === step.actor);
     if (idx >= 0) {
       highlightCharacter(idx, true);
       if (step.phase === 'day' && step.type === 'speech') {
-        setSpeakerFocus(idx, true);
+        setSpeakerFocus(idx, true, step.target || step.replyTo);
         setSpeaking(idx, true);
         // Body language for call-outs (provided by the character-life module).
-        const to = step.replyTo || step.target;
+        const to = step.target || step.replyTo;
         const targetIdx = to ? PLAYERS.findIndex(p => p.name === to) : -1;
         if (targetIdx >= 0 && targetIdx !== idx) {
           if (typeof pointAt === 'function') pointAt(idx, targetIdx);
@@ -5983,7 +5852,7 @@ function showReplayAt(idx) {
   const entry = replaySeq[idx];
   if (entry.speaker) {
     const pi = PLAYERS.findIndex(p => p.name === entry.speaker);
-    if (pi >= 0) showBubble(pi, entry.text, 6000);
+    if (pi >= 0) showBubble(pi, entry.text, 6000, entry.target);
   } else if (entry.text) {
     // fallback: show on first player
     showBubble(0, entry.text, 6000);
@@ -6034,9 +5903,7 @@ function stopReplay() {
 
 // Legacy wrapper for day panel — now just builds a speech-only sequence
 function startSpeechReplay(speeches) {
-  const seq = (gameData.day?.day_trace || [])
-    .filter(tr => tr.type === 'speech')
-    .map(tr => ({ speaker: tr.player_name, text: tr.speech }));
+  const seq = speeches.map(tr => ({ speaker: tr.player_name, text: tr.speech, target: tr.target || tr.reply_to }));
   startReplay(seq, lang === 'zh' ? '日間' : 'Day');
 }
 
@@ -6204,6 +6071,9 @@ function toggleLanguage() {
   const restoreStory = document.getElementById('story-mode').classList.contains('visible');
   const savedStoryIndex = storyIndex;
   lang = lang === 'en' ? 'zh' : 'en';
+  const url = new URL(location.href);
+  url.searchParams.set('lang', lang);
+  history.replaceState(null, '', url);
   updateUIText();
   if (archiveGames.length > 0) buildArchiveList(archiveGames);
   buildNameTags();
@@ -6429,6 +6299,8 @@ function setupUI() {
 }
 
 function updateUIText() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = lang === 'zh' ? '無限狼人殺 — AI 一夜狼人殺重播' : 'Endless Werewolf — Watch AI Agents Play';
   document.querySelector('.brand').innerHTML = t('brand') + ' <span class="sub">' + t('sub') + '</span>';
   document.getElementById('btn-gallery').innerHTML = (lang === 'zh' ? 'AI 代理' : 'AI Agents');
   document.getElementById('btn-story').innerHTML = t('story');
@@ -6451,7 +6323,7 @@ function updateUIText() {
     ? '觀看六個 AI 代理在沒有真人操控的情況下虛張聲勢、推理並投票。'
     : 'Watch six AI agents bluff, reason, and vote with no human player controlling the table.';
   document.getElementById('welcome-fact-agents').textContent = lang === 'zh' ? '6 個 AI 代理' : '6 AI agents';
-  document.getElementById('welcome-fact-models').textContent = lang === 'zh' ? '6 個不同 LLM' : '6 different LLMs';
+  updateWelcomeModelCount();
   document.getElementById('welcome-fact-trace').textContent = lang === 'zh' ? '完整決策軌跡' : 'Full decision trace';
   document.getElementById('welcome-btn').textContent = lang === 'zh' ? '重播最新遊戲' : 'Replay latest game';
   document.getElementById('welcome-explore').textContent = lang === 'zh' ? '探索遊戲桌' : 'Explore the table';
@@ -7007,7 +6879,10 @@ function buildCamShot(req) {
   // desktop side panel open the visible stage is ~30% narrower, so pull back
   // (and see camPanelLateral for the sideways shift).
   const D = (innerWidth <= 768 ? 22 : 12) * (camPanelOpen() ? 1.28 : 1);
-  const overhead = { phi: 0.5, dist: D * 1.22, tx: 0, ty: CAM_HOME_Y - 0.3, tz: 0 };
+  const overhead = { phi: 0.52, dist: ballotDistance(innerWidth, innerHeight, camPanelOpen() ? 380 : 0, camera.fov), tx: 0, ty: 1.15, tz: 0 };
+  // The vote inspector needs a stable view of every route (including tied leaders).
+  // Do not let the last execution in a simultaneous reveal hijack this shot.
+  if (req.withVote && req.shot === 'execution') return { key: 'vote', kfs: [camKey(0, reduceMotion.matches ? .01 : 1.35, overhead)] };
   switch (req.shot) {
     case 'night':
       // Low, slow orbit — the village seen from just above the braziers.
@@ -7016,19 +6891,14 @@ function buildCamShot(req) {
       return { key: 'day', kfs: [camKey(0, 1.8, { phi: PI / 3.5, dist: D, tx: 0, ty: CAM_HOME_Y, tz: 0 })] };
     case 'vote':
       // Pull back and up so every ballot arrow is on screen at once.
-      return { key: 'vote', kfs: [camKey(0, 1.9, overhead)] };
+      return { key: 'vote', kfs: [camKey(0, reduceMotion.matches ? .01 : 1.35, overhead)] };
     case 'execution': {
       const i = req.opts && req.opts.index;
       if (!chars[i]) return null;
       const p = chars[i].position;
-      // When the ballots were just revealed, hold the overhead while the
-      // arrows draw in, then dolly across the table into the condemned's face
-      // (camera between two seats on the far side), then ease back out.
-      const lead = req.withVote ? 1.6 : 0;
       const kfs = [];
-      if (req.withVote) kfs.push(camKey(0, 1.4, overhead));
-      kfs.push(camKey(lead, 1.8, { theta: sa(i) + PI - 0.5, phi: 1.04, dist: D * 0.5, tx: p.x * 0.62, ty: 1.05, tz: p.z * 0.62 }));
-      kfs.push(camKey(lead + 4.4, 2.8, { phi: 0.92, dist: D * 0.8, tx: p.x * 0.25, ty: CAM_HOME_Y, tz: p.z * 0.25 }));
+      kfs.push(camKey(0, 1.8, { theta: sa(i) + PI - 0.5, phi: 1.04, dist: D * 0.5, tx: p.x * 0.62, ty: 1.05, tz: p.z * 0.62 }));
+      kfs.push(camKey(4.4, 2.8, { phi: 0.92, dist: D * 0.8, tx: p.x * 0.25, ty: CAM_HOME_Y, tz: p.z * 0.25 }));
       return { key: 'execution:' + i, kfs };
     }
     case 'result':
@@ -7178,7 +7048,7 @@ function animate() {
   updateNameTags();
   updateSpeakerFocus();
   updateAllBubbles();
-  if (activeVotes) redrawVoteArrows();
+  councilCues.update(tMs, reduceMotion.matches);
   updateDeathAnims(tMs);
   updateTeamAnims(tMs);
   updateSpeakingAnims(t);

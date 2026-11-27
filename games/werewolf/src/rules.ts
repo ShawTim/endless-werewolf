@@ -3,6 +3,7 @@
  * resolve_phase.py). Pure state transitions; no I/O, no LLM. Memory strings are
  * kept identical to the legacy engine so translation and the replay UI agree.
  */
+import { roleZh } from './bilingual.ts';
 import type { Rng } from "@agent-table/core";
 
 export const ROLE = {
@@ -36,6 +37,7 @@ export interface NightAction {
 }
 
 export interface PlayerState {
+  $zh?: { persona: string; night_memory: string[] };
   id: string;
   name: string;
   name_zh: string;
@@ -68,7 +70,7 @@ export interface WerewolfState {
   night_trace: TraceEntry[];
 }
 
-export type Remember = (playerId: string, text: string) => void;
+export type Remember = (playerId: string, text: string, zh: string) => void;
 
 export function deal(profiles: PlayerProfile[], roles: Role[], rng: Rng, gameId: string): WerewolfState {
   const deck = rng.shuffle(roles);
@@ -97,19 +99,19 @@ export function applyPassiveInfo(s: WerewolfState, remember: Remember): void {
   for (const wid of wolves) {
     if (wolves.length >= 2) {
       const others = wolves.filter((x) => x !== wid).map((x) => s.players[x].name);
-      remember(wid, `You saw the other Werewolf is: ${others.join(", ")}.`);
+      remember(wid, `You saw the other Werewolf is: ${others.join(", ")}.`, `你看見的狼人同伴是${wolves.filter(x => x !== wid).map(x => s.players[x].name_zh).join('、')}。`);
       s.night_trace.push({ actor: s.players[wid].name, role: ROLE.Werewolf, action: "peek_wolves", targets: others, source: "deterministic" });
     } else {
-      remember(wid, "You are the only Werewolf in play. You may peek at one center card.");
+      remember(wid, "You are the only Werewolf in play. You may peek at one center card.", "你是場上唯一的狼人，可以查看一張中央牌。");
     }
   }
   for (const mid of holders(s, ROLE.Minion)) {
     if (wolves.length) {
       const names = wolves.map((x) => s.players[x].name);
-      remember(mid, `You saw the Werewolves are: ${names.join(", ")}. The Werewolves do not know you are the Minion.`);
+      remember(mid, `You saw the Werewolves are: ${names.join(", ")}. The Werewolves do not know you are the Minion.`, `你看見的狼人是${wolves.map(x => s.players[x].name_zh).join('、')}。狼人不知道你是爪牙。`);
       s.night_trace.push({ actor: s.players[mid].name, role: ROLE.Minion, action: "identify_wolves", targets: names, source: "deterministic" });
     } else {
-      remember(mid, "You woke up and saw no Werewolves, meaning both Werewolf cards may be in the center.");
+      remember(mid, "You woke up and saw no Werewolves, meaning both Werewolf cards may be in the center.", "醒來時你沒有看見狼人，兩張狼人牌可能都在中央。");
     }
   }
 }
@@ -120,7 +122,7 @@ export function werewolfPeek(s: WerewolfState, id: string, card: number, source:
   if (![0, 1, 2].includes(card)) throw new IllegalAction("center card must be 0, 1 or 2");
   const p = s.players[id];
   const seen = s.center_cards[card];
-  remember(id, `You peeked at center card ${card} and saw: ${seen}.`);
+  remember(id, `You peeked at center card ${card} and saw: ${seen}.`, `你查看了中央 ${card} 號牌，是${roleZh[seen]}。`);
   p.night_actions.push({ role: ROLE.Werewolf, action: "inspect_center", target: card, seen_role: seen, source });
   s.night_trace.push({ actor: p.name, role: ROLE.Werewolf, action: "inspect_center", target: card, source });
 }
@@ -130,7 +132,7 @@ export function seerInspectPlayer(s: WerewolfState, id: string, targetName: stri
   const target = byName(s, targetName);
   if (!target || target.id === id) throw new IllegalAction("invalid seer target");
   const seen = target.initial_role;
-  remember(id, `You inspected ${targetName} and their role is: ${seen}.`);
+  remember(id, `You inspected ${targetName} and their role is: ${seen}.`, `你查驗了${target.name_zh}的牌，是${roleZh[seen]}。`);
   p.night_actions.push({ role: ROLE.Seer, action: "inspect_player", target: targetName, seen_role: seen, source });
   s.night_trace.push({ actor: p.name, role: ROLE.Seer, action: "inspect_player", target: targetName, source });
 }
@@ -140,7 +142,7 @@ export function seerInspectCenter(s: WerewolfState, id: string, cards: number[],
   if (sorted.length !== 2 || sorted[0] === sorted[1] || !sorted.every((c) => [0, 1, 2].includes(c))) throw new IllegalAction("pick two different center cards");
   const p = s.players[id];
   const seen = sorted.map((i) => ({ index: i, role: s.center_cards[i] }));
-  remember(id, "You inspected two center cards: " + seen.map((x) => `card ${x.index} is ${x.role}`).join(", ") + ".");
+  remember(id, "You inspected two center cards: " + seen.map((x) => `card ${x.index} is ${x.role}`).join(", ") + ".", `你查看了兩張中央牌：${seen.map(x=>`${x.index} 號是${roleZh[x.role]}`).join('，')}。`);
   p.night_actions.push({ role: ROLE.Seer, action: "inspect_center", targets: sorted, seen, source });
   s.night_trace.push({ actor: p.name, role: ROLE.Seer, action: "inspect_center", targets: sorted, source });
 }
@@ -150,7 +152,7 @@ export function robberRob(s: WerewolfState, id: string, targetName: string, sour
   const target = byName(s, targetName);
   if (!target || target.id === id) throw new IllegalAction("invalid robber target");
   [p.current_role, target.current_role] = [target.current_role, p.current_role];
-  remember(id, `You robbed ${targetName}'s card. After swapping, you are now: ${p.current_role}.`);
+  remember(id, `You robbed ${targetName}'s card. After swapping, you are now: ${p.current_role}.`, `你與${target.name_zh}交換了牌，現在你是${roleZh[p.current_role]}。`);
   p.night_actions.push({ role: ROLE.Robber, action: "rob", target: targetName, new_role: p.current_role, source });
   s.night_trace.push({ actor: p.name, role: ROLE.Robber, action: "rob", target: targetName, source });
 }
@@ -160,14 +162,14 @@ export function troublemakerSwap(s: WerewolfState, id: string, names: string[], 
   const [a, b] = names.map((n) => byName(s, n));
   if (names.length !== 2 || !a || !b || a === b || a.id === id || b.id === id) throw new IllegalAction("pick two different other players");
   [a.current_role, b.current_role] = [b.current_role, a.current_role];
-  remember(id, `You swapped ${a.name} and ${b.name}'s cards, but you don't know what they became.`);
+  remember(id, `You swapped ${a.name} and ${b.name}'s cards, but you don't know what they became.`, `你交換了${a.name_zh}和${b.name_zh}的牌，但不知道他們現在的身分。`);
   p.night_actions.push({ role: ROLE.Troublemaker, action: "swap", targets: [a.name, b.name], source });
   s.night_trace.push({ actor: p.name, role: ROLE.Troublemaker, action: "swap", targets: [a.name, b.name], source });
 }
 
 export function insomniacCheck(s: WerewolfState, id: string, remember: Remember): void {
   const p = s.players[id];
-  remember(id, `At the end of night, you checked your card and you are now: ${p.current_role}.`);
+  remember(id, `At the end of night, you checked your card and you are now: ${p.current_role}.`, `夜末查看自己的牌時，你是${roleZh[p.current_role]}。`);
   p.night_actions.push({ role: ROLE.Insomniac, action: "inspect_self", seen_role: p.current_role, source: "deterministic" });
   s.night_trace.push({ actor: p.name, role: ROLE.Insomniac, action: "inspect_self", source: "deterministic" });
 }

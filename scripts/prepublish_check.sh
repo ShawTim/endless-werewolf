@@ -6,6 +6,7 @@ cd "$REPO_DIR"
 
 echo "=== Language regression tests ==="
 python3 scripts/test_language_audit.py
+python3 scripts/test_replay_localization.py
 
 echo "=== Day-debate schema tests ==="
 python3 scripts/test_debate_schema.py
@@ -45,7 +46,7 @@ FRESH_TMP="$(mktemp -d)"
 trap 'rm -rf "$FRESH_TMP"' EXIT
 # Flags must match scripts/build_assets.sh exactly, or the comparison reports
 # a false mismatch.
-npx --yes esbuild docs/app.js --minify --format=esm --target=es2020 \
+npx --yes esbuild docs/app.js --bundle --external:three '--external:three/*' --minify --format=esm --target=es2020 \
   --charset=utf8 --legal-comments=none --sourcemap \
   --outfile="$FRESH_TMP/app.min.js" --log-level=warning
 npx --yes esbuild docs/styles.css --minify --charset=utf8 \

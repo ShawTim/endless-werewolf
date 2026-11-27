@@ -93,6 +93,10 @@ python3 scripts/build_pages.py --games-dir /tmp/ww-archive --site-dir /tmp/ww-vi
 python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/ww-viewer
 ```
 
+**Experimental direct bilingual output:** add `--inline-bilingual` to either Werewolf run CLI to ask each live player for English and a `zh_Hant` object in the **same tool call**. Night memories, identities and the win reason are rendered from game-owned data. Each locale shares the same votes, targets and outcomes. Only English table talk goes to other players. No postgame translator is invoked; once both tracks have been written, the manifest says `localization_source: inline-tool-calls`. Example: `npm run agent-table -- run werewolf --inline-bilingual --record --out /tmp/inline-archive`. Use the same game options when replaying a cassette.
+
+Without that flag, both Werewolf **run** CLIs automatically localize real games after each English export (paid translator calls, no second game). The game is `completed` even if localization fails; `manifest.localization["zh-Hant"]` separately tracks replay readiness. The builder skips required-but-unready tracks. Nothing is published and the viewer never calls a translator. `--english-only` opts out explicitly. Mock / offline cassette replay and benchmark commands do not pay for localization by default. For a failed export **or a legacy English-only game**, retry just the derived track with `python3 translate_zh_phase.py --game-dir /tmp/ww-archive/game_000001`, then rebuild the viewer. Open `http://127.0.0.1:8000/?lang=zh` for Chinese or `?lang=en` for English.
+
 Open `http://127.0.0.1:8000/`. Serve the **viewer**, not the archive: private event traces and provider cassettes are not copied. Rebuild the viewer after new games. Use a fresh/empty standalone directory, or reuse one built from the same archive. With no arguments `build_pages.py` still builds the repository's existing Pages layout. This step does not publish or call a model.
 
 For the optional Werewolf `--memory lessons` feature, the archive-local default is `ROOT/agent_memory/`; pass `--memory-dir PATH` to intentionally share lessons (including an existing `data/agent_memory/`). This is not a session checkpoint.
@@ -136,7 +140,7 @@ Games only implement rules (`setup`, `systemPrompt`, `play`) against `Table`. **
 `docs/` is a static Three.js 3D replay debugger hosted on GitHub Pages (https://shawt.im/endless-werewolf/):
 
 - **Procedural 3D scene:** candlelit council table, 6 rigged characters with idle breathing, gaze tracking toward the active speaker, pointing/accusation reactions, procedural night-sky shader with stars and moon, village cottages with lit windows, ground mist, and a cinematic camera director that yields immediately on manual drag/wheel.
-- **Multi-agent observability:** per-seat model badges, private-knowledge vs. public-claim comparison (truthful vs. bluff), live SVG claim/accusation/suspicion graph, full-trace guided story replay, vote arrows, and bilingual EN / 正體中文書面語 tracks.
+- **Multi-agent observability:** per-seat model badges, private-knowledge vs. public-claim comparison (truthful vs. bluff), live SVG claim/accusation/suspicion graph, full-trace guided story replay, 3D speaker-to-target paths, a ballot lens to isolate one vote or see the full table, and bilingual EN / 正體中文書面語 tracks.
 
 ### Frontend build step
 
