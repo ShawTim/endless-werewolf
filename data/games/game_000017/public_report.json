@@ -1,0 +1,131 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Inspector",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Innkeeper",
+          "text": "Terrible news about The Inspector—not how anyone wants to start the morning. Before we start pointing fingers in the dark, let's get everyone's voices in the room. The Gambler, The Teacher, how are you reading the table this morning?",
+          "zh": "督察出事真是太糟糕了——誰也不想這樣開啟早晨。在我們摸黑亂指認之前，先讓大家都在場上開個口吧。賭徒、老師，你們今天早上怎麼看這局勢？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Morning. The Inspector is gone on the first night, and that's the worst kind of start — whoever had eyes in the dark took them out before we got a single word from them, or it was simply a lucky strike. Either way we start blind. Here's the one thing I want answered: each of you, name the living player you trust least, and give a reason — not a hunch dressed up as one, an actual reason from something said or done. I'll go when I've heard a few of you. I'm slow to spend a vote and I don't intend to be hurried into one.",
+          "zh": "早安。督察第一晚就走了，這是最糟的開局——不管是有人怕他夜裡的眼睛，先把他除掉，還是狼群運氣好。總之我們現在都是瞎子。我只想問一件事：請你們每一位，說出你最少信任的那個活人，並講出理由——不要用「直覺」搪塞，要有根據，說過的話或做過的事都算。等我聽過幾位，我再表態。我投票一向慢，也不打算被人催著投。"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "The Inspector is dead before anyone even said a word, which means the wolves wanted a sharp pair of eyes off the board immediately. We have zero public leads yet, so I want to hear who everyone thinks had the cleanest motive to silence The Inspector first—The Innkeeper, The Gambler, let's start with you two.",
+          "zh": "督察在大家還沒開口前就死了，這代表狼人急著第一時間把一雙銳利的眼睛踢出局。我們現在還沒有任何公開線索，所以我想聽聽大家覺得誰最有動機先讓督察閉嘴——掌櫃、賭徒，就從你們兩位開始吧。"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Seven of us left: two wolves, one seer, and four villagers now that The Inspector is down. We need structure today, not aimless guessing. Before everyone starts talking in circles, does anyone have hard data from last night, or should we set a clear speaking order to collect everyone's baseline?",
+          "zh": "督察倒下了，現在剩下我們七個人：兩隻狼、一名預言家、四名村民。我們今天需要有條理的步驟，而不是毫無根據的瞎猜。在大家開始漫無邊際地兜圈子之前，有人昨晚掌握了實質情報嗎？還是我們該排個發言順序，先建立起每個人的基準線？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, that's a rough opening chord—losing The Inspector before we even get a single verse in. I honestly don't have a strong read yet, just a quiet room and a lot of poker faces. Anyone catch a weird vibe, or should we hear from the quietest corner first? The Engineer, The Apothecary—what's your gut telling you?",
+          "zh": "哎呀，這開場的和弦可真夠沉重的——連第一段主歌都還沒唱，督察就先走了。老實說我現在還沒什麼頭緒，只看到一屋子安靜的撲克臉。有人察覺到什麼怪怪的氣氛嗎？還是先請最安靜的角落開個口？工程師、藥師，你們的直覺怎麼說？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Apothecary, you asked for a name and a reason, so let me pay the toll first. The one I trust least right now is the Engineer — not for anything said, but for nothing said. Of everyone at this table he is the only one still silent, and while silence is no crime, a player who waits to hear the shape of the room before choosing a side has the easiest time of any wolf. I'd like the Engineer to give us a name and a reason before we vote, and I'll weigh it fairly.\n\nReporter, to your point about motive: I think you're half right. Yes, the wolves likely feared sharp eyes — but a wolf also benefits when the table spends the morning guessing motives instead of comparing the claims people make today. That's why I'd rather hear from the Engineer than chase the night. And to be plain with you all: my read is thin, I admit it, and I won't dress it up as more than it is.",
+          "zh": "藥師，你要名字和理由，我先付這個費用。我現在最不信任的是工程師——不是因為他說了什麼，而是因為他什麼都沒說。全桌只剩他仍沉默，而沉默本身不是罪，但一個先聽清楚全場風向才選邊的人，是最容易當狼而不被察覺的。我希望工程師在投票前給我們一個名字和一個理由，我會公平衡量。\n\n記者，關於動機那點：你對了一半。狼確實可能怕那雙銳眼——但狼也樂見我們整個早上猜動機，而不是比較今天各人說出的主張。所以比起追查那一夜，我更想聽工程師說話。也坦白跟大家講：我的判斷很薄弱，我承認，不會把它包裝成更強的東西。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Engineer",
+        "The Teacher": "The Engineer",
+        "The Reporter": "The Gambler",
+        "The Musician": "The Engineer",
+        "The Apothecary": "The Teacher",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": null
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Apothecary",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Six left: two wolves, four town—if we misvote or tie today, we lose at night. Look at yesterday's 3-3 tie: Gambler, Teacher, and Musician all piled on me, while Innkeeper, Reporter, and I voted Gambler (the only silent player). Then wolves killed Apothecary, who voted Teacher. Teacher, Gambler, Musician: explain the push on me when I had already spoken at 1:01—and Seer, if you found a wolf, now is the time to step up.",
+          "zh": "現在剩六個人：兩狼四好人——如果今天投錯或平票，今晚我們就輸了。看昨天的三比三平票：賭徒、老師和樂手全投給我，而掌櫃、記者和我投給了唯一沒發言的賭徒。接著狼人殺了投給老師的藥師。老師、賭徒、樂手：解釋一下為什麼在我 1:01 已經發言的情況下還把票灌在我身上——還有預言家，如果你驗出狼人了，現在就是跳出來的時候。"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Let me try to do what I'm paid to do — summarise the class. Yesterday's ballots split three ways: the Gambler bloc was the Innkeeper, the Reporter and the Engineer; the Engineer bloc was the Gambler, the Musician and myself; and the Apothecary stood alone on me. Now the Apothecary is dead, and the wolf who chose that kill knew exactly what those ballots looked like.\n\nSo here is what I want answered. Engineer: three people voted for you and you never once gave the name and reason I asked for — you voted the Gambler without explaining. Why? And Reporter, you voted the Gambler yesterday and the Apothecary is dead tonight; who do you suspect now, and what changed? I'll say plainly that the Apothecary's vote on me stings, and that a wolf could easily have killed a careful voter to make that vote look like prophecy. Fair hearing for everyone — but I want reasons today, not structure.",
+          "zh": "讓我做我的本行——替全班梳理一下。昨天的票分三路：賭徒那一邊是掌櫃、記者、工程師；工程師那一邊是賭徒、樂手和我；藥師則獨自投我。如今藥師死了，而下手的狼清楚知道那張票單長什麼樣。\n\n所以我想問：工程師，有三個人投你，而你始終沒給我要的名字和理由——你投賭徒，沒解釋。為什麼？記者，你昨天投賭徒，今夜藥師就死了；你現在懷疑誰，是什麼變了？我也坦白說，藥師那一票投在我身上，讓我不舒服；而狼大可以殺掉一個謹慎的投票者，讓那張票看起來像預言。每個人都該有公平的申辯——但今天我想要理由，不是程序。"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "We lost The Apothecary, and with six of us left, we can't afford another fractured room. The Gambler, you didn't say a single word all day yesterday, yet you slipped your ballot onto The Engineer right when the lines were drawn. Before anyone starts picking sides this morning, I want to hear where your head is at.",
+          "zh": "我們失去了藥師，現在只剩六個人，經不起再次分裂了。賭徒，你昨天一整天一句話都沒說，卻在局勢拉扯時把票投給了工程師。在大家今天開始選邊站之前，我想先聽聽你到底是什麼想法。"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "The Teacher, you took the floor yesterday claiming The Engineer was 'the only one still silent'—even though The Engineer had already spoken and The Gambler had not uttered a single syllable all day. You, The Gambler, and The Musician all piled onto The Engineer to force a tie. Why did you fabricate a pretext to push a bandwagon against The Engineer, Teacher?",
+          "zh": "老師，你昨天發言時聲稱工程師是「唯一還保持沉默的人」——但事實上工程師早就發過言，反而是賭徒一整天連半個字都沒吐過。最後你、賭徒和樂手全都把票堆在工程師身上造成平票。你為什麼要捏造藉口帶頭針對工程師，老師？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Reporter, that's a fair catch and I'll own it rather than wriggle. My draft was written while the Engineer was still silent; by the time it aired at 1:30, he had spoken at 1:01. So the words I said were stale, and stale words are a bad habit of mine — I'm long-winded and I don't revise quickly. But notice the difference between a mistake and a fabrication: I voted on that basis, and I've asked the Engineer for a reason twice since. A wolf manufactures a pretext and then hides behind it; I'm out here asking you to examine mine.\n\nAnd while we're examining things — Gambler, this is now the second morning you've been asked to account for yourself and you have yet to give a single name or reason. The Innkeeper and the Reporter have both called on you; I'm the third. Say something real, or explain why you won't.",
+          "zh": "記者，你抓得對，我認，不狡辯。我的草稿是在工程師仍沉默時寫的；等到一點半播出時，他一點零一分已經說過話了。所以我說的是過時的話，而過時是我的壞習慣——我囉嗦，改得慢。但請注意錯誤與捏造的差別：我基於那個判斷投了票，而且之後兩次向工程師要理由。狼是捏造藉口然後躲在後面；我是站在這裡請你們審查我的藉口。\n\n既然我們在審查——賭徒，這是第二個早上有人要你交代，而你至今沒給過任何名字或理由。掌櫃和記者都點名了你，我是第三個。說點真話，或者解釋你為什麼不說。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Engineer",
+        "The Teacher": "The Gambler",
+        "The Reporter": "The Gambler",
+        "The Musician": "The Gambler",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": "The Gambler"
+    },
+    {
+      "day": 3,
+      "dawnVictim": "The Reporter",
+      "survivors": [
+        "The Innkeeper",
+        "The Teacher",
+        "The Musician",
+        "The Engineer"
+      ],
+      "speeches": [],
+      "votes": {},
+      "expelled": null
+    }
+  ],
+  "winner": "wolves"
+}

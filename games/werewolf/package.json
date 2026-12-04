@@ -1,13 +1,14 @@
 {
-  "name": "@agent-table/werewolf",
+  "name": "@endless-werewolf/werewolf",
+  "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "One Night Ultimate Werewolf for Agent Table: night roles, floor-bidding debate, secret vote.",
+  "description": "One Night Ultimate Werewolf for Endless Werewolf: night roles, floor-bidding debate, secret vote.",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@agent-table/core": "0.1.0"
+    "@endless-werewolf/core": "0.1.0"
   },
   "license": "MIT"
 }

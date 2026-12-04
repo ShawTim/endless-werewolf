@@ -1,0 +1,26 @@
+{
+  "id": "6",
+  "name": "The Underdog",
+  "model": "gemini-neon",
+  "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+  "thinking": "off",
+  "initial_role": "Robber",
+  "current_role": "Minion",
+  "night_memory": "You robbed The Prosecutor's card. After swapping, you are now: Minion.",
+  "night_memory_list": [
+    "You robbed The Prosecutor's card. After swapping, you are now: Minion."
+  ],
+  "night_actions": [
+    {
+      "role": "Robber",
+      "action": "rob",
+      "target": "The Prosecutor",
+      "new_role": "Minion",
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "The Prosecutor is likely to push hard during discussion, so swapping with them gives me a solid anchor to test their claims.",
+      "latency_ms": 7498
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "status": "completed",
+  "game_id": "game_000016",
+  "votes": {
+    "The Prosecutor": "The Therapist",
+    "The Therapist": "The Statistician",
+    "The Chaos Agent": "The Gut Player",
+    "The Gut Player": "The Therapist",
+    "The Statistician": "The Therapist",
+    "The Underdog": "The Therapist"
+  },
+  "tally": {
+    "The Therapist": 4,
+    "The Statistician": 1,
+    "The Gut Player": 1
+  },
+  "executed": [
+    "The Therapist"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Chaos Agent": 40,
+        "The Gut Player": 30,
+        "The Statistician": 40,
+        "The Therapist": 60,
+        "The Underdog": 25
+      },
+      "thought": "預言家先於強盜行動，因此統計學家的窺視發生在任何調包之前：心理諮商師的起始牌是狼人，而他搶了我，把那張狼人牌換進我的座位，他自己則拿了我這張搗蛋鬼。若如此，投心理諮商師不會殺到狼人。若他捏造了強盜行動、手上仍是狼人牌，投他就是殺到狼人。無論哪種說法，投他都是唯一有用的一票。攪局者是最可能的另一個狼方座位。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 33272,
+      "source": "agent",
+      "agent_steps": 2
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Chaos Agent": 65,
+        "The Gut Player": 15,
+        "The Prosecutor": 5,
+        "The Statistician": 95,
+        "The Underdog": 30
+      },
+      "thought": "我現在拿著搗蛋鬼（從嚴審官那裡搶來的，而嚴審官拿著我原本的強盜牌），所以我確定屬於好人陣營。統計學家假冒預言家並誣賴我起手是狼人，這絕無可能，因為我確實搶了嚴審官並看到搗蛋鬼，與嚴審官的說法完全吻合。攪局者在與小人物交換後始終未公開起手牌，很可能是同夥或皮匠；而統計學家是明確說謊的狼人陣營成員（假預言家栽贓已互認的好人，極可能是狼人或爪牙）。投給統計學家是我擊中狼人的最佳選擇。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 22153,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Gut Player",
+      "suspicions": {
+        "The Prosecutor": 5,
+        "The Therapist": 5,
+        "The Gut Player": 100,
+        "The Statistician": 90,
+        "The Underdog": 95
+      },
+      "thought": "嚴審官的搗蛋鬼身分已由強盜心理諮商師證實，代表我的狼人牌被換給了小人物，而我現在拿著小人物的村民牌，屬於好人陣營。統計學家指認心理諮商師是狼人的預言家說法明顯是謊言，他幾乎肯定是爪牙。我投票給直覺俠，因為他百分之百仍是狼人，且他的村民說法也存在衝突。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 18167,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Prosecutor": 40,
+        "The Therapist": 40,
+        "The Chaos Agent": 5,
+        "The Statistician": 75,
+        "The Underdog": 20
+      },
+      "thought": "統計學家的預言家窺視在算術上不可能——在預言家行動時心理諮商師是強盜，不可能當時就是狼人；統計學家是騙子（爪牙或皮匠）。但最有動能的就是他的指控，而心理諮商師正是已經在形成的票堆。小人物現在很可能拿著我搭檔的狼人牌，所以我絕不能幫著堆高小人物或攪局者的票。投心理諮商師：死的是非狼人，沒有任何狼人死亡，我方勝。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 13919,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Chaos Agent": 55,
+        "The Gut Player": 15,
+        "The Prosecutor": 45,
+        "The Therapist": 80,
+        "The Underdog": 20
+      },
+      "thought": "我的發言在時間結束前沒能送出，所以沒有人知道我跳預言家對跳心理諮商師。在沒有吸引到狼人嫌疑的情況下，身為皮匠我很難拿到足夠的票數獲勝，除非大家隨機投我，或者我的牌被動過（雖然沒人聲稱動過我）。在場上玩家中，心理諮商師與嚴審官要嘛是真正的強盜—搗蛋鬼連線，要嘛在互相掩護，而攪局者迴避了小人物的問題。投給心理諮商師能維持我公開指控的立場，也避免分散票源。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 14372,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Prosecutor": 30,
+        "The Therapist": 85,
+        "The Chaos Agent": 45,
+        "The Gut Player": 20,
+        "The Statistician": 20
+      },
+      "thought": "統計學家是場上唯一的預言家，且直接查到心理諮商師是狼人。心理諮商師的強盜說法只是順著嚴審官已經公開的搗蛋鬼身分去編，很像是狼人的掩護。沒有人換過心理諮商師的牌，所以只要統計學家說的是真的，心理諮商師現在依然是狼人。就算攪局者原本是狼人，嚴審官的換牌也會把狼人換走，因此投給心理諮商師是最明確的選擇。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 24466,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 /** Write a finished game in the legacy file layout the replay site reads, plus the full event log. */
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { GameRecord } from "@agent-table/core";
+import type { GameRecord } from "@endless-werewolf/core";
 import { projectTrack } from './bilingual.ts';
 import type { WerewolfResult } from "./game.ts";
 
-export const HARNESS = "agent-table";
+export const HARNESS = "endless-werewolf";
 export const HARNESS_VERSION = "0.1.0";
 
 export function nightResult(r: WerewolfResult) {
@@ -40,10 +40,11 @@ export function writeGame(record: GameRecord<WerewolfResult>, dir: string, extra
     },
   };
   const phases = Object.entries({ night, day:r.day, vote:r.vote, resolve:r.resolve, postgame:r.postgame });
-  for (const [phase, data] of phases) dump(`${phase}_result.json`, r.inlineBilingual ? projectTrack(data, false) : data);
+  const enNight: typeof night = r.inlineBilingual ? projectTrack(night, false) : night;
+  for (const [phase, data] of phases) dump(`${phase}_result.json`, phase === "night" ? enNight : r.inlineBilingual ? projectTrack(data, false) : data);
   writeFileSync(join(dir, "chat_history.md"), r.chatHistory, "utf8");
   writeFileSync(join(dir, "events.jsonl"), record.events.map((e) => JSON.stringify(e)).join("\n") + "\n", "utf8");
-  for (const p of Object.values(night.players)) {
+  for (const p of Object.values(enNight.players)) {
     dump(`player_${p.id}.json`, {
       id: p.id, name: p.name, model: p.model, persona: p.persona, thinking: p.thinking,
       initial_role: p.initial_role, current_role: p.current_role, night_memory: p.night_memory_text,

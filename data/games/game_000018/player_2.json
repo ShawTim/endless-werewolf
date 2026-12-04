@@ -1,0 +1,27 @@
+{
+  "id": "2",
+  "name": "The Therapist",
+  "model": "gemini-hydrogen",
+  "persona": "A therapist who notices what someone finds difficult to say. Fear of being wrong and fear of being caught can sound alike. You are patient with uncertainty, sometimes enough to give a convincing liar too much room.",
+  "thinking": "off",
+  "initial_role": "Werewolf",
+  "current_role": "Werewolf",
+  "night_memory": "You are the only Werewolf in play. You may peek at one center card. You peeked at center card 0 and saw: Werewolf.",
+  "night_memory_list": [
+    "You are the only Werewolf in play. You may peek at one center card.",
+    "You peeked at center card 0 and saw: Werewolf."
+  ],
+  "night_actions": [
+    {
+      "role": "Werewolf",
+      "action": "inspect_center",
+      "target": 0,
+      "seen_role": "Werewolf",
+      "source": "agent",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "As the lone Werewolf, peeking at center card 0 gives me a safe bluff role and tells me if the other Werewolf is in the center.",
+      "latency_ms": 2689
+    }
+  ]
+}

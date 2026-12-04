@@ -1,0 +1,78 @@
+{
+  "status": "completed",
+  "game_id": "game_000021",
+  "generated_at": "2026-12-03T20:48:22.166Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "winner",
+        "executed": true,
+        "mood": "defiant",
+        "quote": "一個皮匠花兩分鐘拒絕回答直接的問題，還能吃到四票——我接受。我說那些乾淨的村民宣稱很廉價，我是認真的：四個人宣稱自己毫無嫌疑，一位真預言家處死桌上唯一誠實的說謊者。我唯一的遺憾是，我對小人物提出的論證，比對我自己提出的還要好，卻毫無用處。"
+      }
+    ],
+    "winners": [],
+    "losers": [
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我保持低調，讓嚴審官吸引所有砲火，以為這樣能保住自己。結果我只是親手把皮匠送上他們最想要的結局。"
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Minion",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "老實說，我得為嚴審官鼓掌——假冒預言家又死不說出第二張底牌，簡直是釣魚大師級的表現。我忙著掩護我的狼人，結果一頭栽進皮匠的陷阱，親手把勝利送給了對方。"
+      },
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "他把我玩得團團轉。「我不會說出第二張牌」是餌，我狠狠咬了下去——我最自豪的那個判斷，正是他替我打造出來的。得給他掌聲：讓自己看起來像個藏牌的狼人的皮匠，才是稱職的皮匠。我的直覺很大聲，而且錯了；我懷疑的那位真預言家從頭到尾都在說實話。"
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "兩個對稱的預言家宣稱，加上完全相同的保留變數，看起來就像是典型的鏡像虛張聲勢，所以我投票檢驗後發言的人。結果嚴審官拒絕提供第二個數據點並不是在掩護狼人——而是教科書等級的皮匠最佳化策略。執行得很乾淨，可惜我的假設錯了。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Seer",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "當嚴審官幾乎是在挑釁大家投他出局時，我就覺得不太對勁，真討厭我在來得及追問安靜的人之前就被蓋過聲音了。一頭栽進皮匠的陷阱實在很痛——尤其是真正的狼人幾乎連話都不用多說。"
+      }
+    ]
+  }
+}

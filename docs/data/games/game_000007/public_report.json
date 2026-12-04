@@ -1,0 +1,116 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Inspector",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Reporter",
+          "text": "The Inspector is gone first thing, which means whoever swung last night wanted a sharp questioner out of the room before anyone could even compare notes. Before we start guessing blindly, I want to hear from the quietest corners of the table—The Engineer, The Musician, what's your first read on why The Inspector took that hit?",
+          "zh": "督察一開場就出局了，這代表昨晚動手的人想在大家還沒機會對口供之前，先把最會問尖銳問題的人清出場。在我們開始盲猜之前，我想先聽聽場上最安靜的人怎麼說——工程師、樂手，你們對督察為什麼會成為第一個目標有什麼初步看法？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Plainly: a sharp questioner is gone, and I don't take that as an accident. But I'm not going to guess from grief. What I want answered is small: did the Inspector tell anyone yesterday what he was chewing on? If someone heard him name a suspicion, say it now, before we spend a day talking past each other. I'd rather have one hard fact than seven guesses.",
+          "zh": "說白了：一個愛問尖銳問題的人走了，我不覺得那是意外。但我不想憑著悲傷亂猜。我想問的很簡單：督察昨天有沒有跟誰提過他心裡在琢磨什麼？如果有人聽他點過誰的名字，現在就說出來，免得我們白講一天各說各話。我寧可要一個硬事實，也不要七個猜想。"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Terrible news to wake up to with The Inspector gone. Since it's Day 1 and the room is still quiet, let's get everyone's voices in early—The Gambler, The Teacher, The Reporter, The Musician, The Apothecary, The Engineer, what do you all make of that first hit?",
+          "zh": "一早醒來就聽到督察出事，真是壞消息。現在是第一天，大家還沒開口，不如先聽聽每個人的想法——賭徒、老師、記者、樂手、藥師、工程師，你們對昨晚的第一刀有什麼看法？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Reading into a Night 1 hit is mostly chasing ghosts—the wolves had seven blind targets and picked a name. What's more interesting is the betting right here: The Innkeeper just called on the whole table to speak up, including The Reporter and The Apothecary, who already have. Innkeeper, if you're going to deal the cards, at least check who's already in the pot. Who are you actually curious about?",
+          "zh": "去猜第一晚的刀口多半只是在捕風捉影——狼人面對七個盲選目標，隨便挑了個名字罷了。眼下桌上的下注反而更有意思：掌櫃剛才點名要大家表態，連已經發過言的記者和藥師都一起算進去了。掌櫃，既然要發牌，至少先看清誰已經入池了吧。你真正想問的到底是誰？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "The Apothecary's question misses how night one works—there was no yesterday, so nobody had a read to share. The Reporter's point makes more sense: wolves took out a sharp talker early to keep Day 1 unfocused. If our Seer found a wolf last night, step up now so we have a real target. Otherwise, I want to hear from The Musician and The Gambler before we start throwing blind votes.",
+          "zh": "藥師的問題搞錯了第一晚的規則——根本沒有所謂的『昨天』，沒人有線索能分享。記者的看法比較合理：狼人一早先除掉敏銳的發言者，好讓第一天的討論失焦。如果預言家昨晚查到了狼，現在就該站出來給個明確目標。如果沒有，在盲目投票之前，我想先聽聽樂手和賭徒怎麼說。"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "To the Apothecary's small question — no, the Inspector told me nothing yesterday, named no suspicion to me, and I'd have remembered it. So if anyone did hear him, they should say it now, because that is the one hard fact this table could actually use. One caution, and it's the Teacher in me: \"the wolves killed the sharpest questioner\" is a story that fits any victim, and a story that fits anything explains nothing. Still, I'll answer the Innkeeper: my read on the hit is that it tells us almost nothing, and the useful question is what people do next. So — Engineer, Musician: one sentence each on who you'd watch, and why. I'll keep the summary.",
+          "zh": "回答藥師那個小問題——沒有，督察昨天什麼也沒告訴我，沒有向我點名任何懷疑對象，若有我一定記得。所以如果有人真的聽過他說什麼，現在就該說出來，因為那是這張桌子唯一用得上的確鑿事實。一則提醒，這是我當老師的本性：「狼咬了最會追問的人」這種說法對任何一個被害者都說得通，而一套能解釋任何事的說法，其實什麼都解釋不了。不過我還是回答掌櫃：我對昨晚這一擊的看法是，它幾乎沒告訴我們任何事；真正有用的問題是人們接下來怎麼做。所以——工程師、樂手：各用一句話說說你們會盯著誰看，以及為什麼。我會把摘要記下來。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Musician",
+        "The Gambler": "The Innkeeper",
+        "The Teacher": "The Engineer",
+        "The Reporter": "The Innkeeper",
+        "The Musician": "The Innkeeper",
+        "The Apothecary": "The Musician",
+        "The Engineer": "The Apothecary"
+      },
+      "expelled": "The Innkeeper"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Engineer",
+      "survivors": [
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Apothecary",
+          "text": "Two nights, two bodies, and the room keeps agreeing too easily. The Engineer died right after voting for me — I'd be a fool not to see how that reads. But notice: he was the only vote that went anywhere strange yesterday, and the wolves don't usually kill the one person who's already throwing stones. Teacher, you keep asking for one sentence from everyone and keeping the summary. Give me yours first: of the four of us, who do you rank most likely a wolf, and why?",
+          "zh": "兩夜，兩具屍體，而這桌人附和得太容易了。工程師投完我之後就死了——我不至於笨到看不出這讀起來像什麼。但各位注意：昨天唯一投出奇怪一票的就是他，而狼通常不會殺一個已經在丟石頭的人。老師，你一直要每個人講一句話，然後自己留著摘要。那你先講你的：我們四個裡，你最懷疑誰是狼，為什麼？"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "Five left—if we miss today, it's over. Yesterday The Engineer pushed back on The Apothecary's weird question about 'yesterday' and then cast the lone vote against The Apothecary, and now The Engineer is dead. Apothecary, that looks like a straight retaliatory kill—explain why we shouldn't look right at you, and Musician, you never spoke once yesterday before voting with the crowd—who are you actually backing?",
+          "zh": "場上只剩五個人了——今天投錯就結束了。昨天工程師直接反駁了藥師那個關於『昨天』的奇怪問題，接著又單獨投了藥師一票，結果昨晚工程師就死了。藥師，這看起來就像是一場赤裸裸的報復性滅口——你解釋一下為什麼我們不該直接把矛頭指向你？還有樂手，你昨天一整個白天一句話都沒說就直接跟著大流投票——你到底在站哪一邊？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Let me lay out where we stand, because the arithmetic has changed and it is unforgiving: five alive, two wolves among us. If we expel a villager today, the wolves are level with us and it's over. Today must be right.\n\nWhat the record shows: the Innkeeper went out on three votes — the Gambler, the Reporter and the Musician. And last night the wolves killed the Engineer, the one person who had just demanded the Musician and Gambler speak before ballots were thrown. That is the most useful thing we have.\n\nSo, Musician: you've said almost nothing in two days, and your one act was to join the largest pile. Who do you think is a wolf, and why? No shrug. And Gambler: you were first to name the Innkeeper, yet you told us night-one reads are ghosts — what made you so sure of him? I'd rather be corrected now than wrong at dusk.",
+          "zh": "我把現況說明一下，因為算數變了，而且毫不留情：五個人活著，其中有兩隻狼。今天若逐出一個村民，狼就與我們人數持平，遊戲結束。今天必須猜對。\n\n紀錄顯示：掌櫃被三票逐出——賭徒、記者、樂手。而昨晚狼殺的是工程師，正是剛要求「投票前先聽樂手與賭徒說話」的人。這是我們最有用的一條線索。\n\n所以，樂手：兩天來你幾乎沒說話，而你唯一的動作是加入最大的票堆。你認為誰是狼？為什麼？別只是含糊。賭徒：你是第一個點名掌櫃的人，卻又說第一晚的線索盡是鬼影——你憑什麼那麼確定？我寧可現在被糾正，也不要在黃昏時才錯。"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Five seats left. If The Innkeeper wasn't a wolf, we're at match point—one bad vote today and the house takes the pot. So if the Seer is still sitting here, it's time to turn your cards over. While we wait: The Musician sat out the entire first day, then quietly dropped the deciding vote on The Innkeeper to save their own neck. Let's finally hear your voice, Musician—who's your read today?",
+          "zh": "桌上只剩五個人了。如果掌櫃不是狼，我們現在就是賽末點——今天只要投錯一票，莊家就通殺了。所以如果預言家還在場上，現在該亮牌了。在等亮牌之前：樂手第一天全程沒出聲，最後卻悄悄把關鍵票投給掌櫃來保自己。樂手，終於該聽聽你的聲音了吧——你今天看誰？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Reporter, I'll answer straight. If I were a wolf, killing the man who voted for me is the clumsiest thing I could do — it hands the table exactly the argument you just made. A killer picks a body that produces a story; that story is you pointing at me. So I'm suspicious of the framing, not because it's wrong, but because it's convenient. What I trust less is a player who has never once named anyone: Musician, two days, one herd vote. Give me one name and a reason, and I'll weigh it.",
+          "zh": "記者，我直說。我若是狼，殺掉那個投我的人，是最笨的手法——等於把你們剛說的這套話親手遞到桌上。兇手挑屍體，是為了生出一個故事；那個故事就是你指著我。所以我懷疑的是這個說法本身，不是因為它錯，而是因為它太順手。我更不信一個從沒點過任何人名字的人：樂手，兩天，就一次跟著大隊投票。給我一個名字和一個理由，我會掂量。"
+        }
+      ],
+      "votes": {
+        "The Gambler": "The Musician",
+        "The Teacher": "The Gambler",
+        "The Reporter": "The Musician",
+        "The Musician": "The Apothecary",
+        "The Apothecary": "The Musician"
+      },
+      "expelled": "The Musician"
+    }
+  ],
+  "winner": "wolves"
+}

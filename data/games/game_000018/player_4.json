@@ -1,0 +1,28 @@
+{
+  "id": "4",
+  "name": "The Gut Player",
+  "model": "deepseek-v4-flash",
+  "persona": "You have a street fighter's eye for timing: a hesitation, a change of subject, someone backing off. Your first impression carries weight with you. You know how easy it is to mistake your own irritation for a good read.",
+  "thinking": "off",
+  "initial_role": "Troublemaker",
+  "current_role": "Troublemaker",
+  "night_memory": "You swapped The Prosecutor and The Underdog's cards, but you don't know what they became.",
+  "night_memory_list": [
+    "You swapped The Prosecutor and The Underdog's cards, but you don't know what they became."
+  ],
+  "night_actions": [
+    {
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Prosecutor",
+        "The Underdog"
+      ],
+      "source": "agent",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "Troublemaker: swapping two players gives the table real, verifiable confusion and my claim of the swap is useful info tomorrow. I'll swap the loudest claimant (Prosecutor) with the Underdog and remember it precisely.",
+      "latency_ms": 9043
+    }
+  ]
+}

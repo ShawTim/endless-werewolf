@@ -1,5 +1,5 @@
 /**
- * Game-agnostic evaluation metrics for Agent Table.
+ * Game-agnostic evaluation metrics for Endless Werewolf.
  *
  * Works on any game's `GameRecord[]` or raw `GameEvent[]` (from events.jsonl):
  *  - Wilson 95% confidence intervals (accurate for small N = 20..50)

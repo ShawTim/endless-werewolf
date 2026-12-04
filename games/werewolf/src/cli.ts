@@ -1,5 +1,5 @@
 /**
- * Run Werewolf games with Agent Table.
+ * Run Werewolf games with Endless Werewolf.
  *
  * Examples:
  *   npm run werewolf -- --mock --out /tmp/ww                               offline mock game
@@ -15,8 +15,8 @@ import { fileURLToPath } from "node:url";
 import {
   LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, buildProvider, discoverEnvProfiles, parseSeatSpecs, runGame,
   type GameRecord, type Provider, type ProviderProfile, type SeatSpec,
-} from "@agent-table/core";
-import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@agent-table/core/node";
+} from "@endless-werewolf/core";
+import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@endless-werewolf/core/node";
 import { Werewolf, type WerewolfConfig, type WerewolfResult } from "./game.ts";
 import { exportReplay, needsChinese } from "./replay-export.ts";
 import type { PlayerProfile } from "./rules.ts";
@@ -122,7 +122,7 @@ function seatsFor(gameDir: string, seed: number): SeatSpec[] {
       : args.mock ? new MockProvider(p.name, seed, label ?? (spec === "mock" ? "mock" : `mock-${spec}`))
       : buildProvider(spec, providerProfiles, p.name, process.env, seed);
     if (record) provider = new RecordingProvider(provider, record);
-    return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: spec, model: label ?? provider.model } };
+    return { id: p.id, name: p.name, persona: p.persona, player: new LLMPlayer(provider), meta: { profile: spec, model: label ?? provider.model } };
   });
 }
 

@@ -1,7 +1,7 @@
 /** Node-only orchestration: localization belongs to the replay export, never to the game loop. */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import type { GameRecord } from '@agent-table/core';
+import type { GameRecord } from '@endless-werewolf/core';
 import { writeGame } from './export.ts';
 import type { WerewolfResult } from './game.ts';
 

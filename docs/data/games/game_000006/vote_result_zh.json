@@ -3,18 +3,129 @@
   "game_id": "game_000006",
   "votes": {
     "The Prosecutor": "The Chaos Agent",
-    "The Therapist": "The Prosecutor",
+    "The Therapist": "The Statistician",
     "The Chaos Agent": "The Prosecutor",
-    "The Gut Player": "The Prosecutor",
-    "The Statistician": "The Prosecutor",
-    "The Underdog": "The Chaos Agent"
+    "The Gut Player": "The Statistician",
+    "The Statistician": "The Therapist",
+    "The Underdog": "The Statistician"
   },
   "tally": {
-    "The Chaos Agent": 2,
-    "The Prosecutor": 4
+    "The Chaos Agent": 1,
+    "The Statistician": 3,
+    "The Prosecutor": 1,
+    "The Therapist": 1
   },
   "executed": [
-    "The Prosecutor"
+    "The Statistician"
   ],
-  "vote_trace": []
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Therapist": 25,
+        "The Chaos Agent": 30,
+        "The Gut Player": 30,
+        "The Statistician": 35,
+        "The Underdog": 40
+      },
+      "thought": "我手上的牌是皮匠，所以我唯一的勝法是今天被處決。心理諮商師的反駁很犀利，可能讓這桌不敢投我；但我的票不能投自己，而我若帶起聲勢，只會與我自己的票數競爭。攪局者是最安靜、最不可能另外集票的人，所以我把票放在他那裡，希望這桌最後落在我身上。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7277,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Gut Player": 65,
+        "The Prosecutor": 50,
+        "The Statistician": 75,
+        "The Underdog": 15
+      },
+      "thought": "我的初始手牌是村民。小人物自稱預言家並看到中央牌是村民和強盜，這代表場上玩家只剩下一張村民——也就是我這張。這意味著直覺俠和統計學家都在冒充村民說謊。退一步說，就算不看小人物的資訊，整副牌也只有兩張村民，三人跳村民必定有詐。統計學家順著直覺俠的話跟跳村民以避開焦點，還藉機刺探強職資訊，嫌疑極重。另一方面，嚴審官自稱拿著狼人並主動求死，高機率是想被處決獲勝的皮匠（或是替真狼擋票的爪牙），投他只會落入陷阱。真正的狼人正躲在假冒村民的偽裝下，統計學家的嫌疑最高。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 32847,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 65,
+        "The Therapist": 40,
+        "The Gut Player": 55,
+        "The Statistician": 30,
+        "The Underdog": 20
+      },
+      "thought": "時間在我的搗蛋鬼交換說出口前就結束了。小人物的預言家宣稱指出中央有強盜和一張村民，這代表嚴審官的強盜說法是謊言（很可能是皮匠或爪牙），而且三個自稱村民的人（直覺俠、統計學家、心理諮商師）之中至少有兩個人在說謊。因為我交換了嚴審官和統計學家的牌，統計學家現在拿著嚴審官原本可能是皮匠或爪牙的牌，投統計學家太危險了。同時，如果統計學家原本是提早跳村民的狼人之一，那嚴審官現在手裡拿的就是那張狼人牌。投給嚴審官既不會誤殺皮匠，又能抓到被換過去的狼人。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 54853,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 70,
+        "The Statistician": 45,
+        "The Chaos Agent": 40,
+        "The Therapist": 35,
+        "The Underdog": 25
+      },
+      "thought": "檢察官的故事可證偽（兩次偷看都顯示強盜在中央）。這看起來是皮匠的餌——殺了他等於送他贏。對我最好的分支是任何非狼人死。統計學家重複的村民宣稱與「桌上只有一名村民」衝突，所以他是最安全的非餌目標。不投檢察官。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6396,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Chaos Agent": 20,
+        "The Gut Player": 100,
+        "The Prosecutor": 10,
+        "The Therapist": 20,
+        "The Underdog": 10
+      },
+      "thought": "作為爪牙，我確知直覺俠是場上唯一的狼人且未被調包（強盜在中央，搗蛋鬼未出現）。嚴審官聲稱自己持有狼人牌並求處決，是標準的皮匠行徑；若處決嚴審官將直接讓皮匠單獨獲勝。小人物指出村民數量矛盾後，心理諮商師極可能將票投向直覺俠或我，直覺俠面臨危險。將票投給心理諮商師能有效將票數集中在無辜村民身上，既避開了皮匠獲勝的陷阱，又能保全直覺俠，從而確保狼人陣營取得勝利。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 23156,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 40,
+        "The Therapist": 60,
+        "The Chaos Agent": 65,
+        "The Gut Player": 60,
+        "The Statistician": 80
+      },
+      "thought": "我在中央牌看到了強盜和村民，所以嚴審官是假冒強盜，還主動求票，很像皮匠或爪牙，投他太危險了。同時場上只有一張村民卻有三個人自稱村民，直覺俠、統計學家和心理諮商師之中至少有兩人在說謊。統計學家跟著報村民、套問神職身分，在我公開預言家資訊後又完全沉默，是我最懷疑的狼人目標。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 52401,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
 }

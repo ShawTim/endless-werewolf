@@ -1,12 +1,28 @@
 {
   "id": "6",
   "name": "The Underdog",
-  "model": "qwen3.5",
-  "persona": "A nervous first-timer who's desperate to be taken seriously. You overthink everything, apologize before making accusations, and second-guess yourself constantly. But underneath the anxiety is a sharp mind — your self-doubt often leads you to the right answer because you actually consider every possibility.",
-  "thinking": "high",
-  "initial_role": "Villager",
-  "current_role": "Seer",
-  "night_memory": "",
-  "night_memory_list": [],
-  "night_actions": []
+  "model": "gemini-neon",
+  "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+  "thinking": "off",
+  "initial_role": "Troublemaker",
+  "current_role": "Troublemaker",
+  "night_memory": "You swapped The Prosecutor and The Chaos Agent's cards, but you don't know what they became.",
+  "night_memory_list": [
+    "You swapped The Prosecutor and The Chaos Agent's cards, but you don't know what they became."
+  ],
+  "night_actions": [
+    {
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Prosecutor",
+        "The Chaos Agent"
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "I will swap The Prosecutor and The Chaos Agent so I can listen to their claims during the day and see if either of them reacts strangely or contradicts the table.",
+      "latency_ms": 6873
+    }
+  ]
 }

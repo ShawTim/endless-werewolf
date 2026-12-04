@@ -282,6 +282,15 @@ describe("table", () => {
     assert.equal(record.outcome.winners.length, 1);
     assert.ok(record.events.some((e) => e.kind === "tool_call"));
   });
+
+  it("appends a seat's persona to its own system prompt only", async () => {
+    const seats = mockSeats(3).map((s, i) => (i === 0 ? { ...s, persona: "PERSONA-ONE: speaks in riddles." } : s));
+    await runGame(new HighCard(), seats, { seed: 5 });
+    const prompt = (i: number) => (seats[i].player.transcript()[0] as { content: string }).content;
+    assert.ok(prompt(0).includes("PERSONA-ONE: speaks in riddles."));
+    assert.ok(prompt(0).indexOf("PERSONA-ONE") < prompt(0).indexOf("Table protocol"), "persona precedes the table protocol");
+    assert.ok(!prompt(1).includes("PERSONA-ONE") && !prompt(1).includes("Your character"));
+  });
 });
 
 describe("scripted players", () => {

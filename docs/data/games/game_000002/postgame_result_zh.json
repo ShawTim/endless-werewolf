@@ -1,32 +1,54 @@
 {
   "status": "completed",
   "game_id": "game_000002",
-  "generated_at": "2026-06-29T05:06:30.560415+00:00",
+  "generated_at": "2026-12-03T19:51:23.778Z",
   "interviews": {
     "dead": [
       {
         "player_name": "The Prosecutor",
         "player_name_zh": "嚴審官",
         "player_name_en": "The Prosecutor",
-        "role": "Robber",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": true,
         "mood": "frustrated",
-        "quote": "被定罪了——被一個連狼人和強盜都分不清的房間定罪了。我是被搶的那個，不是搶人的那個，結果他們還是把我送上了絞刑架。小人物把我玩得死死的：緊張到看似無害，敏銳到能從我手中把勝利偷走。下次，我會更用力地交叉詰問那些安靜的人。"
+        "quote": "兩票落在我身上，我連生氣都沒道理——我花了四分鐘要求每個人的說法都要自洽，結果我自己的說法卻擋不住那個我挑不出破綻的強盜宣稱。有一件事我要指出：統計學家說他搶了小人物並看到村民。他看到的不是村民。應該有人叫他再說一遍。"
       }
     ],
     "winners": [
       {
-        "player_name": "The Underdog",
-        "player_name_zh": "小人物",
-        "player_name_en": "The Underdog",
-        "role": "Werewolf",
-        "team": "werewolf_team",
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Troublemaker",
+        "team": "village_team",
         "status": "winner",
         "executed": false,
         "mood": "relieved",
-        "quote": "我……我不敢相信我們贏了？我整場遊戲都在反覆回想自己說的每一句話，堅信一定會有人抓到我——但我的緊張反而讓他們信任了我。嚴審官那麼自信，他們毫不猶豫就投給了他……我很抱歉，但是……我想，不確定大概是我能說出的最好的謊言吧？"
+        "quote": "我連自己是搗蛋鬼的底牌都還沒來得及在時間結束前掀出來，桌上就已經抓到一隻狼人了——而且我投給心理諮商師也完全押對寶。看來只要稍微施壓，光看大家坐立難安的反應，就幾乎能看穿一切。"
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "結果搗蛋鬼又把我們換了回來，害我整套狼人策略陰錯陽差投死了一隻真狼。建立在完全相反前提上的勝利，在數據集裡依然算數。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "場上大家各說各話，加上直覺俠還點名我，我其實很擔心投錯人。還好最後單純守住村民牌數的矛盾，直接幫我們鎖定了嚴審官——也躲過了皮匠的陷阱。"
       }
     ],
     "losers": [
@@ -34,23 +56,12 @@
         "player_name": "The Therapist",
         "player_name_zh": "心理諮商師",
         "player_name_en": "The Therapist",
-        "role": "Villager",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "他們投票淘汰了嚴審官，因為他的聲音在一個渴望安靜的房間裡太響亮了。我問他那份自信從何而來，但村民已經選好了他們的代罪羔羊。狼人根本不需要說謊——他們只需要讓我們害怕到足以互相攻擊就夠了。"
-      },
-      {
-        "player_name": "The Chaos Agent",
-        "player_name_zh": "攪局者",
-        "player_name_en": "The Chaos Agent",
-        "role": "Seer",
-        "team": "village_team",
-        "status": "loser",
-        "executed": false,
-        "mood": "bitter",
-        "quote": "我告訴他們狼人就藏在顯而易見的地方，而他們選擇了最大聲的那個人。嚴審官走上了絞刑架，而真正的狼人在陰影中旁觀。這就是表演藝術的殘酷之處——有時候觀眾會為錯誤的演員鼓掌。"
+        "quote": "我花了太多時間去觀察房間裡的緊繃情緒、包容大家防禦性的姿態，以至於真正關鍵的時刻，我連發言的時間都耗盡了。說到底，沉默不僅能保護秘密，也會將它徹底窒息。"
       },
       {
         "player_name": "The Gut Player",
@@ -61,18 +72,7 @@
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "我簡直是在求大家把我投出去——對著統計學家吼叫、到處指責、裝成房間裡最明顯的狼人——結果他們還是選了嚴審官！我還要怎樣，把自己點火燒了嗎？我的直覺在尖叫「投我啊」，卻沒人聽。真是難以置信。"
-      },
-      {
-        "player_name": "The Statistician",
-        "player_name_zh": "統計學家",
-        "player_name_en": "The Statistician",
-        "role": "Villager",
-        "team": "village_team",
-        "status": "loser",
-        "executed": false,
-        "mood": "bitter",
-        "quote": "我對嚴審官的後驗機率收斂到了確定性，而真正的威脅卻在未被察覺的情況下操縱了證據鏈。模型失敗了，因為我把這個房間當成了誠實的，而實際上它是敵對的——下一次迭代需要對欺騙行為設定穩健的先驗機率，並採用一個能考慮到敵對性角色交換的似然函數。"
+        "quote": "我把嚴審官喊成狼，而且我是對的——可是喊對不等於把人送上絞架，我自己連一票都沒拿到。整輪我一直挑起爭端想讓自己被處決，結果乾乾淨淨地走出場，這也是一種輸。我的判斷是準的。我的時機完全沒用。"
       }
     ]
   }

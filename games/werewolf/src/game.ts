@@ -1,5 +1,5 @@
 /**
- * One Night Ultimate Werewolf on Agent Table.
+ * One Night Ultimate Werewolf on Endless Werewolf.
  *
  *  night     only role holders are asked, each with only its own role tool
  *  day       table.floor(): concurrent bids, right-of-reply bonus, info tools before speak
@@ -11,7 +11,7 @@
 import {
   ToolRejected, clockLabel, runLive, t, tool,
   type ActResult, type Utterance, type Game, type Outcome, type SeatId, type SeatSpec, type Table, type Tool,
-} from "@agent-table/core";
+} from "@endless-werewolf/core";
 import * as R from "./rules.ts";
 import { inlineTool, outcomeZh, roleZh, validZh } from './bilingual.ts';
 
@@ -97,6 +97,12 @@ export interface WerewolfResult {
   newLessons: Record<string, string>;
 }
 
+function deckRules(deck: readonly string[]): string {
+  const counts = new Map<string, number>();
+  for (const role of deck) counts.set(role, (counts.get(role) ?? 0) + 1);
+  return RULES([...counts].map(([role, n]) => `${role} ×${n}`).join(', '));
+}
+
 const RULES = (roles: string) => `\
 Rules of One Night Ultimate Werewolf (this table):
 - Cards in the game: ${roles}. Each player was dealt one card; 3 cards lie face-down in the center.
@@ -173,6 +179,7 @@ export class Werewolf implements Game<WerewolfResult> {
   setup(table: Table): void {
     this.table = table;
     if (this.cfg.inlineBilingual && this.o.roles.some(role => !Object.hasOwn(roleZh, role))) throw new Error('Inline bilingual mode requires localized role names');
+    if (this.o.roles.length !== table.ids.length + 3 || this.o.profiles.length !== table.ids.length) throw new Error('One Night needs one card per player plus exactly three center cards');
     const profiles = this.o.profiles.map((pr) => ({ ...pr, model: (table.seat(pr.id).meta?.model as string) ?? table.seat(pr.id).player.model }));
     this.state = R.deal(profiles, this.o.roles, table.rng.fork("deal"), this.o.gameId ?? "game_local");
     table.record({ type: "deal", center: this.state.center_cards, cards: Object.fromEntries(this.state.seating_order.map((id) => [id, this.p(id).initial_role])) });
@@ -185,7 +192,7 @@ export class Werewolf implements Game<WerewolfResult> {
         this.p(id).$zh = { persona: pr.persona_zh, night_memory: [] };
       }
       const workspace = table.workspace(id);
-      workspace.mount("rules.md", RULES([...new Set(this.o.roles)].join(", ")));
+      workspace.mount("rules.md", deckRules(this.o.roles));
       workspace.mount("character.md", `${this.p(id).name}\nYour starting card: ${this.p(id).initial_role}. This is not a live view of your card.`);
       table.tell(id, `You were dealt: ${this.p(id).initial_role}.`);
     }
@@ -194,14 +201,13 @@ export class Werewolf implements Game<WerewolfResult> {
 
   systemPrompt(seat: SeatSpec): string {
     const pr = this.o.profiles.find((x) => x.id === seat.id)!;
-    const roles = [...new Set(this.o.roles)].join(", ");
     const lessons = this.cfg.memory === "lessons" ? (this.o.lessons?.[seat.id] ?? []).slice(-5) : [];
-    return `You are ${seat.name}, a player at a One Night Ultimate Werewolf table of ${this.table.seats.length} AI agents.
+    // Personas normally travel on the seat and are appended by the harness (runGame). Profiles remain a
+    // fallback so direct users of this class still get the character without double-injecting it.
+    const perspective = seat.persona ? "" : `\n\nPerspective (what tends to catch your attention, not a script or a required move):\n${pr.persona}`;
+    return `You are ${seat.name}, a player at a One Night Ultimate Werewolf table of ${this.table.seats.length} AI agents.${perspective}
 
-Perspective (what tends to catch your attention, not a script or a required move):
-${pr.persona}
-
-${RULES(roles)}
+${deckRules(this.o.roles)}
 
 How you act:
 - You act ONLY through tool calls. Plain-text replies are private scratch that nobody sees.
@@ -227,7 +233,7 @@ How you act:
     const day = {
       status: "completed" as const, game_id: this.state.game_id,
       config: {
-        mode: "agent_table", debate: this.cfg.debate, review_drafts: this.cfg.reviewDrafts, idle_wake_ms: this.cfg.idleWakeMs, max_live_acts: this.cfg.maxActsPerPlayer, notebook: this.cfg.notebook, claims_board: this.cfg.claimsBoard,
+        mode: "endless_werewolf", debate: this.cfg.debate, review_drafts: this.cfg.reviewDrafts, idle_wake_ms: this.cfg.idleWakeMs, max_live_acts: this.cfg.maxActsPerPlayer, notebook: this.cfg.notebook, claims_board: this.cfg.claimsBoard,
         max_speeches: this.cfg.maxSpeeches, max_speaks_per_player: this.cfg.maxTurnsPerPlayer,
       },
       player_stats: Object.fromEntries(this.state.seating_order.map((id) => [this.p(id).name, { speak_count: this.speakCount[id] }])),

@@ -1,0 +1,154 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Reporter",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Inspector",
+          "text": "One thing first, before names. The Reporter is dead and nobody has said a word — that silence is itself a sequence. Wolves usually kill a voice that could organise a table, so I want to know who was uneasy with the Reporter's questions last evening. My question, plainly: did anyone speak with the Reporter before the night, and what did they hear? I'll hold my read until I have two separate reasons, not one.",
+          "zh": "先講一件事，然後才講名字。記者死了，而全桌一句話都未有——這份沉默本身就是一個次序。狼通常會殺掉能夠組織全桌的聲音，所以我想知道昨晚誰對記者的提問感到不安。我的問題很簡單：入夜之前，有沒有人跟記者談過？聽到了什麼？我要有兩個獨立理由才會說出判斷，不會只憑一個。"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Alright, let's get organized before we start talking in circles. The Reporter is gone—that means we have seven left, two of them wolves, and zero public information yet. Before people start throwing random names out, I want to hear from The Inspector and The Teacher first: who do you think the wolves would target on Night 1, and what's our baseline plan for today's vote?",
+          "zh": "好，在大家開始繞圈子之前，我們先把思路理清楚。記者已經出局了——這代表場上還剩七個人，其中有兩匹狼，而我們目前還沒有任何公開資訊。在大家開始隨便亂點名之前，我想先聽聽督察和老師的看法：你們認為狼隊第一晚會針對誰下手，還有我們今天投票的基本計畫是什麼？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Morning, all. Bad news to open on: the Reporter is gone. He was the one who asked questions for a living, so I'd like to hear whether anyone spoke with him privately before the killing — a name and what he seemed to be onto. For my part I'll say plainly that I'm no wolf, and I'd rather hear everyone's reasoning than rush a vote. Inspector, you're the natural one to start us off: what did you notice at dawn?",
+          "zh": "各位早安。開場就是壞消息：記者走了。他生前就是靠問問題吃飯的人，所以我想聽聽，天亮之前有沒有人私下跟他談過——是誰、他當時似乎在追什麼。至於我自己，我就直說我不是狼；比起急著投票，我更想先聽大家怎麼想。督察，你最有理由先開口：天亮時你注意到什麼？"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "It's a terrible morning with The Reporter gone—they always had an ear to the ground. Before we start casting wild blame, I'd like to hear from everyone calmly. Inspector, Teacher, did either of you notice anything out of place last night?",
+          "zh": "一大早看到記者遇害實在讓人難過，他平日裡消息可是最靈通的。在大家開始盲目互相指責之前，我們還是心平氣和地聊聊吧。督察、老師，你們昨晚有沒有察覺到什麼不對勁的動靜？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, Inspector, that's a very smooth opening verse, but I've got a pretty big reason to skip straight to the chorus: I'm the Seer, and I checked The Inspector last night. He's a wolf. Sorry to spoil the mystery so early, folks—anybody else want to claim Seer, or should we hear what The Inspector has to say for himself?",
+          "zh": "嗯，督察，這段開場白唱得很順耳，不過我有個大理由直接跳進副歌：我是預言家，昨晚驗了督察，他是狼人。抱歉這麼早就破梗啦各位——還有人想跳預言家嗎，還是我們先聽聽督察怎麼替自己辯護？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Three speeches in and we're already looping. The Apothecary asks The Inspector to start us off when The Inspector already laid the first chip, and tosses in an unprompted 'I'm no wolf' for good measure. At seven players, we can't afford to just echo each other. I'm more curious about the quiet half of the table—The Teacher, The Innkeeper, The Musician. Who's actually got a read on the opening bets?",
+          "zh": "才三輪發言，我們就已經在原地打轉了。督察早就下了第一注，藥師卻還請他開場，順便在沒人問的情況下先聲明自己不是狼。場上只剩七個人，我們沒本錢互相附和。我比較好奇安靜的那一半——老師、掌櫃、樂手，這幾手開局你們看出什麼門道了？"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Musician",
+        "The Innkeeper": "The Inspector",
+        "The Gambler": "The Inspector",
+        "The Teacher": "The Inspector",
+        "The Musician": "The Inspector",
+        "The Apothecary": "The Inspector",
+        "The Engineer": "The Inspector"
+      },
+      "expelled": "The Inspector"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Musician",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Innkeeper",
+          "text": "Well, that settles it—with The Musician gone at dawn and no counterclaim yesterday, The Inspector was almost certainly a wolf, and we are down to five with one wolf left. Since The Teacher hasn't spoken yet and The Apothecary drew a sharp look from The Gambler yesterday, I'd love to hear from both of you before we decide where to lean today.",
+          "zh": "看來事情很明朗了——樂手天亮遇害，昨天也沒人對跳預言家，督察幾乎可以確定是狼人，現在場上剩五個人、最後一匹狼。老師昨天還沒開口，而藥師昨天被賭徒點名質疑過，在大家決定今天要投向哪裡之前，我想先聽聽老師和藥師兩位的想法。"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Here is where the math stands: The Musician's death confirms their Seer claim, which means The Inspector was wolf number one. That leaves exactly one wolf among the four of you: The Innkeeper, The Gambler, The Teacher, and The Apothecary. My immediate question is for The Teacher: you went through the entire first day without saying a single word on record. Why the complete radio silence, and what is your read on the remaining three?",
+          "zh": "現在把數學擺在眼前：樂手的死亡證實了他預言家的身份，這意味著督察確實是第一匹狼。也就是說，在掌櫃、賭徒、老師和藥師這四個人當中，剛好只剩最後一匹狼。我現在最想問的是老師：你第一天從頭到尾完全沒有在公開發言中說過半句話。你整天保持沉默的原因是什麼？你對剩下三個人的判斷又是什麼？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Innkeeper, since you asked me straight, I'll answer straight. I voted the Inspector because the Musician named him wolf and nobody stood up to contradict the claim — in my book that was the clearest dose on the table, and it was right. Innkeeper, you did the same, so we agree there.\n\nNow the plain arithmetic: the Musician was a true Seer, the wolves killed him that same night to shut him up, and one wolf is still sitting among us five. Gambler, my eye keeps going back to you: at 1:32 you named the Musician among the \"quiet half\" and never once reacted to a living Seer pointing at a wolf. Were you voting the Inspector because you believed the Seer, or because the room was going that way? And Teacher — still nothing from you. Say a name and a reason; silence at five is the loudest thing at this table.",
+          "zh": "掌櫃，你直接問我，我就直接答。我投督察，是因為樂手指他是狼，而沒有人站出來推翻這個宣稱——在我眼裡那是桌上最清楚的一劑，而且這劑是對的。掌櫃，你也投了督察，這點我們一致。\n\n現在說明白帳：樂手是真預言家，狼群當晚就殺他滅口，而我們五個人裡還坐著一隻狼。賭徒，我的目光一直回到你身上：1:32 你把樂手歸進「安靜的那一半」，卻從沒對一個活著的預言家指狼有任何反應。你投督察，是因為信預言家，還是因為風向就那樣？還有老師——你到現在一句沒有。說個名字和理由；五個人的桌上，沉默是最響的聲音。"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Engineer, straight answer: I wasn't silent by choice. I drafted twice yesterday and never got the floor — the turn closed first. I can't prove it; take it as you will.\n\nMy read, unchanged since yesterday: The Apothecary. He declared \"I'm no wolf\" before anyone accused him, and asked The Inspector to \"start us off\" after the Inspector had already opened — pressing the person already speaking manages the room instead of testing it.\n\nInnkeeper, meanwhile, spent yesterday's first breath adding my name to a pile and today still hasn't named anyone herself. She's now asked to hear from me — I'm here. Apothecary, your name and your reason, please.",
+          "zh": "工程師，直接回答：我不是刻意沉默。昨天我起草了兩次，卻始終沒輪到發言——回合先結束了。我無法證明，你要怎麼看都行。\n\n我的判斷從昨天沒變：藥師。還沒有人指控他，他就先聲明「我不是狼」；而且他在督察已經開口之後，還請督察「先開始」——向正在說話的人施壓，是在管理場面，而不是在測試他。\n\n至於掌櫃，昨天她一開口就把我的名字堆進名單，今天自己卻仍未提出任何人。她現在說想聽我說話——我在這裡。藥師，請講你的名字和理由。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Apothecary",
+        "The Teacher": "The Apothecary",
+        "The Apothecary": "The Innkeeper",
+        "The Engineer": "The Apothecary"
+      },
+      "expelled": "The Apothecary"
+    },
+    {
+      "day": 3,
+      "dawnVictim": "The Innkeeper",
+      "survivors": [
+        "The Gambler",
+        "The Teacher",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Alright, down to three—Final Three, sudden death. One of you two is the last wolf, and whoever we vote out decides the game. Look at the voting record: on Day 2, The Apothecary was expelled, and The Innkeeper was killed last night—which clears The Innkeeper and leaves the wolf between The Gambler and The Teacher. Teacher, you led the charge against The Apothecary yesterday, while Gambler, you voted Apothecary silently without answering his question about your Day 1 timing. Both of you: give me the single cleanest reason why the other is the wolf.",
+          "zh": "好，現在進入最後三人局——一票定生死。你們兩位之中有一個是最後的狼，今天投出去的人將直接決定勝負。看看投票紀錄：第二天藥師被放逐，昨晚掌櫃被刀——這代表掌櫃是好人，最後一匹狼就在賭徒和老師之間。老師，你昨天帶頭把票引向藥師；而賭徒，你昨天一句話沒說就投了藥師，也沒回應藥師對你第一天發言時間點的質疑。你們兩位：各自給我一個最簡潔的理由，說明為什麼對方才是那匹狼。"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Three of us, one wolf. Let me lay out the arithmetic honestly and then ask my question, because my vote decides this.\n\nThe Inspector's expulsion clears nobody: every ballot but his own went to him, so both of you voted for a wolf exactly as a wolf would. What's left is behaviour, and there's one thing I can't get past.\n\nGambler, at 1:32 yesterday, the Musician had just claimed Seer and named the Inspector a wolf — a living Seer pointing at a wolf in the open. Your next words were about \"the quiet half\" and you listed the Musician among them. That was the one moment the table had real information, and you walked past it without a word.\n\nSo: Gambler, why did you not react to the Seer's claim — and who did you think the second wolf was? Engineer, you get the same courtesy: why put me and the Inspector at the head of the queue on Day 1?",
+          "zh": "我們三個人，剩一隻狼。我先把算術誠實攤開，再問我的問題，因為我這一票決定結果。\n\n逐出督察洗不清任何人：除他自己那票以外，所有票都投向他，所以你們兩位投狼的方式，和一隻狼會投的一模一樣。剩下的只有行為，而有一件事我無法忽略。\n\n賭徒，昨天 1:32，樂手剛剛聲稱自己是預言家並指督察為狼——一位活著的預言家當眾指著一隻狼。你接下來說的是「安靜的那一半」，還把樂手列在其中。那是全桌唯一一次握有真實資訊的時刻，你卻一句話也沒提就過去了。\n\n所以：賭徒，你為何對預言家的指認毫無反應——你認為第二隻狼是誰？工程師，同樣的禮遇給你：第一天你為何把我和督察排到隊首？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Fair question, Engineer—two quick points. First, on timing: my Day 1 speech was queued before The Musician's 1:16 Seer claim landed, and my Day 2 answer to The Apothecary got cut off by the clock. Second, the single cleanest reason it's The Teacher: they stayed completely off the record all Day 1, waited until the buzzer on Day 2 to recycle my old read on The Apothecary and steer a villager out, and then killed The Innkeeper—the one player who voted me—to leave you a neat frame. A wolf doesn't kill their only voter unless they want you looking there.",
+          "zh": "問得好，工程師，兩點直說。第一，關於時間點：我第一天的發言在樂手一點十六分跳預言家之前就遞出去了，而我第二天回藥師的話被時間卡掉沒送出。第二，最直接的理由證明老師是狼：他第一天全程隱身，第二天壓哨才出來照搬我舊的論點，親手把藥師推成抗推位，夜裡再刀掉唯一投我的掌櫃，好給你留一個現成的嫁禍局。真正的狼不會在三人局前刀掉唯一投自己的人，除非他就是想把你往我這邊引。"
+        }
+      ],
+      "votes": {
+        "The Gambler": "The Teacher",
+        "The Teacher": "The Engineer",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": null
+    },
+    {
+      "day": 4,
+      "dawnVictim": "The Engineer",
+      "survivors": [
+        "The Gambler",
+        "The Teacher"
+      ],
+      "speeches": [],
+      "votes": {},
+      "expelled": null
+    }
+  ],
+  "winner": "wolves"
+}

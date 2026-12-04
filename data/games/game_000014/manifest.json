@@ -1,0 +1,10 @@
+{
+  "game_id": "game_000014",
+  "status": "completed",
+  "harness": {
+    "game": "classic-werewolf",
+    "seed": 9009,
+    "first_hunt_order": "seat"
+  },
+  "completed_at": "2026-12-03T20:23:41.452Z"
+}

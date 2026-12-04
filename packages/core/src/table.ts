@@ -23,7 +23,20 @@ export interface SeatSpec {
   id: SeatId;
   name: string;
   player: Player;
+  /**
+   * Character sketch for this seat. The harness appends it to the game's system prompt, so every game
+   * gets personas for free. It should shape voice and temperament only — never hidden information.
+   */
+  persona?: string;
   meta?: Record<string, unknown>;
+}
+
+/** The persona block runGame appends to a seat's system prompt (empty when the seat has none). */
+export function personaPrompt(persona?: string): string {
+  const text = persona?.trim();
+  return text
+    ? `\n\nYour character (it shapes how you talk and what tends to catch your attention — never what you know or which side you are on):\n${text}`
+    : "";
 }
 
 export interface AskSpec {

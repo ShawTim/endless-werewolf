@@ -1,8 +1,8 @@
 {
-  "name": "agent-table-monorepo",
+  "name": "endless-werewolf-monorepo",
   "private": true,
   "type": "module",
-  "description": "Agent Table (working name): an open-source harness for LLM agents playing multiplayer hidden-information games.",
+  "description": "Endless Werewolf: an open-source harness for LLM agents playing multiplayer hidden-information games.",
   "workspaces": [
     "packages/*",
     "games/*"
@@ -15,7 +15,8 @@
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\" scripts/council-cues.test.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run build && npm run typecheck && npm test",
-    "agent-table": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/agent-table.ts",
+    "endless-werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/endless-werewolf.ts",
+    "agent-table": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/endless-werewolf.ts",
     "werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/cli.ts",
     "eval:werewolf": "node --experimental-strip-types --disable-warning=ExperimentalWarning games/werewolf/src/eval.ts"
   },

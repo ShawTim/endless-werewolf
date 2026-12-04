@@ -22,8 +22,8 @@ import {
   LLMPlayer, MockProvider, RecordingProvider, brierScore, buildProvider, discoverEnvProfiles, emptyReliability,
   mergeReliability, parseSeatSpecs, reliabilityBySeat, runGame, wilsonInterval,
   type BrierSummary, type EventReliability, type GameEvent, type Prediction, type Provider, type ProviderProfile, type SeatSpec,
-} from "@agent-table/core";
-import { cassetteWriter, loadDotenv } from "@agent-table/core/node";
+} from "@endless-werewolf/core";
+import { cassetteWriter, loadDotenv } from "@endless-werewolf/core/node";
 import { writeGame } from "./export.ts";
 import { Werewolf, type WerewolfConfig } from "./game.ts";
 import { teamOf, type PlayerProfile } from "./rules.ts";
@@ -365,7 +365,7 @@ async function runTournamentArm(opts: {
         ? new MockProvider(p.name, seed, assigned.label ?? `mock-${assigned.spec}`)
         : buildProvider(assigned.spec, opts.providerProfiles, p.name, process.env, seed);
       if (rec) provider = new RecordingProvider(provider, rec);
-      return { id: p.id, name: p.name, player: new LLMPlayer(provider), meta: { profile: assigned.spec, model: assigned.label ?? provider.model } };
+      return { id: p.id, name: p.name, persona: p.persona, player: new LLMPlayer(provider), meta: { profile: assigned.spec, model: assigned.label ?? provider.model } };
     });
     const game = new Werewolf({ profiles: opts.profiles, roles: opts.roles, gameId, config: opts.config });
     const { record } = await runGame(game, seats, { seed });

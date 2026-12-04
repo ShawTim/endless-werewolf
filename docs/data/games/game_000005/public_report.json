@@ -1,0 +1,136 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Reporter",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Inspector",
+          "text": "One thing I want answered. The Reporter is dead, and that's a witness taken off the board before they said a word. So, Apothecary: who spoke to the Reporter last, and what did they hear? I'm asking for sequence, not for a name yet.",
+          "zh": "我只想問一件事。記者死了，等於在還沒開口前就被拿走了一個證人。所以，藥師：最後跟記者說話的是誰，聽到了什麼？我要的是順序，還不是名字。"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "I keep the village's remedies, so I'll speak plainly. The Reporter is gone, and that tells us the wolves did not want his questions asked. I have no proof against anyone yet. What I want to know first is this: did the Reporter speak to anyone yesterday about what he was working on? A word from one of you would settle more than my guessing. Speak up, and I'll listen.",
+          "zh": "我替村裡配藥，說話直白些。記者走了，這說明狼不想讓他問下去。我手上還沒有誰的把柄。我最想先問一句：昨天記者有沒有跟誰提過他在查什麼？誰能說一句，比我瞎猜有用得多。請出聲，我會聽。"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Well — good morning, though it isn't. The Reporter is gone, and the dawn told us only that, so we start with nothing but our own impressions. That's a poor start, and I'd rather not make it worse by filling the silence with guesswork.\n\nSo let me do what I usually do and take the register first. I'm the Teacher, plain villager, and I have nothing clever to offer except patience. What I want to know is this: each of you, look at the six others and give me one name you're uneasy about and one you'd trust — just one each, and no need to build a case yet. The person I'd most like to hear from first is the Engineer, because silence between us is the only thing the wolves get for free today. Engineer, you have the floor first if you want it — and Apothecary, Musician, I'll be asking you the same before long.",
+          "zh": "唉——早安，雖然算不上好。記者走了，而黎明只告訴我們這件事，所以我們手上什麼都沒有，只有自己的印象。這是個糟糕的開局，我不想再用臆測把它弄得更糟。\n\n那就讓我做我一向做的事，先點個名。我是老師，普通村民，除了耐心，沒有什麼聰明話可講。我想知道的是：各位看著其餘六人，各給我一個讓你心裡不安的名字、一個你願意相信的名字——每人各一個就好，現在還不必急著拼出全貌。我最想先聽到的，是工程師，因為我們彼此之間的沉默，是狼人今天唯一免費得到的東西。工程師，你若願意，先請你說——藥師、樂手，我不久也會同樣請你們開口。"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, that's a rough way to start the morning—losing The Reporter before we even got a proper headline. I've got zero hard leads yet, just a lot of nervous energy in the room. Since we're all staring at our coffee, how's everyone feeling? The Inspector, The Gambler—either of you got an early hunch, or are we all flying blind today?",
+          "zh": "唉，這早晨開局也太慘了——連頭條都還沒寫出來，記者就先走了。我目前完全沒有確鑿的線索，只覺得屋裡氣氛緊繃得很。既然大家都在盯著咖啡發呆，各位現在是什麼感覺？督察、賭徒，你們兩位有什麼初步的直覺嗎，還是我們今天都只能摸黑前進？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "We lost The Reporter on night one, leaving seven of us with two wolves in the mix. Let's keep this orderly: before anyone gets sidetracked by vague impressions, does anyone have hard information from last night, or should we establish a clear speaking order?",
+          "zh": "第一晚我們失去了記者，現在七個人裡藏著兩隻狼。我們把秩序建立起來：在大家陷入含糊不清的猜測之前，昨晚有人掌握確切情報嗎？還是我們先排定發言順序？"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Losing The Reporter so early cuts deep—they always had a way of watching every corner. The Teacher, The Musician, how is the room sitting with you two this morning?",
+          "zh": "一早就失去記者實在讓人心痛，他向來最懂得看清每個角落。老師、樂手，今天早晨兩位覺得大夥兒的氣氛如何？"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Teacher",
+        "The Innkeeper": "The Engineer",
+        "The Gambler": "The Inspector",
+        "The Teacher": "The Musician",
+        "The Musician": "The Engineer",
+        "The Apothecary": "The Gambler",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": null
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Gambler",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Teacher",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Six left, two wolves—if we mislynch or tie today, we lose. The Gambler was killed after getting two votes on Day 1, while The Innkeeper and The Musician both voted for me with zero public reasoning. Innkeeper, Musician: explain why you voted for me yesterday, and if anyone has Seer info, now is the time to put it on the table.",
+          "zh": "現在剩六個人、兩隻狼，今天只要投錯或平票我們就輸了。賭徒昨天拿了兩票結果昨晚被刀，而掌櫃和樂手昨天毫無理由地把票投給我。掌櫃、樂手，解釋一下昨天為什麼投我；另外如果有人有預言家資訊，現在該攤牌了。"
+        },
+        {
+          "speaker": "The Inspector",
+          "text": "Two things, in order. First: the Gambler voted for me, and the Gambler is dead — so I'm not going to pretend that looks good. But the wolves don't kill their own shield; they killed the one person openly sifting the room. Second: the pattern I flagged yesterday repeated. The Teacher took a register to gather answers; the Engineer asked us to agree a \"clear speaking order\" — that's the same move, aimed at the floor rather than the facts. And the Engineer already drew two votes yesterday, so my unease isn't a lone hunch. Engineer: what were you hoping the speaking order would do for you?",
+          "zh": "兩件事，按順序。第一：賭徒投了我，賭徒死了，我不假裝這好看。但狼不會殺自己的擋箭牌，他們殺的是那個公開在篩選全場的人。第二：我昨天指出的那個模式又出現了一次。老師做的是收集答案的登記；工程師要我們先議定「明確的發言順序」——同一個動作，目標是控制發言權而不是事實。而工程師昨天已經拿到兩票，所以我這份不安不是孤立的直覺。工程師：你希望那個發言順序替你做到什麼？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "I owe the table a correction, and I'd rather say it myself. I voted Gambler on a hunch about his silence, and the wolves killed him last night — so he was no wolf. My hunch was wrong, and I'll own that. But there's a lesson in the remedy: the wolves went hunting for a quiet man, and quiet men are exactly who get checked in the night. Engineer, you also voted Gambler. Now that he's proven clean, who do you suspect, and why? I want a reason, not a mood.",
+          "zh": "我得當眾改一句話，寧可我自己說。我憑他沉默就投了賭徒，而昨夜狼殺了他——所以他不是狼。我的直覺錯了，我認。可是這副藥裡有教訓：狼去找的是一個安靜的人，而安靜的人，正是夜裡會被查的那種。工程師，你也投了賭徒。如今證明他是乾淨的，你現在懷疑誰？為什麼？我要理由，不要情緒。"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Fair question, Engineer. Yesterday your push for rigid speaking orders felt more like trying to manage the room than sharing a genuine read, which made me uneasy. But you're being direct today, and that's worth hearing. Since you asked about Seer info, does anyone actually have a hard result from last night to guide us?",
+          "zh": "工程師問得合情合理。昨天你急著排發言順序、立規矩，給我的感覺像是在掌控場面，而不是坦白分享自己的直覺，這才讓我心生提防。不過你今天能開門見山，這態度值得肯定。既然你提到了預言家的消息，不知哪位昨夜當真掌握了確切線索能為大夥兒指路？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Simple, Inspector: a clear speaking order prevents people from hiding in the noise—like how The Innkeeper waited until the very end yesterday to drop a fluff question and quietly vote me. I answered your question; now I'm waiting for The Innkeeper and The Musician to answer mine, and for anyone with Seer checks to speak up.",
+          "zh": "很簡單，督察：明確的發言順序能防止有人混水摸魚——就像掌櫃昨天拖到最後一刻才丟出毫無營養的問題，然後默默把票投給我。我回答你的問題了；現在我等著掌櫃和樂手回答我的問題，也等有查驗資訊的預言家跳出來。"
+        },
+        {
+          "speaker": "The Inspector",
+          "text": "Apothecary, noted — you voted the dead man too, and you said so before anyone made you. That counts for something in my book. Engineer, you asked for reasons, so here are mine, both of them. One: you voted the Gambler yesterday on the same hunch everyone else had, and now you're the one demanding explanations from the two who voted you — the questions moved to you. Two: you framed the day around a speaking order before a single fact was on the table. A seer with information should speak now; a wolf wants a queue instead. Teacher, you wanted one trusted name from me — you've had it. What's yours now?",
+          "zh": "藥師，記下了——你投了死者，而且沒人逼你就先認了，這在我這裡算數。工程師，你要理由，這就是我的兩個理由。第一：你昨天跟所有人一樣憑直覺投了賭徒，現在卻是你在向投你的兩個人要解釋——問題的位置換到你身上了。第二：在一件事實都還沒上桌之前，你就把今天框成「發言順序」的問題。真有資訊的預言家現在就該說；狼才想要一條排隊。老師，你要我給一個信任的名字——我給了。那你現在的是誰？"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Engineer",
+        "The Innkeeper": "The Engineer",
+        "The Teacher": "The Engineer",
+        "The Musician": "The Engineer",
+        "The Apothecary": "The Musician",
+        "The Engineer": "The Innkeeper"
+      },
+      "expelled": "The Engineer"
+    },
+    {
+      "day": 3,
+      "dawnVictim": "The Apothecary",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Teacher",
+        "The Musician"
+      ],
+      "speeches": [],
+      "votes": {},
+      "expelled": null
+    }
+  ],
+  "winner": "wolves"
+}

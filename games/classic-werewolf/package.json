@@ -1,0 +1,10 @@
+{
+  "name": "@endless-werewolf/classic-werewolf",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Eight-seat, multi-night Werewolf example using the public harness API.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@endless-werewolf/core": "0.1.0" },
+  "license": "MIT"
+}

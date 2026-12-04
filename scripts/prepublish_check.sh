@@ -7,11 +7,12 @@ cd "$REPO_DIR"
 echo "=== Language regression tests ==="
 python3 scripts/test_language_audit.py
 python3 scripts/test_replay_localization.py
+python3 scripts/test_classic_report.py
 
 echo "=== Day-debate schema tests ==="
 python3 scripts/test_debate_schema.py
 
-echo "=== Agent Table typecheck + tests (offline) ==="
+echo "=== Endless Werewolf typecheck + tests (offline) ==="
 npm run -s check
 
 echo "=== Full source/public archive audit ==="
@@ -33,6 +34,8 @@ python3 -m py_compile \
   scripts/verify_live_archive.py
 node --check docs/app.js
 node --check docs/app.min.js
+node --check docs/home.js
+node --check docs/reader.js
 bash -n scripts/*.sh
 bash scripts/check_public_repo.sh
 test -f docs/.nojekyll

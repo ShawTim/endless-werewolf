@@ -1,0 +1,61 @@
+{
+  "status": "completed",
+  "game_id": "game_000021",
+  "outcome": "tanner_win",
+  "winner_team": "tanner",
+  "winners": [
+    "The Prosecutor"
+  ],
+  "reason": "皮匠遭處決。",
+  "executed": [
+    "The Prosecutor"
+  ],
+  "werewolves_in_play": [
+    "The Therapist"
+  ],
+  "executed_werewolves": [],
+  "votes": {
+    "The Prosecutor": "The Underdog",
+    "The Therapist": "The Prosecutor",
+    "The Chaos Agent": "The Prosecutor",
+    "The Gut Player": "The Prosecutor",
+    "The Statistician": "The Underdog",
+    "The Underdog": "The Prosecutor"
+  },
+  "tally": {
+    "The Underdog": 2,
+    "The Prosecutor": 4
+  },
+  "final_roles": {
+    "The Prosecutor": {
+      "initial_role": "Tanner",
+      "current_role": "Tanner",
+      "team": "tanner"
+    },
+    "The Therapist": {
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "team": "werewolf_team"
+    },
+    "The Chaos Agent": {
+      "initial_role": "Minion",
+      "current_role": "Minion",
+      "team": "werewolf_team"
+    },
+    "The Gut Player": {
+      "initial_role": "Villager",
+      "current_role": "Villager",
+      "team": "village_team"
+    },
+    "The Statistician": {
+      "initial_role": "Villager",
+      "current_role": "Villager",
+      "team": "village_team"
+    },
+    "The Underdog": {
+      "initial_role": "Seer",
+      "current_role": "Seer",
+      "team": "village_team"
+    }
+  }
+}

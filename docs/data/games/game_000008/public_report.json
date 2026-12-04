@@ -1,0 +1,121 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Inspector",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Tough break losing The Inspector right out of the gate—that's one sharp read off the board before we even start. With seven left and two wolves in the mix, we can't afford a sleepy Day 1. Who here already has an angle on why The Inspector was the Night 1 target, or a read they're willing to put on the record?",
+          "zh": "一開場就失去督察實在很傷，少了一個敏銳的判斷力。現在場上剩七人、兩匹狼，第一天我們沒本錢打迷糊仗。在座誰對督察第一晚被刀的原因有想法，或是已經有敢公開表態的初步懷疑？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Morning. The Inspector's gone, and that tells us something: whoever did it didn't want a careful reader sitting at this table. I'm slow by nature and I won't pretend otherwise. Here's what I want answered first — Gambler, you were nearest the door last night and you talk fastest of anyone here. Who did you see, and who would you put a name to today?",
+          "zh": "早安。督察走了，這件事本身就有話說：動手的人不想讓一個細心的人留在這張桌子上。我這人一向慢，也不裝快。我先想問一件事——賭徒，昨晚你離門最近，話也是你說得最快。你看見了誰？今天你會點誰的名？"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "The Inspector didn't even get a chance to ask a single question before being taken out. That feels like a deliberate play to silence someone who knows how to dig. Who here was most worried about The Inspector looking into their background?",
+          "zh": "督察連一個問題都還沒來得及問就被解決掉了。這看起來像是有人刻意想讓一個懂得深挖真相的人閉嘴。在座各位，誰最擔心督察會去調查自己的底細？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, losing The Inspector on night one is a pretty rough opening chord. I've got no solid leads yet—just a lot of quiet faces around the table. The Reporter, you're usually quick to spot a story; did anything catch your eye before the sun came up, or are we all starting completely in the dark?",
+          "zh": "唉，第一晚就少了督察，這開場的和弦未免也太沉重了。我目前還沒什麼頭緒，只看到滿桌安靜的臉。記者，你平常最擅長抓重點，天亮前有沒有什麼讓你覺得不對勁的地方？還是我們大家現在都一樣兩眼一抹黑？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Good morning — Teacher here. Let me lay out where we stand, plainly. The Inspector is gone and we learned nothing: no role was announced, so we cannot even say whether we lost a seer or a villager to that knife. That is the whole of our evidence, and I would rather be honest about it than pretend the silence says something it does not.\n\nThe one thing I most want answered: does anyone have a name and a reason? Not a feeling or an old grudge — a name, and something another person could check. I would also like to hear the quiet seats. Apothecary, Engineer — quiet is not guilt, but quiet is a story I have not heard yet.\n\nSeven alive, two of the wrong sort among us. Careful: an expulsion today that is merely convenient moves us closer to losing outright. I will summarise what each of you says so nobody is misquoted.",
+          "zh": "各位早，我是老師。讓我坦白說明現況。督察走了，我們什麼都沒學到：沒有公佈身份，所以連昨晚失去的是先知還是村民都無法確定。這就是我們全部的證據，我寧願老實承認，也不把沉默當成線索。\n\n我最想得到回答的是：有沒有人有名字和理由？不是感覺或舊怨——要一個名字，加上別人能核對的東西。我也想聽安靜的位子。藥師、工程師——安靜不等於有罪，但那是我還沒聽過的故事。\n\n七個人活著，其中混了兩個壞東西。請謹慎：今天若只為圖方便而趕走一人，我們會更快把村子輸掉。我會整理各位的發言，不讓任何人被曲解。"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Morning, everyone. It's terrible news about The Inspector—he was a sharp man, and whoever took him clearly knew it. Before rumors start flying across the tavern, I'd like to hear where everyone stands. Reporter, you usually have an ear to the ground—did anything seem unusual to you last night?",
+          "zh": "大家早。督察的事真是個噩耗——他是個敏銳的人，動手的人顯然也明白這點。在酒館裡謠言四起之前，我想先聽聽大家的想法。記者，你平時消息最靈通——昨晚有注意到什麼不對勁的動靜嗎？"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Teacher",
+        "The Gambler": "The Apothecary",
+        "The Teacher": "The Musician",
+        "The Reporter": "The Teacher",
+        "The Musician": "The Gambler",
+        "The Apothecary": "The Teacher",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": "The Teacher"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Gambler",
+      "survivors": [
+        "The Innkeeper",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Reporter",
+          "text": "Five left, which means if we didn't get a wolf yesterday, today is match point. Let's look at the ballots: Innkeeper, Apothecary, and I all voted Teacher, while Engineer and Musician both voted Gambler—and then Gambler turns up dead this morning. Engineer, Musician, why did you both go after Gambler yesterday without saying a word against him during discussion?",
+          "zh": "現在場上只剩五個人，這意味著如果昨天沒投出狼人，今天就是賽末點了。我們來看看昨天的投票紀錄：掌櫃、藥師和我都投了老師，而工程師和樂手都投了賭徒——結果今天早上賭徒就死了。工程師、樂手，昨天討論時你們一句針對賭徒的話都沒說，為什麼投票時卻雙雙把票投給了他？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Five of us left, and we can't afford another blind vote today. Look at yesterday's ballots: Innkeeper, Reporter, and Apothecary all piled onto Teacher without a single public case against them, while Musician and I voted Gambler—who just turned up dead this morning. Innkeeper, Reporter, Apothecary: why did all three of you vote Teacher when none of you named them on the floor?",
+          "zh": "現在場上只剩五個人，今天我們絕對不能再盲投了。看看昨天的投票結果：掌櫃、記者和藥師在公開發言完全沒點名老師的情況下，全都把票投給了老師；而樂手和我投的賭徒，今天一早卻倒牌了。掌櫃、記者、藥師：你們三位在場上明明沒指控過老師，為什麼最後卻不約而同投給老師？"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Morning, everyone. Losing The Gambler after we just lost The Teacher leaves five of us, and we can't afford a mistake today. Yesterday, The Musician and The Engineer both voted for The Gambler—and now he's gone. Musician, you seemed pretty sure about him yesterday; what were you seeing that made him your pick?",
+          "zh": "大家早。昨天剛送走老師，今天又失去了賭徒，現在只剩我們五個人，今天可不能再出錯了。昨天樂手和工程師都投給了賭徒——結果他今天就出事了。樂手，你昨天似乎很篤定要投他；你當時究竟看到了什麼，才把票投給他？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Two nights, two steady readers dead. I'll be plain: we're down to five, and I count the arithmetic out loud — if we expel a wrong one today, two wolves standing among two of us ends this. So no one should vote on a feeling.\n\nWhat I want answered: Engineer, you and Musician both put your ballot on the Gambler, and now Gambler's dead. That's convenient for whoever holds the knife. Was that ballot a read you'd stand behind, or were you following the Musician?",
+          "zh": "兩夜，兩個穩當的讀人者都死了。我說白一點：我們只剩五個人，我把這算術講出來——今天要是趕錯人，兩個狼站在我們剩下兩人之中，這局就完了。所以誰都不該憑感覺投票。\n\n我想問清楚：工程師，你和樂手都把票投給賭徒，如今賭徒死了。這對拿著刀的人來說，太方便了。那一票是你自己看準的，還是你在跟樂手走？"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "Fair question, Engineer, and I'll answer mine right now: Teacher called Apothecary and you 'quiet seats' right after you two were the first to speak, which felt like a canned script—my follow-up just got cut off by the bell. Now answer mine: why did you and Musician both vote Gambler without saying a word about him, and why are you deflecting instead of explaining it?",
+          "zh": "問得好，工程師，我現在就回答我的部分：老師在藥師和你最先發言之後，竟然還稱你們是「安靜的位子」，這聽起來就像照著事先寫好的劇本在念——我的追問只是剛好被鐘聲打斷了。現在輪到你回答我的問題了：為什麼你和樂手昨天在討論時對賭徒隻字未提，投票時卻雙雙投給他？而且你現在為什麼是在轉移焦點，而不是正面解釋？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Fair question, Apothecary—and I'll own my vote directly. I voted Gambler yesterday because you asked him a direct question at the start of Day 1, and he stayed completely silent all day before tossing a random vote on you. Turns out I was wrong—the wolves killed him last night, likely to frame Musician and me, which makes Musician look cleaner too. Meanwhile, all three of you—Reporter, Innkeeper, Apothecary—dogpiled Teacher without explanation and still haven't answered why.",
+          "zh": "問得好，藥師——我直接為自己的票負責。昨天我投賭徒，是因為第一天一開場你就直接點名問他，結果他整天完全不發一語，最後還莫名其妙投給你。事實證明我判斷錯了——狼隊昨晚刀掉他，很可能是為了栽贓給樂手和我，這反而讓樂手的嫌疑變小了。反觀你們三位——記者、掌櫃、藥師——昨天毫無解釋就集火投死老師，到現在卻還沒回答為什麼。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Musician",
+        "The Reporter": "The Musician",
+        "The Musician": "The Apothecary",
+        "The Apothecary": "The Engineer",
+        "The Engineer": "The Reporter"
+      },
+      "expelled": "The Musician"
+    }
+  ],
+  "winner": "wolves"
+}

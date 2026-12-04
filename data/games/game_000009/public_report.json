@@ -1,0 +1,111 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Teacher",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Gambler",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Apothecary",
+          "text": "Morning, all. Teacher's gone, and I'm in no hurry to vote a name I can't back with a reason — that's how the wrong bottle gets handed out. But I do want one thing answered: Teacher talked the most of any of us, so somebody heard him last. Reporter, you collect talk for a living. What did Teacher say to you before dawn, and did it sound like a man who'd made an enemy?",
+          "zh": "各位早。老師走了，我不急著投一個我說不出理由的名字——那樣只會拿錯藥。但有一件事我想問清楚：老師話最多，總有人最後聽過他說什麼。記者，你靠收集消息吃飯。天亮前老師跟你說過什麼？聽起來像不像一個得罪了人的人？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "The Teacher is gone first, so we have zero public reads yet and two wolves hiding among the seven of us. Let's not waste Day 1 on vague gut feelings—everyone name one person you want to hear from first and why. I'll start: The Gambler, what's your read on why The Teacher was the Night 1 target?",
+          "zh": "老師第一個出局，我們目前還沒有任何公開線索，而我們七個人之中藏著兩匹狼。第一天別浪費時間在模糊的直覺上——每個人點名一位你最想先聽他發言的人並說明原因。我先來：賭徒，你認為老師為什麼會成為第一晚的目標？"
+        },
+        {
+          "speaker": "The Inspector",
+          "text": "Before the kill, nobody had said a word; the Teacher was chosen in silence, so the choice itself is our evidence. I'll take statements in order, not muddled together. My first question is to The Innkeeper: name one person you would clear, and why. Then The Gambler, then The Apothecary — same question, one name each, and no rehearsed speeches.",
+          "zh": "在凶案之前，沒有人開口；老師是在沉默中被選定的，所以選擇本身就是證據。我會按順序取供，不讓話混在一起。我的第一個問題給掌櫃：說出一個你會排除的人，以及理由。然後是賭徒，然後是藥師——同一個問題，各說一個名字，不要預先排練的長篇。"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "The Teacher didn't even make it past sunrise. Before anyone starts spinning theories, I want to know who benefits most from silencing someone who kept to themselves. Gambler, Innkeeper—what's your initial take on why the wolves chose to strike the quiet corner first?",
+          "zh": "老師甚至沒能撐過日出。在大家開始大作文章之前，我想知道除掉一個低調觀察的人對誰最有好處。賭徒、掌櫃——你們對狼人為何先朝安靜的角落開刀有何第一反應？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, that's a rough way to start the morning—losing The Teacher before we've even had a chance to warm up the room. I'll be honest, I've got zero clues yet, just a bad feeling and an untuned guitar. Who here wants to set the tempo? The Inspector or The Reporter, did anything strike you as off about The Teacher being the first target?",
+          "zh": "哎呀，這早晨開場也太沉重了——大家連熱身都還沒開始，老師就先走了。說實話，我現在一點頭緒都沒有，只有不太好的預感和一把還沒調音的吉他。這裡誰要先起個頭？督察還是記者，老師成為第一個目標，你們有覺得哪裡不對勁嗎？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "I'll answer the Inspector, though it's the Gambler's turn and I don't mind him going first. Truth is, on Day 1 I can't clear anybody, and I won't pretend otherwise — that's a promise no honest remedy can keep. Pressed for one name I'd worry about least: the Musician. A wolf usually wants to steer the morning, and the Musician has been content to stay quiet while others hand out the questions. That's the least loud, not the least guilty — I'd not hang my hat on it. And Inspector, one honest objection: \"statements in order, no rehearsed speeches\" is a tidy way to put everyone on the record while the questioner stays off it. Fine by me, as long as you answer your own question last.",
+          "zh": "督察，我回你一句，雖然下一個本來是賭徒，他要先說我也不介意。實話說，第一天我誰都清不了，我也不裝能——那種承諾沒有一副誠實的藥方能配得出來。硬要我挑一個我最不放心的：樂手。狼總想帶早上的風向，樂手卻樂得安靜，看別人一個個發問卷。那只是「最不吵」，不是「最清白」，我不會拿它當憑據。另外督察，我有一句實在話：「照順序陳述、不准背稿」是很整齊的做法，把所有人記進檔案，發問的人卻留在檔外。我不反對，只要你最後也回答你自己的問題。"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Musician",
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Inspector",
+        "The Reporter": "The Gambler",
+        "The Musician": "The Gambler",
+        "The Apothecary": "The Musician",
+        "The Engineer": "The Gambler"
+      },
+      "expelled": "The Gambler"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Engineer",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Innkeeper",
+          "text": "Morning, everyone—The Inspector, The Reporter, The Musician, and The Apothecary. I got cut off before I could get a word in yesterday, so let me start plain: with The Teacher and now The Engineer gone, we're down to five and can't afford a blind vote today. The Inspector and The Apothecary both voted for The Musician yesterday while the rest of us went for The Gambler—before anyone rushes to point fingers, who has something concrete to put on the table, or a seer check they're ready to share?",
+          "zh": "早安，各位——督察、記者、樂手，還有藥師。昨天我還沒來得及插上話時間就到了，今天我先直說：老師和工程師接連出事，我們只剩五個人，今天經不起盲投。昨天督察和藥師都投了樂手，其餘人投了賭徒——在大家急著指認之前，誰手上有具體線索，或是有預言家的查驗結果願意分享嗎？"
+        },
+        {
+          "speaker": "The Inspector",
+          "text": "Innkeeper, fair question. No, I have no seer check — and neither does anyone else on this floor, or they'd have said it in one line. What I have is sequence. Two nights, two victims: first the Teacher, who spoke most of anyone; then the Engineer, who had just begun arranging our questions. The wolves bite whoever organizes the room. And one more record item: at 1:10 the Musician asked me and the Reporter for our reads and offered none of his own. That is the exact behavior I flagged yesterday before the ballots, so it isn't hindsight. Musician, you owe this table one name and one reason. Nobody has heard it yet.",
+          "zh": "掌櫃，問得公道。不，我沒有查驗結果——這桌上也沒有別人有，否則一句話就說完了。我有的是順序。兩夜，兩個死者：先是話說得最多的老師；然後是剛開始替我們排問題的工程師。狼咬的正是整理場子的人。還有一筆紀錄：1:10 樂手向我和記者要看法，自己卻一個都沒有。這正是我昨天在投票前就指出的行為，不是事後附會。樂手，你欠這桌一個名字和一個理由。至今沒有人聽過。"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Innkeeper, one thing first: don't ask the seer to stand up and wave. We're five with two wolves — a revealed seer is tonight's dinner, and then the check is worth nothing. If anyone has a check, hold it until it's the last vote of the day, and even then count the cost.\n\nNow my answer to you on substance. Look at the ballots, not the speeches: four of you voted the Gambler out — Reporter, Musician, Engineer, Innkeeper. The Engineer is dead and no wolf, so wolves were glad to stand in that crowd. I put my vote on the Musician, and so did the Inspector, separately, on the same weak reasoning I had. That's not proof, but it's where my worry sits: the Musician.\n\nAnd Reporter, twice now you've answered my question with a question. I asked what the Teacher said before dawn. Plain answer, this time — what did he say?",
+          "zh": "掌櫃，先說一句：別叫預言家站起來揮手。五個人、兩隻狼——預言家一亮身分，今晚就沒了，那張查驗變成廢紙。真有人查到什麼，留到今天最後一票再說，而且說之前先算代價。\n\n現在回答你「有沒有具體的東西」。別看發言，看選票：你們四個投走了賭徒——記者、樂手、工程師、掌櫃。工程師已死且不是狼，可見狼很樂意站在那一群人裡。我把票投在樂手身上，督察也另外投了樂手，理由跟我一樣薄弱。那不算證據，但我的擔心就落在樂手。\n\n記者，你已經兩次用問題回答我的問題。我問的是天亮前老師說了什麼。這一次，直說——他說了些什麼？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Whoa, hold on—before we even mourn The Engineer, I've got a pretty big chord clashing in my head from yesterday's vote. Apothecary, you literally said I was the one person you'd worry about least... and then you turned around and voted to expel me? Right alongside The Inspector, who never even answered your own question? That's a wild change of tune. Apothecary, what made you flip on me so fast?",
+          "zh": "哇，等一下——在我們為工程師哀悼之前，我腦子裡有個超刺耳的不和諧音。藥師，你昨天才剛說我是你最不用擔心的人……結果轉頭就投了我一票？而且還跟連你問題都沒回答的督察投在了一起？這轉調也太猛了吧。藥師，是什麼讓你這麼快就對我改觀的？"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Musician",
+        "The Innkeeper": "The Musician",
+        "The Reporter": "The Musician",
+        "The Musician": "The Apothecary",
+        "The Apothecary": "The Musician"
+      },
+      "expelled": "The Musician"
+    }
+  ],
+  "winner": "wolves"
+}

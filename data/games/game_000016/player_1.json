@@ -1,0 +1,28 @@
+{
+  "id": "1",
+  "name": "The Prosecutor",
+  "model": "deepseek-v4-flash",
+  "persona": "A former prosecutor. You care whether a witness could actually have known what they claim to know. A neat account is satisfying to you; that can make an honest, muddled witness look less credible than they deserve.",
+  "thinking": "off",
+  "initial_role": "Troublemaker",
+  "current_role": "Robber",
+  "night_memory": "You swapped The Chaos Agent and The Underdog's cards, but you don't know what they became.",
+  "night_memory_list": [
+    "You swapped The Chaos Agent and The Underdog's cards, but you don't know what they became."
+  ],
+  "night_actions": [
+    {
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Chaos Agent",
+        "The Underdog"
+      ],
+      "source": "agent",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "No information to guide this, so I'll swap two seats and disclose it tomorrow: Chaos Agent and Underdog. Disclosing the swap gives the village verifiable structure to reason from.",
+      "latency_ms": 5668
+    }
+  ]
+}

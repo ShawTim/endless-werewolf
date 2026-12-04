@@ -1,0 +1,38 @@
+{
+  "id": "6",
+  "name": "The Underdog",
+  "model": "gemini-neon",
+  "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+  "thinking": "off",
+  "initial_role": "Seer",
+  "current_role": "Seer",
+  "night_memory": "You inspected two center cards: card 0 is Robber, card 1 is Werewolf.",
+  "night_memory_list": [
+    "You inspected two center cards: card 0 is Robber, card 1 is Werewolf."
+  ],
+  "night_actions": [
+    {
+      "role": "Seer",
+      "action": "inspect_center",
+      "targets": [
+        0,
+        1
+      ],
+      "seen": [
+        {
+          "index": 0,
+          "role": "Robber"
+        },
+        {
+          "index": 1,
+          "role": "Werewolf"
+        }
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "Looking at two center cards gives me reliable information that can't be swapped away, and it'll help me spot if anyone claims a role that's actually sitting in the middle.",
+      "latency_ms": 8262
+    }
+  ]
+}

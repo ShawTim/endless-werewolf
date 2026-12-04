@@ -1,22 +1,12 @@
 {
   "id": "6",
   "name": "The Underdog",
-  "model": "qwen3.5",
-  "persona": "A nervous first-timer who's desperate to be taken seriously. You overthink everything, apologize before making accusations, and second-guess yourself constantly. But underneath the anxiety is a sharp mind — your self-doubt often leads you to the right answer because you actually consider every possibility.",
-  "thinking": "high",
-  "initial_role": "Robber",
-  "current_role": "Werewolf",
-  "night_memory": "You robbed The Prosecutor's card. After swapping, you are now: Werewolf.",
-  "night_memory_list": [
-    "You robbed The Prosecutor's card. After swapping, you are now: Werewolf."
-  ],
-  "night_actions": [
-    {
-      "role": "Robber",
-      "action": "rob",
-      "target": "The Prosecutor",
-      "new_role": "Werewolf",
-      "source": "agent"
-    }
-  ]
+  "model": "gemini-neon",
+  "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+  "thinking": "off",
+  "initial_role": "Villager",
+  "current_role": "Villager",
+  "night_memory": "",
+  "night_memory_list": [],
+  "night_actions": []
 }

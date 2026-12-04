@@ -1,12 +1,38 @@
 {
   "id": "6",
   "name": "The Underdog",
-  "model": "qwen3.5",
-  "persona": "A nervous first-timer who's desperate to be taken seriously. You overthink everything, apologize before making accusations, and second-guess yourself constantly. But underneath the anxiety is a sharp mind — your self-doubt often leads you to the right answer because you actually consider every possibility.",
+  "model": "gemini-neon",
+  "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
   "thinking": "off",
-  "initial_role": "Villager",
-  "current_role": "Villager",
-  "night_memory": "",
-  "night_memory_list": [],
-  "night_actions": []
+  "initial_role": "Seer",
+  "current_role": "Seer",
+  "night_memory": "You inspected two center cards: card 0 is Robber, card 1 is Villager.",
+  "night_memory_list": [
+    "You inspected two center cards: card 0 is Robber, card 1 is Villager."
+  ],
+  "night_actions": [
+    {
+      "role": "Seer",
+      "action": "inspect_center",
+      "targets": [
+        0,
+        1
+      ],
+      "seen": [
+        {
+          "index": 0,
+          "role": "Robber"
+        },
+        {
+          "index": 1,
+          "role": "Villager"
+        }
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "Checking two center cards gives me solid facts that cannot be swapped later, making it easier to spot contradictions during the day.",
+      "latency_ms": 9475
+    }
+  ]
 }

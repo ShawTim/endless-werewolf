@@ -1,0 +1,270 @@
+{
+  "status": "completed",
+  "game_id": "game_000024",
+  "config": {
+    "mode": "endless_werewolf",
+    "debate": "live",
+    "review_drafts": true,
+    "idle_wake_ms": 20000,
+    "max_live_acts": 5,
+    "notebook": true,
+    "claims_board": true,
+    "max_speeches": 14,
+    "max_speaks_per_player": 3
+  },
+  "player_stats": {
+    "The Prosecutor": {
+      "speak_count": 2
+    },
+    "The Therapist": {
+      "speak_count": 1
+    },
+    "The Chaos Agent": {
+      "speak_count": 1
+    },
+    "The Gut Player": {
+      "speak_count": 2
+    },
+    "The Statistician": {
+      "speak_count": 1
+    },
+    "The Underdog": {
+      "speak_count": 1
+    }
+  },
+  "day_trace": [
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": null,
+      "speech": "Four minutes, nobody talking — someone has to go first, so I will. I was dealt Villager. That tells you almost nothing, because my card may well be in the center now, so treat it as a card I can't confirm rather than a claim you should trust. What I care about is structure: I want the Seer, Robber and Troublemaker to come forward with exactly what they did, and in what order. Seer, when you speak, tell us which player or which two center cards you looked at, and what you saw — not just \"I got something good.\" Robber and Troublemaker, name the two seats you touched. Vague is where liars live. Who has actual night information?",
+      "log_line": "[2026-12-03 20:48:53 UTC] The Prosecutor: Four minutes, nobody talking — someone has to go first, so I will. I was dealt Villager. That tells you almost nothing, because my card may well be in the center now, so treat it as a card I can't confirm rather than a claim you should trust. What I care about is structure: I want the Seer, Robber and Troublemaker to come forward with exactly what they did, and in what order. Seer, when you speak, tell us which player or which two center cards you looked at, and what you saw — not just \"I got something good.\" Robber and Troublemaker, name the two seats you touched. Vague is where liars live. Who has actual night information?",
+      "timestamp": "2026-12-03 20:48:53 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Therapist": 33,
+        "The Chaos Agent": 33,
+        "The Gut Player": 33,
+        "The Statistician": 33,
+        "The Underdog": 33
+      },
+      "thought": "Villager with no night info. Open by demanding specific, verifiable claims — the Seer's targets and Robber/Troublemaker's touched seats. Specificity is the only lever I have.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 5706,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 29394,
+        "think_ms": 5706,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Underdog",
+      "speech": "Alright, someone has to start. I'm a Villager, nothing fancy, no night information worth anything. Which makes me the easiest person here to bury, and I'd rather not be buried on day one because I was quiet. So I'll say the thing I noticed: everybody's waiting. Whoever is comfortable with silence is comfortable because they already know what they're doing tonight. Underdog, you're usually the first to talk. What's the hold up?",
+      "log_line": "[2026-12-03 20:49:17 UTC] The Gut Player @The Underdog: Alright, someone has to start. I'm a Villager, nothing fancy, no night information worth anything. Which makes me the easiest person here to bury, and I'd rather not be buried on day one because I was quiet. So I'll say the thing I noticed: everybody's waiting. Whoever is comfortable with silence is comfortable because they already know what they're doing tonight. Underdog, you're usually the first to talk. What's the hold up?",
+      "timestamp": "2026-12-03 20:49:17 UTC",
+      "reply_to": null,
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 35,
+        "The Therapist": 40,
+        "The Chaos Agent": 45,
+        "The Statistician": 40,
+        "The Underdog": 55
+      },
+      "thought": "Tanner: I need votes on me. Opening aggressive and slightly off-key to look like a wolf trying to grab the driver's seat. Mild jab at Underdog so nobody thinks I'm coordinating with anyone.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 8286,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 61849,
+        "think_ms": 8286,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": "The Chaos Agent",
+      "speech": "Since you asked for specifics, Prosecutor, I can answer directly: I was dealt Troublemaker, and last night I swapped you and The Chaos Agent. If you started as a Villager as you say, that card now belongs to The Chaos Agent, and you hold whatever was passed across to you. Chaos Agent, what card did you start with?",
+      "log_line": "[2026-12-03 20:50:06 UTC] The Therapist @The Chaos Agent: Since you asked for specifics, Prosecutor, I can answer directly: I was dealt Troublemaker, and last night I swapped you and The Chaos Agent. If you started as a Villager as you say, that card now belongs to The Chaos Agent, and you hold whatever was passed across to you. Chaos Agent, what card did you start with?",
+      "timestamp": "2026-12-03 20:50:06 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "question",
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Gut Player": 25,
+        "The Prosecutor": 40,
+        "The Statistician": 25,
+        "The Underdog": 25
+      },
+      "thought": "The Prosecutor claimed starting Villager and called on the Troublemaker to declare targets. Answering directly verifies my action immediately and places the burden on The Chaos Agent to reveal what card was traded over to The Prosecutor.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 11218,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 81485,
+        "think_ms": 11218,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": null,
+      "speech": "Both The Prosecutor and The Gut Player have claimed Villager, which already accounts for both Villager cards in the deck if neither is lying or swapped. Before I put my own card on the table, I want to hear from the active night roles—especially The Underdog, since The Gut Player just called you out, and anyone who actually moved or viewed a card.",
+      "log_line": "[2026-12-03 20:50:15 UTC] The Statistician: Both The Prosecutor and The Gut Player have claimed Villager, which already accounts for both Villager cards in the deck if neither is lying or swapped. Before I put my own card on the table, I want to hear from the active night roles—especially The Underdog, since The Gut Player just called you out, and anyone who actually moved or viewed a card.",
+      "timestamp": "2026-12-03 20:50:15 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 35,
+        "The Therapist": 40,
+        "The Chaos Agent": 0,
+        "The Gut Player": 35,
+        "The Underdog": 45
+      },
+      "thought": "Two Villager claims are out. As Werewolf with The Chaos Agent, pointing out the deck math (only two Villagers exist) pressures the table without committing myself to a role yet, while redirecting heat onto The Underdog.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 13773,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 97303,
+        "think_ms": 13773,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Therapist",
+      "speech": "The Statistician's math is cute but it's the wrong problem. Two Villager claims accounting for two Villager cards means nothing, because the Troublemaker just said he moved one of them. So one of those Villager cards is on someone's ass right now and we don't know whose. Fine.\n\nHere's what actually bothers me: The Therapist rolls out a perfect, tidy Troublemaker confession with both seats named, and everyone nods. Tidy stories are what people build when they've rehearsed them. Prosecutor, you demanded specifics and the first specific you got was a story that happens to explain away every card in the room. That's not information, that's a cleanup. And you swallowed it in thirty seconds.\n\nSo I'm not voting based on structure tonight. I want the Underdog to say his card, and I want to know whether anyone's story moved when the Therapist spoke. If you need a vote, put it on me and be honest about it, because I'm telling you now I'm the one who's actually saying something here instead of shuffling papers.",
+      "log_line": "[2026-12-03 20:50:45 UTC] The Gut Player @The Therapist: The Statistician's math is cute but it's the wrong problem. Two Villager claims accounting for two Villager cards means nothing, because the Troublemaker just said he moved one of them. So one of those Villager cards is on someone's ass right now and we don't know whose. Fine.\n\nHere's what actually bothers me: The Therapist rolls out a perfect, tidy Troublemaker confession with both seats named, and everyone nods. Tidy stories are what people build when they've rehearsed them. Prosecutor, you demanded specifics and the first specific you got was a story that happens to explain away every card in the room. That's not information, that's a cleanup. And you swallowed it in thirty seconds.\n\nSo I'm not voting based on structure tonight. I want the Underdog to say his card, and I want to know whether anyone's story moved when the Therapist spoke. If you need a vote, put it on me and be honest about it, because I'm telling you now I'm the one who's actually saying something here instead of shuffling papers.",
+      "timestamp": "2026-12-03 20:50:45 UTC",
+      "reply_to": "The Statistician",
+      "stance": "accuse",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Prosecutor": 60,
+        "The Statistician": 45,
+        "The Therapist": 65,
+        "The Underdog": 40
+      },
+      "thought": "Tanner needs votes. Belligerent, isolated, semi-coherent accusation of the most credible claimant reads wolf. Ending line practically invites the vote onto me without begging.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 10408,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 114485,
+        "think_ms": 10408,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": "The Chaos Agent",
+      "speech": "Statistician, your bookkeeping has a hole: Therapist says he swapped me with Chaos Agent. So my Villager card is not in my seat anymore — it's in Chaos Agent's. If his story is true, \"two Villager claims\" is exactly what you'd expect from one card changing hands, not evidence of a liar. Don't retire the count too early.\n\nChaos Agent, still waiting: what did you start with? Say it before you fit it to his story.\n\nAnd the real gap in this table: Treasurer — sorry, Therapist — is the only person claiming an active role. Where's the Seer? Where's the Robber? In this deck Seer and Robber both see something. If you looked at a card last night, speak now, because a silent Seer is a Seer covering for either a werewolf or his own confusion. Underdog, you've been named twice and said nothing. Talk.",
+      "log_line": "[2026-12-03 20:51:49 UTC] The Prosecutor @The Chaos Agent: Statistician, your bookkeeping has a hole: Therapist says he swapped me with Chaos Agent. So my Villager card is not in my seat anymore — it's in Chaos Agent's. If his story is true, \"two Villager claims\" is exactly what you'd expect from one card changing hands, not evidence of a liar. Don't retire the count too early.\n\nChaos Agent, still waiting: what did you start with? Say it before you fit it to his story.\n\nAnd the real gap in this table: Treasurer — sorry, Therapist — is the only person claiming an active role. Where's the Seer? Where's the Robber? In this deck Seer and Robber both see something. If you looked at a card last night, speak now, because a silent Seer is a Seer covering for either a werewolf or his own confusion. Underdog, you've been named twice and said nothing. Talk.",
+      "timestamp": "2026-12-03 20:51:49 UTC",
+      "reply_to": "The Statistician",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Therapist": 42,
+        "The Chaos Agent": 48,
+        "The Gut Player": 44,
+        "The Statistician": 35,
+        "The Underdog": 40
+      },
+      "thought": "Statistician miscounted: my card was swapped, so two Villager claims aren't contradictory. Correct him, press Chaos Agent for his start card before he can fit the Therapist story, and demand the Seer/Robber come forward — silence from roles that had info is the actual gap. Underdog dodging.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6869,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 162212,
+        "think_ms": 6869,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Underdog",
+      "target": "The Gut Player",
+      "speech": "I was holding back because I was dealt Villager too, and I wanted to give the night-info roles room to speak first. That means three of us—The Prosecutor, The Gut Player, and me—are claiming Villager when there are only two in the deck, so at least one of them isn't telling the truth. Now that The Therapist has claimed Troublemaker and swapped The Prosecutor and The Chaos Agent, we really need to hear from The Chaos Agent, The Statistician, and whoever actually has Seer or Robber info.",
+      "log_line": "[2026-12-03 20:51:58 UTC] The Underdog @The Gut Player: I was holding back because I was dealt Villager too, and I wanted to give the night-info roles room to speak first. That means three of us—The Prosecutor, The Gut Player, and me—are claiming Villager when there are only two in the deck, so at least one of them isn't telling the truth. Now that The Therapist has claimed Troublemaker and swapped The Prosecutor and The Chaos Agent, we really need to hear from The Chaos Agent, The Statistician, and whoever actually has Seer or Robber info.",
+      "timestamp": "2026-12-03 20:51:58 UTC",
+      "reply_to": "The Gut Player",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 60,
+        "The Therapist": 30,
+        "The Chaos Agent": 40,
+        "The Gut Player": 60,
+        "The Statistician": 40
+      },
+      "thought": "The Therapist claimed Troublemaker (swapping Prosecutor and Chaos Agent) and The Statistician also prompted me. I'll update my speech to claim Villager, highlight the three-Villager conflict, and pass the floor to Chaos Agent, Statistician, and any Seer/Robber.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 12438,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 202030,
+        "think_ms": 12438,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Chaos Agent",
+      "target": "The Therapist",
+      "speech": "Oh, you're going to love this, Therapist—assuming you're actually the Troublemaker and not setting a trap. I started as a Werewolf. Which means if you really swapped us, you just handed my fur to The Prosecutor and turned me into a squeaky-clean Villager. Before I say anything else, I want to hear from The Underdog and The Statistician: anyone counterclaiming Troublemaker, or did the Robber touch either of us?",
+      "log_line": "[2026-12-03 20:52:05 UTC] The Chaos Agent @The Therapist: Oh, you're going to love this, Therapist—assuming you're actually the Troublemaker and not setting a trap. I started as a Werewolf. Which means if you really swapped us, you just handed my fur to The Prosecutor and turned me into a squeaky-clean Villager. Before I say anything else, I want to hear from The Underdog and The Statistician: anyone counterclaiming Troublemaker, or did the Robber touch either of us?",
+      "timestamp": "2026-12-03 20:52:05 UTC",
+      "reply_to": "The Therapist",
+      "stance": "question",
+      "claimed_role": "Werewolf",
+      "suspicions": {
+        "The Prosecutor": 85,
+        "The Therapist": 30,
+        "The Gut Player": 20,
+        "The Statistician": 95,
+        "The Underdog": 25
+      },
+      "thought": "If The Therapist is really the Troublemaker, I'm now a Villager and The Prosecutor is a Werewolf. If The Therapist is the Minion running a play, admitting I started as Werewolf still puts the target on The Prosecutor. I'll hold back naming The Statistician for now until I see if anyone counterclaims Troublemaker or claims Robber.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 29852,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 225757,
+        "think_ms": 29852,
+        "stale": 4
+      }
+    }
+  ],
+  "chat_history": "[2026-12-03 20:48:53 UTC] The Prosecutor: Four minutes, nobody talking — someone has to go first, so I will. I was dealt Villager. That tells you almost nothing, because my card may well be in the center now, so treat it as a card I can't confirm rather than a claim you should trust. What I care about is structure: I want the Seer, Robber and Troublemaker to come forward with exactly what they did, and in what order. Seer, when you speak, tell us which player or which two center cards you looked at, and what you saw — not just \"I got something good.\" Robber and Troublemaker, name the two seats you touched. Vague is where liars live. Who has actual night information?\n[2026-12-03 20:49:17 UTC] The Gut Player @The Underdog: Alright, someone has to start. I'm a Villager, nothing fancy, no night information worth anything. Which makes me the easiest person here to bury, and I'd rather not be buried on day one because I was quiet. So I'll say the thing I noticed: everybody's waiting. Whoever is comfortable with silence is comfortable because they already know what they're doing tonight. Underdog, you're usually the first to talk. What's the hold up?\n[2026-12-03 20:50:06 UTC] The Therapist @The Chaos Agent: Since you asked for specifics, Prosecutor, I can answer directly: I was dealt Troublemaker, and last night I swapped you and The Chaos Agent. If you started as a Villager as you say, that card now belongs to The Chaos Agent, and you hold whatever was passed across to you. Chaos Agent, what card did you start with?\n[2026-12-03 20:50:15 UTC] The Statistician: Both The Prosecutor and The Gut Player have claimed Villager, which already accounts for both Villager cards in the deck if neither is lying or swapped. Before I put my own card on the table, I want to hear from the active night roles—especially The Underdog, since The Gut Player just called you out, and anyone who actually moved or viewed a card.\n[2026-12-03 20:50:45 UTC] The Gut Player @The Therapist: The Statistician's math is cute but it's the wrong problem. Two Villager claims accounting for two Villager cards means nothing, because the Troublemaker just said he moved one of them. So one of those Villager cards is on someone's ass right now and we don't know whose. Fine.\n\nHere's what actually bothers me: The Therapist rolls out a perfect, tidy Troublemaker confession with both seats named, and everyone nods. Tidy stories are what people build when they've rehearsed them. Prosecutor, you demanded specifics and the first specific you got was a story that happens to explain away every card in the room. That's not information, that's a cleanup. And you swallowed it in thirty seconds.\n\nSo I'm not voting based on structure tonight. I want the Underdog to say his card, and I want to know whether anyone's story moved when the Therapist spoke. If you need a vote, put it on me and be honest about it, because I'm telling you now I'm the one who's actually saying something here instead of shuffling papers.\n[2026-12-03 20:51:49 UTC] The Prosecutor @The Chaos Agent: Statistician, your bookkeeping has a hole: Therapist says he swapped me with Chaos Agent. So my Villager card is not in my seat anymore — it's in Chaos Agent's. If his story is true, \"two Villager claims\" is exactly what you'd expect from one card changing hands, not evidence of a liar. Don't retire the count too early.\n\nChaos Agent, still waiting: what did you start with? Say it before you fit it to his story.\n\nAnd the real gap in this table: Treasurer — sorry, Therapist — is the only person claiming an active role. Where's the Seer? Where's the Robber? In this deck Seer and Robber both see something. If you looked at a card last night, speak now, because a silent Seer is a Seer covering for either a werewolf or his own confusion. Underdog, you've been named twice and said nothing. Talk.\n[2026-12-03 20:51:58 UTC] The Underdog @The Gut Player: I was holding back because I was dealt Villager too, and I wanted to give the night-info roles room to speak first. That means three of us—The Prosecutor, The Gut Player, and me—are claiming Villager when there are only two in the deck, so at least one of them isn't telling the truth. Now that The Therapist has claimed Troublemaker and swapped The Prosecutor and The Chaos Agent, we really need to hear from The Chaos Agent, The Statistician, and whoever actually has Seer or Robber info.\n[2026-12-03 20:52:05 UTC] The Chaos Agent @The Therapist: Oh, you're going to love this, Therapist—assuming you're actually the Troublemaker and not setting a trap. I started as a Werewolf. Which means if you really swapped us, you just handed my fur to The Prosecutor and turned me into a squeaky-clean Villager. Before I say anything else, I want to hear from The Underdog and The Statistician: anyone counterclaiming Troublemaker, or did the Robber touch either of us?\n"
+}

@@ -1,0 +1,204 @@
+{
+  "game_id": "game_000010",
+  "players": {
+    "1": {
+      "id": "1",
+      "name": "The Prosecutor",
+      "name_zh": "嚴審官",
+      "name_en": "The Prosecutor",
+      "persona": "你曾任檢察官，在意的不只是證人說了甚麼，還有對方當時是否可能知道那件事。條理分明的證詞容易說服你；這也讓你偶爾低估說話混亂但誠實的人。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 0,
+      "initial_role": "Villager",
+      "current_role": "Robber",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "2": {
+      "id": "2",
+      "name": "The Therapist",
+      "name_zh": "心理諮商師",
+      "name_en": "The Therapist",
+      "persona": "你是心理諮商師，會留意一個人有哪些話難以說出口。害怕說錯和害怕被識破，聽起來可能很相似。你容得下猶疑，有時也因此給了善於說謊的人太多餘地。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 1,
+      "initial_role": "Seer",
+      "current_role": "Seer",
+      "night_memory": [
+        "你查看了兩張中央牌：0 號是爪牙，1 號是狼人。"
+      ],
+      "night_actions": [
+        {
+          "role": "Seer",
+          "action": "inspect_center",
+          "targets": [
+            0,
+            1
+          ],
+          "seen": [
+            {
+              "index": 0,
+              "role": "Minion"
+            },
+            {
+              "index": 1,
+              "role": "Werewolf"
+            }
+          ],
+          "source": "agent",
+          "model": "gemini-hydrogen",
+          "thinking": "off",
+          "thought": "查看兩張中央底牌有助於釐清場上是否真的有狼人，或是我們面對的是皮匠與村民的混亂局勢。",
+          "latency_ms": 3748
+        }
+      ],
+      "night_memory_text": "你查看了兩張中央牌：0 號是爪牙，1 號是狼人。"
+    },
+    "3": {
+      "id": "3",
+      "name": "The Chaos Agent",
+      "name_zh": "攪局者",
+      "name_en": "The Chaos Agent",
+      "persona": "你對人們發現事情不如預期時的反應很感興趣。一個出人意料的真相，可以和一場虛張聲勢同樣有用。你喜歡冒險，卻有時把自己引起的反應誤當成獨立證據。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 2,
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "night_memory": [
+        "你是場上唯一的狼人，可以查看一張中央牌。",
+        "你查看了中央 1 號牌，是狼人。"
+      ],
+      "night_actions": [
+        {
+          "role": "Werewolf",
+          "action": "inspect_center",
+          "target": 1,
+          "seen_role": "Werewolf",
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "我是場上唯一的狼人，先看一張中央牌能幫我找個好用的偽裝，要是有人剛好跳這個身分還能順便攪局。我來看看中央牌 1。",
+          "latency_ms": 7632
+        }
+      ],
+      "night_memory_text": "你是場上唯一的狼人，可以查看一張中央牌。 你查看了中央 1 號牌，是狼人。"
+    },
+    "4": {
+      "id": "4",
+      "name": "The Gut Player",
+      "name_zh": "直覺俠",
+      "name_en": "The Gut Player",
+      "persona": "你習慣像格鬥者般留意時機：一瞬的遲疑、話題的轉變、某個人的退讓。第一印象對你很有分量，但你也知道，自己的不耐煩很容易被誤當成敏銳的直覺。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 3,
+      "initial_role": "Tanner",
+      "current_role": "Tanner",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "5": {
+      "id": "5",
+      "name": "The Statistician",
+      "name_zh": "統計學家",
+      "name_en": "The Statistician",
+      "persona": "你是數據科學家。當兩個說法都符合已知事實，你最想知道哪項觀察能分辨它們。你不喜歡看似精確的斷言，卻也可能被一套自洽的解釋說服，即使它的起始假設是錯的。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 4,
+      "initial_role": "Villager",
+      "current_role": "Villager",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "6": {
+      "id": "6",
+      "name": "The Underdog",
+      "name_zh": "小人物",
+      "name_en": "The Underdog",
+      "persona": "你初來乍到，知道自己的聲音被蓋過是甚麼滋味。一個被忽略的細節，對你可能比眾人的共識更重要。你擔心錯怪別人，但對自己親眼所見的事有信心。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 5,
+      "initial_role": "Robber",
+      "current_role": "Villager",
+      "night_memory": [
+        "你與嚴審官交換了牌，現在你是村民。"
+      ],
+      "night_actions": [
+        {
+          "role": "Robber",
+          "action": "rob",
+          "target": "The Prosecutor",
+          "new_role": "Villager",
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "嚴審官通常很愛主導討論，跟他交換能讓我一開始就掌握這張牌的底細。",
+          "latency_ms": 11882
+        }
+      ],
+      "night_memory_text": "你與嚴審官交換了牌，現在你是村民。"
+    }
+  },
+  "seating_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+  ],
+  "center_cards": [
+    "Minion",
+    "Werewolf",
+    "Troublemaker"
+  ],
+  "night_trace": [
+    {
+      "actor": "The Chaos Agent",
+      "role": "Werewolf",
+      "action": "inspect_center",
+      "target": 1,
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "我是場上唯一的狼人，先看一張中央牌能幫我找個好用的偽裝，要是有人剛好跳這個身分還能順便攪局。我來看看中央牌 1。",
+      "latency_ms": 7632,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Therapist",
+      "role": "Seer",
+      "action": "inspect_center",
+      "targets": [
+        0,
+        1
+      ],
+      "source": "agent",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "查看兩張中央底牌有助於釐清場上是否真的有狼人，或是我們面對的是皮匠與村民的混亂局勢。",
+      "latency_ms": 3748,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Underdog",
+      "role": "Robber",
+      "action": "rob",
+      "target": "The Prosecutor",
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "嚴審官通常很愛主導討論，跟他交換能讓我一開始就掌握這張牌的底細。",
+      "latency_ms": 11882,
+      "agent_steps": 1
+    }
+  ]
+}

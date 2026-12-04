@@ -1,0 +1,116 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Inspector",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Reporter",
+          "text": "The Inspector didn't make it through the night. Someone clearly wanted a disciplined voice silenced before we even began. Engineer, Apothecary—you two usually keep a close eye on the perimeter. Did either of you catch any unusual movement before dawn?",
+          "zh": "督察沒能挺過昨晚。顯然有人想在我們開口前，先除掉一個有條理的聲音。工程師、藥師——你們兩個平時對周遭動靜最警覺。破曉前你們有注意到任何不尋常的動靜嗎？"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Morning, everyone—terrible news about The Inspector. Pull up a chair, take a breath, and let's start simple: The Teacher, The Gambler, The Reporter, The Musician, The Apothecary, The Engineer, did anyone notice anything unusual last night or have a first hunch to put on the table?",
+          "zh": "大家早安——督察的事真是令人遺憾。大夥先坐下來喘口氣，我們從簡單的開始：老師、賭徒、記者、樂手、藥師、工程師，昨晚有誰察覺到什麼不尋常的動靜，或是有什麼初步的想法想先提出來討論的嗎？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Nothing on my end—my watch was quiet, and I'm just a regular villager, so I don't have night data to offer. What stands out to me right now is The Reporter immediately pointing at me and The Apothecary, while The Innkeeper is casting a wide net to everyone. Reporter, why single the two of us out right away? Let's get concrete reasoning on the table before anyone starts pushing a vote.",
+          "zh": "我這邊沒什麼動靜——昨晚很安靜，而且我只是個普通村民，沒有夜晚的資訊可以提供。目前讓我覺得奇怪的是，記者一開口就點名我和藥師，而掌櫃則是在問所有人。記者，你為什麼一開始就特別針對我們兩個？在大家開始帶風向投票之前，先把具體的理由擺上檯面吧。"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Two questions at me at once, so let me take them in order, like measuring two powders.\n\nReporter, no — I saw no unusual movement, and I'll be honest: I wasn't watching the perimeter. I was asleep, as most of us were. So I can't give you a trail.\n\nInnkeeper, my first hunch is not a name, it's a caution. The Inspector is dead and nobody has said one word about him beyond \"what a shame.\" Whoever silenced him knew his habits — that's a person who has been in this village a long while, not a stranger. So I'd like the Reporter to answer what I asked: did the Inspector say anything to anyone yesterday? A name, a suspicion. That thought outlives him. I'd rather be slow and right than quick and wrong.",
+          "zh": "兩個問題同時問到我，我就照順序回，像量兩味藥。\n\n記者，沒有——我沒看到什麼異動，老實說，我當時也沒在看外圍。我睡著了，跟大家一樣。所以這條線我給不了你。\n\n掌櫃，我的第一點不是名字，是句提醒。督察死了，可除了「真可惜」之外，沒人為他說過一句話。要他閉嘴的人，熟他的習慣——那是個在村裡待了很久的人，不是生面孔。所以我想請記者回答我問的：昨天督察有沒有跟誰說過什麼？一個名字、一點懷疑。那想法比他的命活得久。我寧可慢而對，也不要快而錯。"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Two openers, and neither of you has put a real chip in the pot yet. Asking if anyone 'noticed anything' in the dark is a safe way to look busy without taking a position. Innkeeper, you named the whole table—who actually makes you nervous?",
+          "zh": "兩個開場，但你們倆都還沒真把籌碼推上桌。問有沒有人在暗處「注意到什麼」，只是個看起來很忙、卻不用表態的安全打法。掌櫃，你把全桌都點了一遍——誰才是真讓你坐立難安的？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Thank you, Innkeeper — and yes, I owe you a hunch rather than a lecture. Mine is The Reporter, and my reason is narrow but honest: he asked the Engineer and the Apothecary whether they \"caught any unusual movement before dawn.\" Nobody at this table could have seen anything before dawn — the wolves act in secret and the dawn announcement gives us only a name. A question that invites an impossible answer is a question that invites invention, and whoever answers it first will be inventing. That is worth remembering.\n\nI will also say plainly that \"a disciplined voice silenced\" is a story, not an observation. I have no evidence against The Reporter beyond that, and I will hear him out fairly. Engineer, my question still stands — a name and a reason, please.",
+          "zh": "謝謝你，掌櫃——是的，我欠你一個直截了當的判斷，而不是一場長篇說教。我懷疑的是記者，理由雖窄卻誠實：他問工程師和藥師「天亮前有沒有察覺到不尋常的動靜」。這桌上沒有人可能在天亮前看到任何東西——狼在暗處行動，而天亮的宣告只會給我們一個名字。一個引誘人去給出不可能答案的問題，就是一個引誘人去編造的問題；而第一個回答它的人，就是在編造。這一點值得記住。\n\n我也坦白說：「一個自律的聲音被消滅了」是一個故事，不是一個觀察。除了這一點，我對記者沒有其他證據，而我也會公平地聽他說完。工程師，我的問題依然有效——請給我一個名字和一個理由。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Reporter",
+        "The Teacher": "The Reporter",
+        "The Reporter": "The Teacher",
+        "The Musician": "The Reporter",
+        "The Apothecary": "The Gambler",
+        "The Engineer": "The Reporter"
+      },
+      "expelled": "The Reporter"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Teacher",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Five left—if we missed a wolf yesterday, it's 3-on-2 and today is match point. Let's look at the Day 1 ballots: Innkeeper and Apothecary both voted Gambler, while Musician silently voted Reporter with zero explanation. Before we guess: Seer, if you're alive and have a check, step up now—and Musician, explain your quiet vote.",
+          "zh": "現在只剩五個人了——如果昨天我們沒投中狼，現在就是三好人對兩狼，今天就是賽點。我們來看第一天的投票結果：掌櫃和藥師都投了賭徒，而樂手在完全沒發言解釋的情況下跟票投了記者。在大家盲猜之前：預言家，如果你還活著而且手上有查驗結果，現在就站出來——還有樂手，解釋一下你昨天那張安靜的票。"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Time to lay my hand face up. I'm the Seer. Night 1 I checked The Inspector—clean, and then he turned up dead. Last night I checked The Innkeeper, and he's a wolf. With five of us left, if both wolves are still breathing and we miss today, the game is over. The Innkeeper goes out today. And Apothecary, since you were the only other person who put a vote on me yesterday alongside him, I'd like to hear where your chips are going now.",
+          "zh": "該把底牌翻開了。我是預言家。第一夜我查了督察——好人，結果天亮他就沒了。昨晚我查了掌櫃，他是狼。場上只剩五個人，如果兩匹狼都還在、今天又投錯，這局就直接結束了。今天出掌櫃。還有藥師，昨天除了他之外，只有你把票投在我身上，我倒想聽聽你現在打算把籌碼押在哪裡。"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Five of us left, and the Teacher is gone. That's the arithmetic I don't like: if two wolves sit at this table, one wrong expulsion today and the village is theirs. So nobody gets to be quiet today.\n\nHere's my ledger. Yesterday the Gambler put no name on the table — he asked the Innkeeper \"who makes you nervous\" and then rode the crowd onto the Reporter. A man who can't name anyone but can always follow a vote is a man I want to hear from sharply.\n\nMusician, Engineer — you both voted the Reporter and neither of you has told me who you suspect now. That's what I want answered, a name and a reason, from each of you.\n\nAnd one thing to remember: whoever bit the Teacher last night chose the one person who had supplied a concrete reason for a vote. That tells me something, but I'd rather hear you all first.",
+          "zh": "我們只剩五個，老師也走了。我不喜歡這個算術：若桌上坐著兩隻狼，今天趕錯一個人，村子就是他們的了。所以今天沒人准沉默。\n\n這是我的帳。昨天賭徒沒把任何名字放上桌——他問掌櫃「誰讓你心裡發毛」，然後就順著人群把票投給了記者。一個自己提不出名、卻永遠跟得上票的人，我要他把話講清楚。\n\n樂手、工程師——你們兩個昨天都投了記者，可都沒告訴我你們現在懷疑誰。這就是我要的答案：一人一個名字、一個理由。\n\n還有一件事要記著：昨夜咬老師的人，挑的正是那個唯一拿出了具體理由、指著人說話的人。這裡頭有東西，但我寧可先聽你們講。"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Sorry I missed my cue yesterday—the clock cut me off before I could even clear my throat. Losing The Teacher right after she laid out such a sharp read on The Reporter stings. What's really catching my ear this morning is the vote tally: both The Innkeeper and The Apothecary went for The Gambler. Apothecary, you spent all of yesterday talking to The Reporter and The Innkeeper—what made you swing your vote onto The Gambler at the last second?",
+          "zh": "抱歉昨天沒趕上拍子——我連清個嗓子都來不及，時間就到了。老師昨天才剛對記者提出那麼犀利的看法，今天就出事，真讓人難受。不過今天早上最讓我在意的是投票結果：掌櫃和藥師都投給了賭徒。藥師，你昨天整場都在跟記者和掌櫃對話，是什麼讓你最後關頭突然把票轉到賭徒身上的？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Apothecary, you're looking right past the biggest elephant in the room: Gambler just claimed Seer and gave us a direct wolf check on Innkeeper. Unless someone counterclaims Seer right now, an uncontested Seer giving a guilty result is the only rational mathematical play we have. Innkeeper, defend yourself—are you claiming Seer, or what's your answer to Gambler?",
+          "zh": "藥師，你完全忽略了眼前最關鍵的重點：賭徒剛才跳預言家，而且給了掌櫃一張查殺狼人牌。除非現在有人跳出來對跳預言家，否則在無人對跳的情況下，跟隨唯一預言家的查殺是我們目前在邏輯上唯一合理的解法。掌櫃，為自己辯護吧——你要對跳預言家，還是你對賭徒的指控有什麼回應？"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Gambler",
+        "The Gambler": "The Innkeeper",
+        "The Musician": "The Innkeeper",
+        "The Apothecary": "The Innkeeper",
+        "The Engineer": "The Innkeeper"
+      },
+      "expelled": "The Innkeeper"
+    }
+  ],
+  "winner": "village"
+}

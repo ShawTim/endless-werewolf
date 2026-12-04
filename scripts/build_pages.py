@@ -7,12 +7,18 @@ import shutil
 from tempfile import NamedTemporaryFile
 from pathlib import Path
 
+if __package__:
+    from .classic_report import validate_report
+else:
+    from classic_report import validate_report
+
 WORKSPACE = Path(__file__).resolve().parents[1]
 DATA_GAMES = WORKSPACE / "data" / "games"
 DOCS = WORKSPACE / "docs"
 # Only these public viewer assets and FILES_TO_COPY may enter a standalone site.
-VIEWER_FILES = ("index.html", "app.min.js", "styles.min.css", "players.json", "favicon.ico",
+VIEWER_FILES = ("index.html", "home.css", "home.js", "2d.html", "reader.js", "reader.css", "3d.html", "app.min.js", "styles.min.css", "players.json", "classic_cast.json", "favicon.ico",
                 "favicon-32.png", "apple-touch-icon.png", "og-image.jpg", "welcome-bg.webp",
+                "hero-tabletop.webp", "plate-classic.webp", "plate-onenight.webp", "card-back-foil.webp",
                 "tex-cottage.webp", "tex-grass.webp", "tex-roof.webp", "tex-stone.webp", "tex-wood.webp")
 
 FILES_TO_COPY = [
@@ -102,7 +108,22 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
         if not game_dir.is_dir() or not re.fullmatch(r'game_\d+', game_dir.name):
             continue
         manifest = read_json(game_dir / 'manifest.json', {})
-        if manifest.get('status') != 'completed' or manifest.get('harness', {}).get('game', 'werewolf') != 'werewolf':
+        if manifest.get('status') != 'completed':
+            continue
+        kind = manifest.get('harness', {}).get('game', 'werewolf')
+        if kind == 'classic-werewolf':
+            report_file = game_dir / 'public_report.json'
+            if not report_file.is_file():
+                continue
+            validate_report(read_json(report_file))
+            target = dest / game_dir.name
+            target.mkdir(parents=True, exist_ok=True)
+            if any(p.name != 'public_report.json' for p in target.iterdir()):
+                raise ValueError(f'{target}: unexpected existing files; use a fresh site directory')
+            shutil.copy2(report_file, target / 'public_report.json')
+            summaries.append({'game_id': game_dir.name, 'game': kind, 'status': 'completed'})
+            continue
+        if kind != 'werewolf':
             continue
         zh = manifest.get('localization', {}).get('zh-Hant')
         if zh is not None and (zh != 'ready' or not all((game_dir / name).is_file() for name in FILES_TO_COPY[6:])):
@@ -110,6 +131,8 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
             continue
         if not all((game_dir / name).is_file() for name in FILES_TO_COPY[:6]):
             continue
+        if (dest / game_dir.name / 'public_report.json').exists():
+            raise ValueError('Classic report would collide with One Night; use a fresh site directory')
         copy_game_dir(game_dir, dest / game_dir.name)
         summaries.append(build_summary(game_dir))
     summaries.sort(key=lambda x: int(x['game_id'][5:]), reverse=True)

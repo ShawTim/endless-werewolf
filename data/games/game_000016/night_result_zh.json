@@ -1,0 +1,197 @@
+{
+  "game_id": "game_000016",
+  "players": {
+    "1": {
+      "id": "1",
+      "name": "The Prosecutor",
+      "name_zh": "嚴審官",
+      "name_en": "The Prosecutor",
+      "persona": "你曾任檢察官，在意的不只是證人說了甚麼，還有對方當時是否可能知道那件事。條理分明的證詞容易說服你；這也讓你偶爾低估說話混亂但誠實的人。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 0,
+      "initial_role": "Troublemaker",
+      "current_role": "Robber",
+      "night_memory": [
+        "你交換了攪局者和小人物的牌，但不知道他們現在的身分。"
+      ],
+      "night_actions": [
+        {
+          "role": "Troublemaker",
+          "action": "swap",
+          "targets": [
+            "The Chaos Agent",
+            "The Underdog"
+          ],
+          "source": "agent",
+          "model": "deepseek-v4-flash",
+          "thinking": "off",
+          "thought": "目前毫無資訊可作判斷，我就換掉兩個座位，明天公開說明：攪局者與小人物。公開換牌能給村方可推理的結構。",
+          "latency_ms": 5668
+        }
+      ],
+      "night_memory_text": "你交換了攪局者和小人物的牌，但不知道他們現在的身分。"
+    },
+    "2": {
+      "id": "2",
+      "name": "The Therapist",
+      "name_zh": "心理諮商師",
+      "name_en": "The Therapist",
+      "persona": "你是心理諮商師，會留意一個人有哪些話難以說出口。害怕說錯和害怕被識破，聽起來可能很相似。你容得下猶疑，有時也因此給了善於說謊的人太多餘地。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 1,
+      "initial_role": "Robber",
+      "current_role": "Troublemaker",
+      "night_memory": [
+        "你與嚴審官交換了牌，現在你是搗蛋鬼。"
+      ],
+      "night_actions": [
+        {
+          "role": "Robber",
+          "action": "rob",
+          "target": "The Prosecutor",
+          "new_role": "Troublemaker",
+          "source": "agent",
+          "model": "gemini-hydrogen",
+          "thinking": "off",
+          "thought": "嚴審官在場上通常說話很強勢，換走並查看他的牌能讓我立刻掌握一個關鍵發言者的底細。",
+          "latency_ms": 8909
+        }
+      ],
+      "night_memory_text": "你與嚴審官交換了牌，現在你是搗蛋鬼。"
+    },
+    "3": {
+      "id": "3",
+      "name": "The Chaos Agent",
+      "name_zh": "攪局者",
+      "name_en": "The Chaos Agent",
+      "persona": "你對人們發現事情不如預期時的反應很感興趣。一個出人意料的真相，可以和一場虛張聲勢同樣有用。你喜歡冒險，卻有時把自己引起的反應誤當成獨立證據。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 2,
+      "initial_role": "Werewolf",
+      "current_role": "Villager",
+      "night_memory": [
+        "你看見的狼人同伴是直覺俠。"
+      ],
+      "night_actions": [],
+      "night_memory_text": "你看見的狼人同伴是直覺俠。"
+    },
+    "4": {
+      "id": "4",
+      "name": "The Gut Player",
+      "name_zh": "直覺俠",
+      "name_en": "The Gut Player",
+      "persona": "你習慣像格鬥者般留意時機：一瞬的遲疑、話題的轉變、某個人的退讓。第一印象對你很有分量，但你也知道，自己的不耐煩很容易被誤當成敏銳的直覺。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 3,
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "night_memory": [
+        "你看見的狼人同伴是攪局者。"
+      ],
+      "night_actions": [],
+      "night_memory_text": "你看見的狼人同伴是攪局者。"
+    },
+    "5": {
+      "id": "5",
+      "name": "The Statistician",
+      "name_zh": "統計學家",
+      "name_en": "The Statistician",
+      "persona": "你是數據科學家。當兩個說法都符合已知事實，你最想知道哪項觀察能分辨它們。你不喜歡看似精確的斷言，卻也可能被一套自洽的解釋說服，即使它的起始假設是錯的。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 4,
+      "initial_role": "Tanner",
+      "current_role": "Tanner",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "6": {
+      "id": "6",
+      "name": "The Underdog",
+      "name_zh": "小人物",
+      "name_en": "The Underdog",
+      "persona": "你初來乍到，知道自己的聲音被蓋過是甚麼滋味。一個被忽略的細節，對你可能比眾人的共識更重要。你擔心錯怪別人，但對自己親眼所見的事有信心。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 5,
+      "initial_role": "Villager",
+      "current_role": "Werewolf",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    }
+  },
+  "seating_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+  ],
+  "center_cards": [
+    "Seer",
+    "Villager",
+    "Minion"
+  ],
+  "night_trace": [
+    {
+      "actor": "The Chaos Agent",
+      "role": "Werewolf",
+      "action": "peek_wolves",
+      "targets": [
+        "The Gut Player"
+      ],
+      "source": "deterministic",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "",
+      "latency_ms": null
+    },
+    {
+      "actor": "The Gut Player",
+      "role": "Werewolf",
+      "action": "peek_wolves",
+      "targets": [
+        "The Chaos Agent"
+      ],
+      "source": "deterministic",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "",
+      "latency_ms": null
+    },
+    {
+      "actor": "The Therapist",
+      "role": "Robber",
+      "action": "rob",
+      "target": "The Prosecutor",
+      "source": "agent",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "嚴審官在場上通常說話很強勢，換走並查看他的牌能讓我立刻掌握一個關鍵發言者的底細。",
+      "latency_ms": 8909,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Prosecutor",
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Chaos Agent",
+        "The Underdog"
+      ],
+      "source": "agent",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "目前毫無資訊可作判斷，我就換掉兩個座位，明天公開說明：攪局者與小人物。公開換牌能給村方可推理的結構。",
+      "latency_ms": 5668,
+      "agent_steps": 1
+    }
+  ]
+}

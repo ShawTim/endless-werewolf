@@ -3471,8 +3471,10 @@ async function loadGameIndex() {
     if (!resp.ok) throw new Error('No index');
     const index = await resp.json();
     if (index.games && index.games.length > 0) {
-      archiveGames = index.games.slice();
-      const latest = archiveGames[0];
+      archiveGames = index.games.filter(g => !g.game || g.game === 'werewolf');
+      const requested = new URL(location.href).searchParams.get('game');
+      const latest = archiveGames.find(g => g.game_id === requested) ?? archiveGames[0];
+      if (!latest) return;
       await loadGame(latest.game_id || latest.id);
       buildArchiveList(archiveGames);
     }
@@ -3674,9 +3676,14 @@ function buildArchiveList(games) {
       <div class="outcome">${outcome}</div>
       <div class="date">${date}</div>
     `;
-    el.addEventListener('click', () => {
+    el.addEventListener('click', async () => {
       document.getElementById('archive-panel').classList.remove('open');
-      loadGame(id);
+      const wasStoryOpen = document.body.classList.contains('story-open');
+      if (wasStoryOpen) stopStoryPlayback();
+      const ok = await loadGame(id);
+      if (ok && wasStoryOpen) {
+        openStoryMode(false, 0, true);
+      }
     });
     list.appendChild(el);
   });
@@ -5357,6 +5364,7 @@ function renderStoryStep() {
 }
 
 function openStoryMode(autoPlay = false, startIndex = 0, preserveViewMode = false) {
+  document.getElementById('archive-panel').classList.remove('open');
   if (!preserveViewMode) storyViewMode = 'summary';
   storySteps = buildRecordedReplay();
   if (!storySteps.length) return;

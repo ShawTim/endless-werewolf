@@ -1,14 +1,14 @@
 {
   "status": "completed",
-  "outcome": "werewolf_win",
-  "winner_team": "werewolf_team",
+  "game_id": "game_000006",
+  "outcome": "tanner_win",
+  "winner_team": "tanner",
   "winners": [
-    "The Gut Player",
     "The Statistician"
   ],
-  "reason": "No werewolf was executed.",
+  "reason": "Tanner was executed.",
   "executed": [
-    "The Prosecutor"
+    "The Statistician"
   ],
   "werewolves_in_play": [
     "The Gut Player"
@@ -16,31 +16,33 @@
   "executed_werewolves": [],
   "votes": {
     "The Prosecutor": "The Chaos Agent",
-    "The Therapist": "The Prosecutor",
+    "The Therapist": "The Statistician",
     "The Chaos Agent": "The Prosecutor",
-    "The Gut Player": "The Prosecutor",
-    "The Statistician": "The Prosecutor",
-    "The Underdog": "The Chaos Agent"
+    "The Gut Player": "The Statistician",
+    "The Statistician": "The Therapist",
+    "The Underdog": "The Statistician"
   },
   "tally": {
-    "The Chaos Agent": 2,
-    "The Prosecutor": 4
+    "The Chaos Agent": 1,
+    "The Statistician": 3,
+    "The Prosecutor": 1,
+    "The Therapist": 1
   },
   "final_roles": {
     "The Prosecutor": {
-      "initial_role": "Robber",
-      "current_role": "Villager",
-      "team": "village_team"
+      "initial_role": "Tanner",
+      "current_role": "Minion",
+      "team": "werewolf_team"
     },
     "The Therapist": {
       "initial_role": "Villager",
-      "current_role": "Robber",
+      "current_role": "Villager",
       "team": "village_team"
     },
     "The Chaos Agent": {
-      "initial_role": "Tanner",
-      "current_role": "Tanner",
-      "team": "tanner"
+      "initial_role": "Troublemaker",
+      "current_role": "Troublemaker",
+      "team": "village_team"
     },
     "The Gut Player": {
       "initial_role": "Werewolf",
@@ -49,14 +51,13 @@
     },
     "The Statistician": {
       "initial_role": "Minion",
-      "current_role": "Minion",
-      "team": "werewolf_team"
+      "current_role": "Tanner",
+      "team": "tanner"
     },
     "The Underdog": {
-      "initial_role": "Villager",
-      "current_role": "Villager",
+      "initial_role": "Seer",
+      "current_role": "Seer",
       "team": "village_team"
     }
-  },
-  "game_id": "game_000006"
+  }
 }

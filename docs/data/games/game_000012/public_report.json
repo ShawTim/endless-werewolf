@@ -1,0 +1,153 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Inspector",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Reporter",
+          "text": "The Inspector is dead before anyone even said a word, which means the wolves made a deliberate Night 1 choice instead of reacting to table talk. Who here thinks they have a read on why The Inspector was the first target—and don't give me 'it was random,' I want to hear who actually believes there's a pattern here?",
+          "zh": "督察還沒來得及開口就死了，這代表狼人在第一夜做了一個有意識的選擇，而不是針對場上發言的反應。在座有誰覺得自己看得出為什麼督察會成為第一個目標？別跟我說「那是隨機的」，我想聽聽有誰真的認為這背後有跡可循？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "The Inspector is dead, and that is all we were told — no word of what he saw, so we start with nothing but each other's words. I keep the medicine cabinet, and in a village this size trust is the only remedy that works. So here is what I want answered, plainly: name one person at this table you would trust with the key, and say why. One name, one reason. I will not vote on a shrug.",
+          "zh": "督察死了，而我們只知道這一點——沒有一句他看過什麼，所以我們手上什麼都沒有，只有彼此的話。我在村子裡守著藥櫃，這種規模的村子，唯一管用的藥就是信任。所以我要問得明白：請說出這桌上一個人，你願意把鑰匙交給他，並說明理由。一個名字，一個理由。我不會憑一聲「不知道」就投票。"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Terrible news about The Inspector—have a seat, everyone, and let's sort this out calmly. Since nobody has spoken yet, I'd love to hear from The Reporter and The Teacher first: what do you make of why The Inspector was targeted night one?",
+          "zh": "督察出事真是太讓人難過了——大家先坐下，我們冷靜理一理頭緒。既然還沒人開口，我想先聽聽記者和老師的看法：你們覺得狼人第一晚為什麼會挑督察下手？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, that's a rough way to start the morning—losing The Inspector before we even got a proper tune going. Since nobody's broken the ice yet, I'm curious what everyone's gut is saying. The Reporter, you usually have an eye for a story—did anything about The Inspector going first jump out at you, or are we all just guessing in the dark right now?",
+          "zh": "唉，這早晨開局可真夠沉重的——我們連個像樣的調子都還沒起，督察就先走了。既然大家還沒破冰，我很好奇各位的直覺怎麼說。記者，你平常最會抓重點了，督察第一個出事，這點有讓你覺得哪裡不對勁嗎，還是我們現在都只是在摸黑亂猜？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Seven of us left after losing The Inspector. With two wolves among seven, random voting gives the wolves an easy ride to parity. Let's establish a clear baseline: before wild accusations start flying, who has a concrete read or observation to open the floor?",
+          "zh": "督察走後我們只剩七個人。七人裡有兩隻狼，若是盲目亂投只會讓狼人輕易逼近人數平局。我們先建立一套具體脈絡：在大家開始胡亂指控之前，誰能提出切實的觀察或線索來破冰？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "On Night 1 with no cards on the table, 'random' is the only honest odds you're going to get, Reporter. Demanding a pattern out of thin air is a neat way to get the rest of us to overbet on noise while you keep your own stack behind the line. If you think there's a tell in The Inspector's death, let's hear your read first.",
+          "zh": "第一晚桌上連一張牌都還沒翻開，記者，「隨機」就是你唯一能得到的老實賠率。硬要大家憑空找規律，倒是個讓別人對著雜訊過度下注、自己卻把籌碼收在線後的好辦法。如果你覺得督察之死藏著什麼破綻，不如先說說你的看法。"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "Three voices so far, and all three handed the question to somebody else. That is not a read, it is a relay race. So let me make it simple: whoever speaks next, give one name and one reason — either someone you'd trust, or someone you'd watch. My own answer, since I asked: I'd watch the quietest one, because silence at a table like this is a door left ajar. In a village this small, the first one who refuses to name a name is the one I remember come voting time.",
+          "zh": "目前三道聲音，三道都把問題轉給別人。那不算判斷，那叫接力賽。所以我把話說簡單：下一個開口的人，給一個名字和一個理由——要嘛你願意信任誰，要嘛你想提防誰。我自己先答，既然是我問的：我會提防最安靜的那一個，因為在這樣的桌上，沉默是一扇虛掩的門。這麼小的村子裡，第一個不肯說出名字的人，投票時我會記著。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Teacher",
+        "The Gambler": "The Reporter",
+        "The Teacher": "The Apothecary",
+        "The Reporter": "The Apothecary",
+        "The Musician": "The Apothecary",
+        "The Apothecary": "The Gambler",
+        "The Engineer": "The Reporter"
+      },
+      "expelled": "The Apothecary"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Innkeeper",
+      "survivors": [
+        "The Gambler",
+        "The Teacher",
+        "The Reporter",
+        "The Musician",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Engineer",
+          "text": "Five left—if we miss today, the wolves hit parity tonight. I'll eat my own vote from yesterday: I pushed on The Reporter, but I now have solid reason to believe they're clear. Look at yesterday's pile-on that took out The Apothecary instead: The Teacher, The Reporter, and The Musician all voted there, and The Teacher didn't say a single word all day before casting a deciding ballot. Teacher, you're on the clock—why the total silence yesterday, and why The Apothecary?",
+          "zh": "現在只剩五個人，今天投錯今晚狼人就平票贏了。我先認錯：昨天我把票投給了記者，但我現在有充分理由相信記者是好人。回頭看昨天把藥師推出去的集中票：老師、記者和樂手都投了藥師，而老師一整天連一句話都沒說就直接投下了關鍵票。老師，該你解釋了——昨天為什麼全程沉默，又為什麼投給藥師？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Five left, which means if both wolves are still breathing, we don't get another miss. Let's look at the chips on the table: The Teacher stayed completely silent yesterday, joined The Reporter and The Musician to send The Apothecary out, and then the one person who voted for The Teacher—The Innkeeper—turned up dead this morning. Teacher, you're overdue to show a card. Why The Apothecary, and why did you stay quiet all of Day 1?",
+          "zh": "只剩五個人了，也就是說如果兩隻狼都還活著，我們已經沒有再猜錯的本錢。看看桌上的籌碼：老師昨天全程一言不發，跟著記者和樂手一起把藥師送了出去，結果唯一投給老師的掌櫃，今天早上就死了。老師，你早該亮張牌了。為什麼投藥師？又為什麼第一天全程保持沉默？"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "Interesting pivot, Engineer—you voted for me without ever naming me yesterday, and now you suddenly have 'solid reason' to clear me and aim straight at Teacher. Either you're soft-claiming Seer, or you're a wolf trying to buy my vote against Teacher—and I'd still like to hear why you voted me yesterday in the first place. Teacher, you're up: why did you stay silent all day and vote Apothecary, and do you buy Engineer's sudden clearing of me?",
+          "zh": "很有意思的轉向，工程師——昨天你在場上連提都沒提過我的名字就投了我，今天卻突然說有「充分理由」排除了我的嫌疑，然後把槍口直接對準老師。你不是在暗跳預言家，就是在當狼人想拉攏我的票去投老師——而且我還是想聽聽你昨天當初為什麼投我。老師，換你了：你昨天為什麼整天一言不發卻投給藥師，還有，你買單工程師突然保我的說法嗎？"
+        },
+        {
+          "speaker": "The Teacher",
+          "text": "Engineer, a fair question and I'll own it. I was silent yesterday because my draft never reached the room before the floor closed — I'd been sitting there listening, waiting for the quieter seats to speak first, and by the time I would have spoken the vote was called. That's my failing as much as anyone's. And I'll own the ballot too: I voted the Apothecary because he'd announced he'd remember whoever stayed quiet and name no name — I read that as pressure on the silent to speak, and I misjudged the man. Teacher's error, fairly stated.\n\nNow, Engineer, you claim \"solid reason\" The Reporter is clear. Name it. If it's a seer's finding, say so plainly and we will guard you tonight; a reason you won't name is not a reason at this table.\n\nAnd Gambler — you told us patterns were noise. Two nights of authority-kills later, give me one name and one reason, no shrug.",
+          "zh": "工程師，這問題問得公平，我認。我昨天沉默，是因為我的草稿在討論結束前根本沒傳到桌上——我坐在那裡聽，想讓安靜的座位先說，結果投票就開始了。這是我的失誤，不比任何人輕。那一票我也認：我投藥師，是因為他公開說會記住不提名的人——我以為那是在逼沉默者開口，我錯看了這個人。老師的錯誤，就此坦白。\n\n現在，工程師，你說有「確鑿理由」相信記者是清白的。說出來。如果是查驗所得，就明白講，我們今晚會守著你；說不出口的理由，在這張桌上不算理由。\n\n賭徒——你說模式只是噪音。兩個夜晚的「殺有權威者」過去之後，給我一個名字和一個理由，別再含糊。"
+        }
+      ],
+      "votes": {
+        "The Gambler": "The Teacher",
+        "The Teacher": "The Engineer",
+        "The Reporter": "The Teacher",
+        "The Musician": "The Engineer",
+        "The Engineer": "The Teacher"
+      },
+      "expelled": "The Teacher"
+    },
+    {
+      "day": 3,
+      "dawnVictim": "The Engineer",
+      "survivors": [
+        "The Gambler",
+        "The Reporter",
+        "The Musician"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Reporter",
+          "text": "Final three—which means one of you two is the last wolf standing, and we decide the game today. Engineer died in the night right after clearing me and pushing Teacher, which proves Engineer really was the Seer—so between Gambler and Musician, one of you pulled the trigger. Musician, you haven't said a single word since Day 1 and you voted for Engineer yesterday while Gambler and I took out Teacher; Gambler, you pushed Teacher with me all yesterday, which could be a wolf bussing a partner or buying town credit. Musician, explain why you voted the Seer yesterday and went completely silent on Day 2.",
+          "zh": "最後三個人了——這代表你們兩位之中就藏著最後一匹狼，今天就是決定勝負的時刻。工程師在保了我、推了老師之後就在夜裡死了，這證明工程師確實就是預言家——所以賭徒和樂手之間，一定有一個人扣下了扳機。樂手，你從第一天之後就再也沒開過口，而且昨天在賭徒和我聯手投出老師的時候，你卻把票投給了工程師；至於賭徒，你昨天跟我一起推老師，這可能是狼人賣隊友，也可能是好人在做身份。樂手，先解釋一下你昨天為什麼投給預言家，而且整個第二天都保持沉默？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "Three left, one wolf still at the table, and the math couldn't be cleaner. The Engineer soft-claimed Seer yesterday to clear you, Reporter, and paid for it with their life last night. Meanwhile, The Musician stayed silent all of Day 2 and cast the only ballot alongside The Teacher to try to take out The Engineer. I'm putting my chips on The Musician—unless you've got a miracle card to turn over, Musician, this hand is over.",
+          "zh": "只剩三個人，桌上還藏著最後一隻狼，這筆帳算起來再清楚不過了。工程師昨天隱晦地表明預言家身分保了你，記者，結果昨晚就丟了性命。反觀樂手，第二天全程保持沉默，還跟著老師投下唯一一票試圖把工程師送出去。我的籌碼全押在樂手身上——除非你手裡還藏著什麼奇蹟牌能翻出來，樂手，這局已經結束了。"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Fair question, Reporter, and I'll give it to you straight—no excuses. I wasn't hiding yesterday; my speech got cut off before the floor closed while I was calling out The Engineer's sudden pivot on you. Remember, you yourself asked if Engineer was a wolf trying to buy your vote! Without a real Seer claim or a Night 1 check, I honestly thought they were bluffing, so I voted them. Terrible read, I own it. But think about it: if I were The Teacher's partner, would I really lock arms with a doomed wolf on a 3-2 vote in broad daylight? That's musical suicide. Now look at The Gambler—he pushed you hard Day 1, then smoothly bussed his quiet partner yesterday to buy your trust, killed the Seer last night, and now gets to coast on my ugly vote. Reporter, don't let him play you—who actually had the motive to bus The Teacher?",
+          "zh": "問得好，記者，我直說不繞彎子，也不找藉口。我昨天不是故意躲起來，是我在質疑工程師對你態度大轉彎的時候，發言還沒輪到我時間就到了。別忘了，連你自己昨天都懷疑工程師是不是狼人想買你的票！他當時既沒明跳預言家也沒報第一晚查驗，我真的以為他在唬人，才投了他。這判斷爛透了，我認。但你想想：如果我是老師的同夥，我會在大庭廣眾下跟一個註定出局的狼隊友綁在一起投嗎？那簡直是自尋死路。反觀賭徒——第一天拚命打你，昨天順水推舟賣掉沉默的隊友來賺你的信任，昨晚再刀掉預言家，今天就能拿我這張難看的票輕鬆收尾。記者，別被他牽著鼻子走——誰才真的有動機賣掉老師？"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "Hold on—both of you just handed me a clean story, so let's test the seam. Musician, you say locking arms with Teacher on a 3-2 vote would be 'musical suicide,' except a 3-2 vote is one flip away from winning the game on Day 2—if you'd pulled me off Teacher, you two hit parity last night! And Gambler, before I buy your victory lap, answer this: on Day 1 you voted for me with no tell, and on Day 2 you jumped onto Teacher right behind Engineer—what makes your vote anything more than a wolf bussing a quiet partner?",
+          "zh": "等一下——你們兩位剛才都給了我一套聽起來很順的故事，那我們就來檢驗一下破綻。樂手，你說在三比二的投票裡跟老師綁在一起是「自殺行為」，但三比二的票型只要多拉到一票，第二天就能直接獲勝——如果昨天你成功說服我改投，昨晚你們就直接綁票贏了！至於賭徒，在我買單你這副勝券在握的樣子之前，先回答我：第一天你毫無根據地投給我，第二天又緊跟在工程師後面改投老師——憑什麼相信你不是一匹順水推舟賣掉沉默隊友的狼？"
+        }
+      ],
+      "votes": {
+        "The Gambler": "The Musician",
+        "The Reporter": "The Musician",
+        "The Musician": "The Gambler"
+      },
+      "expelled": "The Musician"
+    }
+  ],
+  "winner": "village"
+}

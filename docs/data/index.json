@@ -2,116 +2,43 @@
   "schema_version": 1,
   "games": [
     {
-      "game_id": "game_000009",
+      "game_id": "game_000025",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000024",
       "status": "completed",
-      "created_at": "2026-07-05T08:14:22.878750+00:00",
-      "completed_at": "2026-07-06T00:10:47.615535+00:00",
+      "created_at": "2026-12-03T20:48:22.441Z",
+      "completed_at": "2026-12-03T20:53:17.768Z",
       "outcome": "village_win",
       "winner_team": "village_team",
       "executed": [
-        "The Statistician"
+        "The Prosecutor"
       ],
       "winners": [
-        "The Prosecutor",
         "The Therapist",
         "The Chaos Agent",
         "The Underdog"
       ],
       "votes_count": 6,
-      "chat_lines": 27
+      "chat_lines": 12
     },
     {
-      "game_id": "game_000008",
-      "status": "completed",
-      "created_at": "2026-07-03T00:01:33.218957+00:00",
-      "completed_at": "2026-07-03T00:12:27.251144+00:00",
-      "outcome": "werewolf_win",
-      "winner_team": "werewolf_team",
-      "executed": [
-        "The Statistician"
-      ],
-      "winners": [
-        "The Prosecutor"
-      ],
-      "votes_count": 6,
-      "chat_lines": 21
+      "game_id": "game_000023",
+      "game": "classic-werewolf",
+      "status": "completed"
     },
     {
-      "game_id": "game_000007",
-      "status": "completed",
-      "created_at": "2026-07-02T16:01:39.947519+00:00",
-      "completed_at": "2026-07-02T16:09:48.600195+00:00",
-      "outcome": "village_win",
-      "winner_team": "village_team",
-      "executed": [
-        "The Statistician",
-        "The Gut Player",
-        "The Prosecutor"
-      ],
-      "winners": [
-        "The Prosecutor",
-        "The Therapist",
-        "The Chaos Agent",
-        "The Underdog"
-      ],
-      "votes_count": 6,
-      "chat_lines": 14
+      "game_id": "game_000022",
+      "game": "classic-werewolf",
+      "status": "completed"
     },
     {
-      "game_id": "game_000006",
+      "game_id": "game_000021",
       "status": "completed",
-      "created_at": "2026-07-01T16:01:33.057588+00:00",
-      "completed_at": "2026-07-01T16:11:23.145456+00:00",
-      "outcome": "werewolf_win",
-      "winner_team": "werewolf_team",
-      "executed": [
-        "The Prosecutor"
-      ],
-      "winners": [
-        "The Gut Player",
-        "The Statistician"
-      ],
-      "votes_count": 6,
-      "chat_lines": 10
-    },
-    {
-      "game_id": "game_000005",
-      "status": "completed",
-      "created_at": "2026-06-30T08:26:58.442972+00:00",
-      "completed_at": "2026-06-30T08:37:48.399392+00:00",
-      "outcome": "village_win",
-      "winner_team": "village_team",
-      "executed": [
-        "The Underdog",
-        "The Therapist"
-      ],
-      "winners": [
-        "The Chaos Agent",
-        "The Statistician",
-        "The Underdog"
-      ],
-      "votes_count": 6,
-      "chat_lines": 6
-    },
-    {
-      "game_id": "game_000004",
-      "status": "completed",
-      "created_at": "2026-06-30T06:55:21.409702+00:00",
-      "completed_at": "2026-06-30T07:09:05.638059+00:00",
-      "outcome": "no_team_win",
-      "winner_team": "none",
-      "executed": [
-        "The Therapist"
-      ],
-      "winners": [],
-      "votes_count": 6,
-      "chat_lines": 6
-    },
-    {
-      "game_id": "game_000003",
-      "status": "completed",
-      "created_at": "2026-06-30T06:43:34.181681+00:00",
-      "completed_at": "2026-06-30T06:49:20.352196+00:00",
+      "created_at": "2026-12-03T20:41:22.575Z",
+      "completed_at": "2026-12-03T20:48:22.166Z",
       "outcome": "tanner_win",
       "winner_team": "tanner",
       "executed": [
@@ -121,40 +48,189 @@
         "The Prosecutor"
       ],
       "votes_count": 6,
-      "chat_lines": 6
+      "chat_lines": 11
     },
     {
-      "game_id": "game_000002",
+      "game_id": "game_000020",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000019",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000018",
       "status": "completed",
-      "created_at": "2026-06-29T04:48:37.991743+00:00",
-      "completed_at": "2026-06-29T05:03:09.045355+00:00",
+      "created_at": "2026-12-03T20:32:44.662Z",
+      "completed_at": "2026-12-03T20:41:22.316Z",
       "outcome": "werewolf_win",
       "winner_team": "werewolf_team",
       "executed": [
         "The Prosecutor"
       ],
       "winners": [
+        "The Therapist",
+        "The Chaos Agent"
+      ],
+      "votes_count": 6,
+      "chat_lines": 15
+    },
+    {
+      "game_id": "game_000017",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000016",
+      "status": "completed",
+      "created_at": "2026-12-03T20:24:04.033Z",
+      "completed_at": "2026-12-03T20:32:44.431Z",
+      "outcome": "werewolf_win",
+      "winner_team": "werewolf_team",
+      "executed": [
+        "The Therapist"
+      ],
+      "winners": [
+        "The Gut Player",
         "The Underdog"
       ],
       "votes_count": 6,
-      "chat_lines": 12
+      "chat_lines": 15
     },
     {
-      "game_id": "game_000001",
+      "game_id": "game_000015",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000014",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000013",
       "status": "completed",
-      "created_at": "2026-06-29T03:45:22.499166+00:00",
-      "completed_at": "2026-06-29T04:10:28.849789+00:00",
+      "created_at": "2026-12-03T20:17:40.351Z",
+      "completed_at": "2026-12-03T20:24:03.787Z",
       "outcome": "werewolf_win",
       "winner_team": "werewolf_team",
       "executed": [
         "The Statistician"
       ],
       "winners": [
-        "The Prosecutor",
+        "The Chaos Agent",
+        "The Underdog"
+      ],
+      "votes_count": 6,
+      "chat_lines": 21
+    },
+    {
+      "game_id": "game_000012",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000011",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000010",
+      "status": "completed",
+      "created_at": "2026-12-03T20:10:04.478Z",
+      "completed_at": "2026-12-03T20:17:40.083Z",
+      "outcome": "werewolf_win",
+      "winner_team": "werewolf_team",
+      "executed": [
+        "The Statistician"
+      ],
+      "winners": [
+        "The Chaos Agent"
+      ],
+      "votes_count": 6,
+      "chat_lines": 17
+    },
+    {
+      "game_id": "game_000009",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000008",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000007",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000006",
+      "status": "completed",
+      "created_at": "2026-12-03T19:59:18.769Z",
+      "completed_at": "2026-12-03T20:10:04.191Z",
+      "outcome": "tanner_win",
+      "winner_team": "tanner",
+      "executed": [
+        "The Statistician"
+      ],
+      "winners": [
+        "The Statistician"
+      ],
+      "votes_count": 6,
+      "chat_lines": 15
+    },
+    {
+      "game_id": "game_000005",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000004",
+      "status": "completed",
+      "created_at": "2026-12-03T19:51:24.067Z",
+      "completed_at": "2026-12-03T19:59:18.509Z",
+      "outcome": "tanner_win",
+      "winner_team": "tanner",
+      "executed": [
+        "The Gut Player"
+      ],
+      "winners": [
         "The Gut Player"
       ],
       "votes_count": 6,
-      "chat_lines": 9
+      "chat_lines": 12
+    },
+    {
+      "game_id": "game_000003",
+      "game": "classic-werewolf",
+      "status": "completed"
+    },
+    {
+      "game_id": "game_000002",
+      "status": "completed",
+      "created_at": "2026-12-03T19:44:46.349Z",
+      "completed_at": "2026-12-03T19:51:23.778Z",
+      "outcome": "village_win",
+      "winner_team": "village_team",
+      "executed": [
+        "The Prosecutor"
+      ],
+      "winners": [
+        "The Chaos Agent",
+        "The Statistician",
+        "The Underdog"
+      ],
+      "votes_count": 6,
+      "chat_lines": 13
+    },
+    {
+      "game_id": "game_000001",
+      "game": "classic-werewolf",
+      "status": "completed"
     }
   ]
 }

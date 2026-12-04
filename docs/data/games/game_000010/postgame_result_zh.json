@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "game_000010",
+  "generated_at": "2026-12-03T20:17:40.083Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "時間在我的發言登記第三個村民宣稱之前就耗盡了，導致場上資訊缺失，最後竟然處決了一名真正的村民。在我們盯著皮匠看的時候，攪局者就這樣趁亂溜走了。"
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "我連偽裝都還沒來得及說出口時間就到了，結果大家竟然還是處決了一名安靜的村民，直接把勝利送到我手上。有時候最棒的混亂，就是看著大家被自己的推論絆倒。"
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我把算術算對了，卻讓票投向了錯誤的位子——我們三個人對準統計學家，而狼人就在隔壁一個座位，直覺俠以皮匠身分從頭到尾自稱村民，我卻沒拆穿。說法工整，結論全錯。這筆帳算我的。"
+      },
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Seer",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我花了太多時間觀察場上的緊繃情緒，結果在把真相公諸於世之前就失去了發言時機。最終，攪局者在沉默中安然脫身，而我們卻審視了錯誤的遲疑。"
+      },
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "該死。我把跟嚴審官的整場對撞都鋪好了，就是要讓票全砸到我身上，結果一路都成，直到最後那刻不成——桌上人越過最吵的兩個，悄悄埋了最安靜的那個。該給的功勞照給：那是我唯一沒讀到的一步。我死不了，所以我輸了。我的人生就是這樣。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我真不甘心我們處決了其實是村民的統計學家——我早該注意到攪局者在把焦點轉移到他身上後就安靜了下來。下次遇到始終不報身分的人，我一定要追問到底，不能再讓時間白白流逝。"
+      }
+    ]
+  }
+}

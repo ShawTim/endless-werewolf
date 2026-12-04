@@ -37,7 +37,7 @@ export function rotateSeatPlayers(seats: SeatSpec[], shift: number): SeatSpec[] 
   if (!k) return seats;
   return seats.map((s, i) => {
     const src = seats[(i + k) % n];
-    return { id: s.id, name: s.name, player: src.player, meta: src.meta };
+    return { id: s.id, name: s.name, persona: s.persona, player: src.player, meta: src.meta };
   });
 }
 

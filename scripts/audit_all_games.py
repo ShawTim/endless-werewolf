@@ -257,6 +257,18 @@ def audit_game(game_dir):
     errors = []
     warnings = []
     game_id = game_dir.name
+    if (game_dir / 'public_report.json').exists():
+        if __package__:
+            from .classic_report import validate_report
+        else:
+            from classic_report import validate_report
+        try:
+            validate_report(load_json(game_dir / 'public_report.json', errors))
+        except ValueError as exc:
+            errors.append(str(exc))
+        if game_dir.parent == PUBLIC_ROOT and {p.name for p in game_dir.iterdir()} != {'public_report.json'}:
+            errors.append('unexpected file in public classic archive')
+        return {'game_id': game_id, 'errors': errors, 'warnings': warnings}
     payloads = {}
     for name in BASE_FILES + ZH_FILES:
         payloads[name] = load_json(game_dir / name, errors)
@@ -406,6 +418,10 @@ def audit_archive_text_files(root):
             errors.append("%s is invalid JSON: %s" % (relative, exc))
             continue
 
+        # Classic raw traces are private and may contain both languages. Its separately
+        # allowlisted public format is validated by audit_game, not the One Night schema.
+        if path.name == 'public_report.json' or (root == SOURCE_ROOT and path.name == 'record.json' and (path.parent/'public_report.json').is_file()):
+            continue
         for field_path, key, text in iter_strings(payload):
             strings_checked += 1
             if localized:

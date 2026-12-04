@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { t, tool, ToolRejected, validate } from '@agent-table/core';
+import { t, tool, ToolRejected, validate } from '@endless-werewolf/core';
 import { inlineTool, projectTrack } from '../src/bilingual.ts';
 
 it('requires bilingual prose in one tool call before executing a game action', () => {

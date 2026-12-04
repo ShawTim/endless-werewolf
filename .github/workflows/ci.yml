@@ -7,7 +7,7 @@ on:
 
 jobs:
   harness:
-    name: Agent Table (TypeScript build, tests, npm pack)
+    name: Endless Werewolf (TypeScript build, tests, npm pack)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,9 +18,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Verify compiled core works in plain Node (no strip-types)
-        run: node -e "import('@agent-table/core').then(m => { if (!m.runGame || !m.findLeaks || !m.runLive || !m.brierScore) process.exit(1); console.log('compiled ESM exports OK:', Object.keys(m).length); })"
-      - name: Verify npm pack contents
-        run: npm pack --workspace=@agent-table/core --dry-run
+        run: node -e "import('@endless-werewolf/core').then(m => { if (!m.runGame || !m.findLeaks || !m.runLive || !m.brierScore) process.exit(1); console.log('compiled ESM exports OK:', Object.keys(m).length); })"
+      - name: Install packed core in a clean consumer and run a tool loop (offline fixture)
+        run: node scripts/check_packed_core.mjs
       - name: Mock end-to-end Werewolf + Eval smoke run
         run: npm run eval:werewolf -- --run --games 2 --mock --out /tmp/ci-eval
 

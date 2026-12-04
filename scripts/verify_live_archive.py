@@ -48,7 +48,18 @@ def fetch(url: str, timeout: float, attempts: int) -> bytes:
 def published_paths() -> list[Path]:
     paths = [
         DOCS_ROOT / "index.html",
-        DOCS_ROOT / "app.js",
+        DOCS_ROOT / "home.css",
+        DOCS_ROOT / "home.js",
+        DOCS_ROOT / "hero-tabletop.webp",
+        DOCS_ROOT / "plate-classic.webp",
+        DOCS_ROOT / "plate-onenight.webp",
+        DOCS_ROOT / "card-back-foil.webp",
+        DOCS_ROOT / "2d.html",
+        DOCS_ROOT / "reader.js",
+        DOCS_ROOT / "reader.css",
+        DOCS_ROOT / "classic_cast.json",
+        DOCS_ROOT / "3d.html",
+        DOCS_ROOT / "app.min.js",
         DOCS_ROOT / "data" / "index.json",
     ]
     tracked = subprocess.check_output(

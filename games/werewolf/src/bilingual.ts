@@ -1,5 +1,5 @@
 /** Game-owned bilingual contract. The runtime only sees ordinary JSON tool schemas. */
-import { t, ToolRejected, type Tool } from '@agent-table/core';
+import { t, ToolRejected, type Tool } from '@endless-werewolf/core';
 
 export const roleZh: Record<string, string> = { Werewolf:'狼人', Seer:'預言家', Robber:'強盜', Troublemaker:'搗蛋鬼', Villager:'村民', Tanner:'皮匠', Minion:'爪牙', Insomniac:'失眠者' };
 export const outcomeZh: Record<string,string> = { tanner_win:'皮匠遭處決。', village_win:'至少一名狼人遭處決。', werewolf_win:'沒有狼人遭處決。', village_win_no_wolf:'場上沒有狼人，也無人遭處決。', no_team_win:'場上沒有狼人，但有玩家遭處決。' };

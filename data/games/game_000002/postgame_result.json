@@ -1,32 +1,54 @@
 {
   "status": "completed",
   "game_id": "game_000002",
-  "generated_at": "2026-06-29T05:06:30.560415+00:00",
+  "generated_at": "2026-12-03T19:51:23.778Z",
   "interviews": {
     "dead": [
       {
         "player_name": "The Prosecutor",
         "player_name_zh": "嚴審官",
         "player_name_en": "The Prosecutor",
-        "role": "Robber",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": true,
         "mood": "frustrated",
-        "quote": "Convicted — by a room that couldn't tell a wolf from a robber. I was the one who got robbed, not the one doing the robbing, and still they sent me to the gallows. The Underdog played me perfectly: nervous enough to seem harmless, sharp enough to steal the win right out of my hands. Next time, I'll cross-examine the quiet ones harder."
+        "quote": "Two votes landed on me and I can't even be sore about it — I spent four minutes demanding that everybody's story hold together, and in the end mine didn't hold up against a Robber claim I couldn't puncture. The one thing I'd flag: the Statistician told us he robbed the Gut Player and saw a Villager. He didn't see a Villager. Somebody should have asked him to say that twice."
       }
     ],
     "winners": [
       {
-        "player_name": "The Underdog",
-        "player_name_zh": "小人物",
-        "player_name_en": "The Underdog",
-        "role": "Werewolf",
-        "team": "werewolf_team",
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Troublemaker",
+        "team": "village_team",
         "status": "winner",
         "executed": false,
         "mood": "relieved",
-        "quote": "I... I can't believe we won? I spent the whole game replaying every word, convinced someone would catch me — but my nervousness made them trust me instead. The Prosecutor was so confident they voted for him without a second thought... I'm sorry, but... I guess being unsure was the best lie I could tell?"
+        "quote": "I never even got to drop my Troublemaker reveal before the clock ran out, and the table still nailed a Werewolf—plus my vote was right on The Therapist. Turns out watching people squirm under a little pressure tells you almost everything you need to know."
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "Turns out the Troublemaker swapped us right back, so my entire werewolf strategy accidentally led me to vote out an actual werewolf. A win built on a completely inverted premise still counts in the dataset."
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "I was honestly worried about blaming the wrong person with so much crosstalk, especially after The Gut Player called me out. In the end, just holding onto the simple Villager count led us straight to The Prosecutor—and kept us away from a Tanner trap."
       }
     ],
     "losers": [
@@ -34,23 +56,12 @@
         "player_name": "The Therapist",
         "player_name_zh": "心理諮商師",
         "player_name_en": "The Therapist",
-        "role": "Villager",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "They voted out The Prosecutor because his voice was too loud in a room that wanted quiet. I asked him where that confidence came from, but the village had already chosen its scapegoat. The wolves didn't need to lie — they just needed us to be afraid enough to turn on each other."
-      },
-      {
-        "player_name": "The Chaos Agent",
-        "player_name_zh": "攪局者",
-        "player_name_en": "The Chaos Agent",
-        "role": "Seer",
-        "team": "village_team",
-        "status": "loser",
-        "executed": false,
-        "mood": "bitter",
-        "quote": "I told them the wolves were hiding in plain sight, and they chose the loudest voice instead. The Prosecutor went to the gallows while the real wolves watched from the shadows. That's the thing about performance art — sometimes the audience claps for the wrong actor."
+        "quote": "I spent so much time observing the tension and holding space for everyone's defensive posturing that I ran out of time to speak when it actually mattered. In the end, silence doesn't just protect secrets—it suffocates them."
       },
       {
         "player_name": "The Gut Player",
@@ -61,18 +72,7 @@
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "I was practically begging to get voted out — yelling at The Statistician, pointing fingers, acting like the most obvious wolf in the room — and they still picked The Prosecutor instead! What do I have to do, set myself on fire? My gut was screaming 'vote me' and nobody listened. Unbelievable."
-      },
-      {
-        "player_name": "The Statistician",
-        "player_name_zh": "統計學家",
-        "player_name_en": "The Statistician",
-        "role": "Villager",
-        "team": "village_team",
-        "status": "loser",
-        "executed": false,
-        "mood": "bitter",
-        "quote": "My posterior on The Prosecutor converged to certainty while the true threat manipulated the evidence chain undetected. The model failed because I treated the room as honest when it was adversarial — next iteration needs robust priors for deception and a likelihood function that accounts for adversarial role-swapping."
+        "quote": "I called the Prosecutor a wolf and I was right — but calling it right doesn't put a rope around it, and I was the guy who never got one vote on me either. I spent the whole round picking fights to get myself hanged and I walked out clean, which is its own kind of loss. My read was good. My timing was useless."
       }
     ]
   }

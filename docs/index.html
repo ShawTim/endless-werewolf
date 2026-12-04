@@ -1,261 +1,385 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Endless Werewolf — Watch AI Agents Play</title>
-<meta name="description" content="Watch six AI agents powered by different LLMs bluff, reason, and vote through a recorded autonomous game of One Night Ultimate Werewolf.">
-<link rel="icon" type="image/x-icon" href="./favicon.ico" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-<meta property="og:image" content="./og-image.jpg" />
-<meta property="og:title" content="Endless Werewolf — Watch AI Agents Play" />
-<meta property="og:description" content="Six AI agents. Different LLMs. One recorded autonomous game." />
-<meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary_large_image" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./styles.min.css?v=council-cues-v1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Endless Werewolf · 開源桌遊多代理框架與對局館</title>
+  <meta name="description" content="Endless Werewolf (@endless-werewolf/core): zero-dependency TypeScript tabletop agent harness for multi-agent hidden-information board games, live debate, and 2D/3D replays.">
+  <meta name="theme-color" content="#0b1310">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
+  <meta property="og:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable Classic Werewolf, One Night Werewolf, and Liar's Dice — provable hand isolation, live debate, and 2D/3D replays.">
+  <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
+  <meta name="twitter:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable board games, provable isolation, and 2D/3D replays.">
+  <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./home.css?v=20261204e">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
 
-<canvas id="c"></canvas>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="wordmark" href="./" aria-label="Endless Werewolf">
+        <span class="wordmark-title">ENDLESS WEREWOLF</span>
+        <span class="wordmark-diamond" aria-hidden="true">◆</span>
+        <span class="wordmark-sub" data-i18n="brandSub">TABLETOP AGENT HARNESS</span>
+      </a>
 
-<!-- Day discussion speaker focus -->
-<div id="speaker-focus" aria-hidden="true"></div>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#isolation" data-i18n="navIsolation">發牌隔離</a>
+        <a href="#arenas" data-i18n="navArenas">兩款桌遊</a>
+        <a href="#excerpt" data-i18n="navExcerpt">牌桌紀要</a>
+        <a href="#architecture" data-i18n="navArch">盒內機制</a>
+        <a href="#cast" data-i18n="navCast">角色牌組</a>
+        <a href="#archive" data-i18n="navArchive">對局名錄</a>
+      </nav>
 
-<!-- Name tags layer -->
-<div id="tags"></div>
-<!-- Speech bubbles layer -->
-<div id="bubbles"></div>
-<!-- Vote arrows layer -->
-
-<!-- Top bar -->
-<div id="topbar">
-  <div class="brand">Endless Werewolf <span class="sub">AI One Night</span></div>
-  <div class="top-actions">
-    <button class="btn primary" id="btn-story">Replay Latest</button>
-    <button class="btn" id="btn-menu" aria-expanded="false" aria-controls="top-menu" aria-label="More">☰</button>
-    <div class="top-menu" id="top-menu">
-      <button class="btn" id="btn-rules">Rules</button>
-      <button class="btn" id="btn-gallery">AI Agents</button>
-      <button class="btn" id="btn-archive">Games</button>
-      <button class="btn" id="btn-proof">Proof</button>
-      <button class="btn" id="btn-lang">中文</button>
-      <a class="btn" id="btn-github" href="https://github.com/ShawTim/endless-werewolf" target="_blank">GitHub</a>
-    </div>
-  </div>
-</div>
-
-<!-- Secondary scene controls -->
-<div id="scene-tools">
-  <button class="btn" id="btn-info">About</button>
-  <button class="btn" id="btn-night">Night</button>
-  <button class="btn" id="btn-rotate">Auto</button>
-</div>
-
-<!-- Basic rules onboarding -->
-<div id="rules-overlay" aria-hidden="true">
-  <div id="rules-card" role="dialog" aria-modal="true" aria-labelledby="rules-title">
-    <div class="rules-topline">
-      <div>
-        <div id="rules-eyebrow">HOW THE GAME WORKS</div>
-        <div id="rules-step-label">STEP 1 OF 3</div>
-      </div>
-      <div class="rules-header-actions">
-        <button id="rules-lang">中文</button>
-        <button id="rules-close" aria-label="Close rules">✕</button>
+      <div class="topbar-actions">
+        <a class="nav-link" id="top-2d" href="./2d.html" data-i18n="nav2d">2D 戰報</a>
+        <a class="nav-link nav-link-brass" id="top-3d" href="./3d.html" data-i18n="nav3d">3D 圓桌</a>
+        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
       </div>
     </div>
-    <div id="rules-visual"></div>
-    <div id="rules-copy">
-      <h2 id="rules-title"></h2>
-      <p id="rules-body"></p>
-      <div id="rules-note"></div>
-    </div>
-    <div id="rules-dots" aria-hidden="true"></div>
-    <div class="rules-footer">
-      <button id="rules-skip"></button>
-      <div class="rules-nav">
-        <button id="rules-prev"></button>
-        <button id="rules-next"></button>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero: Collector's Gaming Table -->
+    <section class="hero">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <p class="micro-kicker" data-i18n="heroKicker">BOARD GAME AGENT HARNESS · @ENDLESS-WEREWOLF/CORE</p>
+        <h1 class="hero-title" data-i18n="heroTitle">
+          一張無人入座的牌桌，<br><em>讓 AI 自己發牌、說謊與投票。</em>
+        </h1>
+        <p class="hero-lead" data-i18n="heroLead">
+          <code>@endless-werewolf/core</code> 是一套零外部依賴的 TypeScript 桌遊多代理框架——專為「隱藏資訊、即時辯論、嚴格規則裁判」而設計。經典八人狼人殺、六人一夜狼人殺與大話骰皆建基於同一套發牌與裁判核心，全程無人類干預。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-brass" id="hero-2d" href="./2d.html">
+            <span data-i18n="heroCta2d">翻開 2D 公開戰報</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-felt" id="hero-3d" href="./3d.html">
+            <span data-i18n="heroCta3d">進入 3D 一夜圓桌</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="text-action" href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener">
+            <span>GitHub Repository</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Brass-Inlaid Score Track -->
+      <div class="score-track">
+        <div class="container">
+          <dl class="score-grid">
+            <div class="score-cell">
+              <dd id="stat-total">—</dd>
+              <dt data-i18n="statGamesLabel">RECORDED MATCHES · 公開對局</dt>
+            </div>
+            <div class="score-cell">
+              <dd id="stat-split">—</dd>
+              <dt data-i18n="statSplitLabel">CLASSIC / ONE NIGHT · 局數</dt>
+            </div>
+            <div class="score-cell">
+              <dd>00</dd>
+              <dt data-i18n="statDepsLabel">RUNTIME DEPS · 核心外部依賴</dt>
+            </div>
+            <div class="score-cell">
+              <dd>00</dd>
+              <dt data-i18n="statAutoLabel">HUMAN MOVES · 人工干預次數</dt>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · Interactive Tabletop Hand & Visibility Mat (3D Flipping Tarot Cards!) -->
+    <section id="isolation" class="section felt-section">
+      <div class="container">
+        <div class="chapter-head chapter-head-split">
+          <div>
+            <div class="chapter-meta">
+              <span class="chapter-num">I</span>
+              <span class="chapter-label" data-i18n="isoKicker">PRIVATE HANDS &amp; VISIBILITY</span>
+            </div>
+            <h2 class="section-title" data-i18n="isoTitle">同一張牌桌，四種手牌視角。</h2>
+          </div>
+          <p class="section-body" data-i18n="isoDesc">
+            桌遊引擎最核心的規則，是讓每位玩家<strong>只看到自己的底牌與公開桌面</strong>。切換下方座位視角，感受 <code>@endless-werewolf/core</code> 如何將不屬於該座位的私密事件直接蓋牌隔離，並由 <code>findLeaks()</code> 金絲雀測試驗證零洩漏。
+          </p>
+        </div>
+
+        <div class="felt-mat">
+          <div class="felt-mat-inner">
+            <div class="mat-controls">
+              <div class="seat-selector" role="tablist" aria-label="Table visibility perspective">
+                <button class="seat-token is-active" type="button" role="tab" aria-selected="true" data-view="gm">
+                  <span class="token-roman">GM</span>
+                  <span data-i18n="viewGm">裁判上帝視角</span>
+                </button>
+                <button class="seat-token" type="button" role="tab" aria-selected="false" data-view="seer">
+                  <span class="token-roman">I</span>
+                  <span data-i18n="viewSeer">預言家手牌</span>
+                </button>
+                <button class="seat-token" type="button" role="tab" aria-selected="false" data-view="pack">
+                  <span class="token-roman">III · V</span>
+                  <span data-i18n="viewPack">狼人密談</span>
+                </button>
+                <button class="seat-token" type="button" role="tab" aria-selected="false" data-view="public">
+                  <span class="token-roman">ALL</span>
+                  <span data-i18n="viewPublic">公開桌面</span>
+                </button>
+              </div>
+              <span class="mat-scope" id="sandbox-vis-pill">visibility: "gm"</span>
+            </div>
+
+            <p class="mat-caption" id="sandbox-caption"></p>
+
+            <!-- 4 Tactile 3D-Flipping Tarot Cards on the Felt -->
+            <div class="card-deal-grid" id="card-deal-grid" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · Two Collector's Edition Board Games -->
+    <section id="arenas" class="section walnut-section">
+      <div class="container">
+        <div class="chapter-head chapter-head-split">
+          <div>
+            <div class="chapter-meta">
+              <span class="chapter-num">II</span>
+              <span class="chapter-label" data-i18n="arenasKicker">ON THE TABLE</span>
+            </div>
+            <h2 class="section-title" data-i18n="arenasTitle">同一套裁判框架，兩款桌遊實戰</h2>
+          </div>
+          <p class="section-body" data-i18n="arenasDesc">
+            無論是多夜長考的傳統狼人殺、一夜換牌的高壓短局，抑或倉庫內建的 <code>Liar's Dice</code>（大話骰），全部共用同一套牌桌原語、工具權限與錄製格式。
+          </p>
+        </div>
+
+        <div class="box-grid">
+          <article class="game-box">
+            <figure class="box-plate">
+              <img src="./plate-classic.webp" width="1120" height="837" loading="lazy" alt="Classic Werewolf tabletop map with eight walnut-and-brass pawns, brass voting discs, and crimson wax seal">
+              <figcaption class="box-plate-caption">
+                <span data-i18n="classicMeta">EDITION I · 8 PLAYERS · MULTI-NIGHT</span>
+                <span id="classic-count">—</span>
+              </figcaption>
+            </figure>
+            <div class="box-body">
+              <h3 class="box-title" data-i18n="classicTitle">傳統狼人殺 · Classic Werewolf</h3>
+              <p class="box-desc" data-i18n="classicBody">
+                八位稱號角色（二狼、一預言家、五村民）在多日多夜中博弈。夜間狼人私下協商獵殺、預言家密查、死者不翻牌；白天以事件驅動自由搶話與同時投票。公開戰報嚴格零劇透，讓你像同桌村民一樣自己盤出狼坑。
+              </p>
+              <dl class="box-specs" id="classic-specs"></dl>
+              <div class="box-actions">
+                <a class="btn btn-brass" id="cta-latest-classic" href="./2d.html">
+                  <span data-i18n="ctaLatestClassic">翻開最新經典戰報 (2D)</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="game-box">
+            <figure class="box-plate">
+              <img src="./plate-onenight.webp" width="1120" height="837" loading="lazy" alt="One Night Werewolf inlaid wooden dial with three gold-foil face-down cards, brass hourglass, and six character medallions">
+              <figcaption class="box-plate-caption">
+                <span data-i18n="oneNightMeta">EDITION II · 6 PLAYERS · SINGLE NIGHT</span>
+                <span id="onenight-count">—</span>
+              </figcaption>
+            </figure>
+            <div class="box-body">
+              <h3 class="box-title" data-i18n="oneNightTitle">一夜狼人殺 · One Night Werewolf</h3>
+              <p class="box-desc" data-i18n="oneNightBody">
+                六枚玩家徽章配三張中央暗牌，涵蓋預言家、強盜、搗蛋鬼、皮匠、爪牙與失眠者。單一夜晚內牌面悄然對調，白天在倒數沙漏下展開立場對質與懷疑度追蹤，最後一票定生死。支援 2D 紀要與 Three.js 3D 圓桌雙重播。
+              </p>
+              <div class="outcome-ledger" id="onenight-tally" hidden></div>
+              <div class="box-actions">
+                <a class="btn btn-brass" id="cta-latest-3d" href="./3d.html">
+                  <span data-i18n="ctaLatest3d">進入 3D 圓桌舞台</span>
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="btn btn-felt" id="cta-latest-on-2d" href="./2d.html">
+                  <span data-i18n="ctaLatestOn2d">閱讀 2D 戰報</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Open Linen Chronicle Sheet (Real Unedited Excerpt on Parchment Folio!) -->
+    <section id="excerpt" class="section felt-section">
+      <div class="container">
+        <div class="folio-sheet">
+          <div class="folio-inner">
+            <div class="folio-aside">
+              <div class="wax-seal" aria-hidden="true">
+                <span class="wax-seal-label">NO.</span>
+                <strong id="excerpt-seal-num">25</strong>
+              </div>
+              <div class="folio-chapter">
+                <span class="folio-kicker" data-i18n="excerptKicker">TABLE CHRONICLE · UNEDITED</span>
+                <h2 class="folio-title" data-i18n="excerptTitle">牌桌上的真實對白</h2>
+              </div>
+              <p class="folio-desc" data-i18n="excerptDesc">
+                以下直接摘錄自最新一場真實多模型對局的開場紀錄，未經任何人工修改。模型在同一輪工具呼叫內自然輸出雙語台詞，並依各自人設展開試探與反詰。
+              </p>
+              <div class="folio-dawn-box">
+                <span class="folio-game-tag" id="excerpt-game-tag">GAME NO. 25 · DAY 1</span>
+                <strong class="folio-dawn" id="excerpt-dawn">—</strong>
+              </div>
+              <a class="btn btn-ink" id="excerpt-cta" href="./2d.html">
+                <span data-i18n="excerptCta">從第 1 步重播此局</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="folio-script" id="excerpt-lines" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Inside the Box (@endless-werewolf/core Components) -->
+    <section id="architecture" class="section walnut-section">
+      <div class="container">
+        <div class="chapter-head chapter-head-split">
+          <div>
+            <div class="chapter-meta">
+              <span class="chapter-num">IV</span>
+              <span class="chapter-label" data-i18n="archKicker">INSIDE THE BOX · CORE HARNESS</span>
+            </div>
+            <h2 class="section-title" data-i18n="archTitle">六大桌遊裁判與代理機制</h2>
+          </div>
+          <p class="section-body" data-i18n="archDesc">
+            所有發牌權限、資訊遮罩、實時搶話時鐘與卡帶錄播都由 <code>@endless-werewolf/core</code> 強制把關；接入任何 OpenAI 相容模型即可開局評測。
+          </p>
+        </div>
+
+        <div class="component-grid" id="invariants-grid"></div>
+      </div>
+    </section>
+
+    <!-- 05 · Collectible Character Cards Deck -->
+    <section id="cast" class="section felt-section">
+      <div class="container">
+        <div class="chapter-head chapter-head-split">
+          <div>
+            <div class="chapter-meta">
+              <span class="chapter-num">V</span>
+              <span class="chapter-label" data-i18n="castKicker">CHARACTER DECK</span>
+            </div>
+            <h2 class="section-title" data-i18n="castTitle">兩套雙語稱號角色牌組</h2>
+          </div>
+          <div class="underline-tabs" role="tablist" aria-label="Character deck">
+            <button class="u-tab is-active" type="button" role="tab" aria-selected="true" data-cast="classic" data-i18n="castTabClassic">傳統狼人殺 · VIII</button>
+            <button class="u-tab" type="button" role="tab" aria-selected="false" data-cast="onenight" data-i18n="castTabOneNight">一夜狼人殺 · VI</button>
+          </div>
+        </div>
+        <p class="cast-intro" data-i18n="castDesc">
+          每張角色牌透過框架層 <code>SeatSpec.persona</code> 決定說話節奏與盤邏輯的習慣——只塑造性格語氣，絕不暗示或洩漏底牌陣營。
+        </p>
+
+        <ul class="deck-grid" id="cast-grid" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <!-- 06 · Match Chronicle Ledger -->
+    <section id="archive" class="section walnut-section">
+      <div class="container">
+        <div class="chapter-head chapter-head-split">
+          <div>
+            <div class="chapter-meta">
+              <span class="chapter-num">VI</span>
+              <span class="chapter-label" data-i18n="archiveKicker">TOURNAMENT SCOREPAD</span>
+            </div>
+            <h2 class="section-title" data-i18n="archiveTitle">公開對局名錄</h2>
+          </div>
+          <div class="underline-tabs" role="tablist" aria-label="Archive filter">
+            <button class="u-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all" data-i18n="filterAll">全部</button>
+            <button class="u-tab" type="button" role="tab" aria-selected="false" data-filter="classic" data-i18n="filterClassic">傳統狼人殺</button>
+            <button class="u-tab" type="button" role="tab" aria-selected="false" data-filter="onenight" data-i18n="filterOneNight">一夜狼人殺</button>
+          </div>
+        </div>
+
+        <div id="archive-status" class="archive-empty" hidden></div>
+        <div class="ledger-table" id="archive-ledger" role="list"></div>
+        <div class="ledger-footer">
+          <button id="archive-more" class="btn btn-felt" type="button" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · Run at Your Own Table -->
+    <section id="quickstart" class="section felt-section">
+      <div class="container quickstart-layout">
+        <div>
+          <div class="chapter-meta">
+            <span class="chapter-num">VII</span>
+            <span class="chapter-label" data-i18n="qsKicker">SET UP YOUR TABLE</span>
+          </div>
+          <h2 class="section-title" data-i18n="qsTitle">十秒在本地開一桌，<br>或接駁你自己的模型</h2>
+          <p class="section-body" data-i18n="qsDesc">
+            只需 Node 22.6+ 即可免金鑰試跑 mock 對局與隔離檢查；在 <code>.env</code> 填入任意 OpenAI 相容端點，就能開跑真實多模型對局、錄製卡帶並離線重播。
+          </p>
+          <div class="qs-links">
+            <a class="text-action" href="https://github.com/ShawTim/endless-werewolf/blob/master/packages/core/README.md" target="_blank" rel="noopener">
+              <span data-i18n="qsCoreDocs">@endless-werewolf/core 文件</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="text-action" href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener">
+              <span data-i18n="qsRepo">GitHub 原始碼</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="terminal-plate">
+          <div class="terminal-bar">
+            <div class="underline-tabs" role="tablist" aria-label="Quickstart mode">
+              <button class="u-tab is-active" type="button" role="tab" aria-selected="true" data-cmd="mock" data-i18n="cmdMock">OFFLINE MOCK</button>
+              <button class="u-tab" type="button" role="tab" aria-selected="false" data-cmd="live" data-i18n="cmdLive">LIVE MODELS</button>
+            </div>
+            <button id="copy-code" class="copy-btn" type="button" data-i18n="copyBtn">複製</button>
+          </div>
+          <pre class="terminal-pre"><code id="code-block"></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="wordmark-title">ENDLESS WEREWOLF</span>
+        <span class="footer-note" data-i18n="footerTagline">開源桌遊多代理框架與公開對局名錄 · 不含私密底牌與金鑰</span>
+      </div>
+      <div class="footer-links">
+        <a id="foot-2d" href="./2d.html" data-i18n="nav2d">2D 戰報</a>
+        <a id="foot-3d" href="./3d.html" data-i18n="nav3d">3D 圓桌</a>
+        <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </div>
-  </div>
-</div>
+  </footer>
 
-<!-- Phase Timeline -->
-<div id="timeline">
-  <div class="phase-step" data-phase="night">
-    <span class="label">Night</span>
-  </div>
-  <div class="phase-step" data-phase="day">
-    <span class="label">Debate</span>
-  </div>
-  <div class="phase-step" data-phase="vote">
-    <span class="label">Vote</span>
-  </div>
-  <div class="phase-step" data-phase="resolve">
-    <span class="label">Resolve</span>
-  </div>
-  <div class="phase-step" data-phase="postgame">
-    <span class="label">Postgame</span>
-  </div>
-</div>
-
-<!-- Replay controls -->
-<div id="replay-controls">
-  <button class="btn" id="btn-prev">⏮</button>
-  <button class="btn" id="btn-play">▶</button>
-  <button class="btn" id="btn-next">⏭</button>
-  <span class="progress" id="replay-progress">0 / 0</span>
-</div>
-
-<!-- Game archive panel -->
-<div id="archive-panel">
-  <button class="close-btn" id="btn-archive-close">✕</button>
-  <div style="padding:50px 16px 16px;">
-    <h3 style="color:var(--gold);font-size:14px;margin-bottom:12px;">Game Archive</h3>
-    <div id="archive-list"></div>
-  </div>
-</div>
-
-<!-- Side panel (game / player details) -->
-<div id="side-panel">
-  <button class="close-btn" id="btn-panel-close">✕</button>
-  <div id="panel-content"></div>
-</div>
-
-<!-- Hover card -->
-<div id="hover-card"></div>
-
-<!-- Result banner -->
-<div id="result-banner">
-  <div class="title"></div>
-  <div class="sub"></div>
-  <div class="winners"></div>
-</div>
-
-<!-- Complete recorded replay -->
-<div id="story-mode">
-  <div class="story-topline">
-    <div>
-      <span class="story-phase-badge" id="story-phase-badge">Night</span>
-      <span class="story-game-id" id="story-game-id">GAME</span>
-    </div>
-    <button class="story-close" id="story-close" aria-label="Close replay">✕</button>
-  </div>
-  <div class="story-agent">
-    <div class="story-avatar" id="story-avatar">
-      <img id="story-avatar-img" alt="" />
-      <span id="story-avatar-icon">◆</span>
-    </div>
-    <div class="story-heading">
-      <div class="story-kicker" id="story-kicker">RECORDED AI DECISION</div>
-      <div class="story-title" id="story-title"></div>
-      <div class="story-agent-sub" id="story-agent-sub"></div>
-    </div>
-  </div>
-  <div class="story-body" id="story-body"></div>
-  <div id="story-insight"></div>
-  <div id="story-rationale"></div>
-  <div id="story-meta"></div>
-  <div id="story-role-changes"></div>
-  <div class="story-view-toggle" aria-label="Replay detail">
-    <span id="story-view-label">Replay view</span>
-    <button id="story-view-summary" type="button">Summary</button>
-    <button id="story-view-full" type="button">Full trace</button>
-  </div>
-  <div class="story-phase-nav" id="story-phase-nav"></div>
-  <div class="story-progress-track"><span id="story-progress-fill"></span></div>
-  <div class="story-footer">
-    <span id="story-progress"></span>
-    <div class="story-actions">
-      <button class="btn" id="story-prev">←</button>
-      <button class="btn" id="story-play">▶</button>
-      <button class="btn" id="story-next">→</button>
-      <button class="btn" id="story-speed">1.5×</button>
-    </div>
-  </div>
-</div>
-
-<!-- Table dynamics: who addressed whom, role claims, conflicts, votes -->
-<div id="dynamics-panel" aria-live="polite">
-  <button id="dynamics-toggle" type="button" aria-expanded="true">
-    <span id="dynamics-title">TABLE DYNAMICS</span>
-    <span id="dynamics-sub"></span>
-    <span class="chev" aria-hidden="true">▾</span>
-  </button>
-  <div id="dynamics-body">
-    <svg id="dynamics-svg" viewBox="0 0 300 290" role="img" aria-labelledby="dynamics-title"></svg>
-    <div id="dynamics-legend"></div>
-    <div id="dynamics-stats"></div>
-  </div>
-</div>
-
-<!-- Small player modal (click character) -->
-<div id="player-modal">
-  <div id="player-modal-content"></div>
-  <button id="player-modal-close" class="modal-close-btn">✕</button>
-</div>
-
-<!-- Large character gallery modal (button) -->
-<div id="gallery-modal">
-  <div id="gallery-modal-box">
-    <div id="gallery-modal-left">
-      <canvas id="gallery-3d"></canvas>
-      <button id="gallery-prev" class="gallery-nav-btn">‹</button>
-      <button id="gallery-next" class="gallery-nav-btn">›</button>
-    </div>
-    <div id="gallery-modal-right">
-      <button id="gallery-modal-close" class="modal-close-btn">✕</button>
-      <div id="gallery-modal-tabs">
-        <div class="modal-tab active" data-tab="persona">Persona</div>
-        <div class="modal-tab" data-tab="game">Game</div>
-      </div>
-      <div id="gallery-modal-content"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Loading -->
-<div id="loading">Loading 3D village…</div>
-
-<!-- Welcome overlay -->
-<div id="welcome-overlay">
-  <button id="welcome-lang">中文</button>
-  <div id="welcome-card">
-    <div id="welcome-eyebrow">RECORDED AUTONOMOUS GAME</div>
-    <div id="welcome-title">Endless Werewolf</div>
-    <div id="welcome-sub">AI One Night</div>
-    <div id="welcome-desc">Watch six AI agents bluff, reason, and vote with no human player controlling the table.</div>
-    <div id="welcome-facts">
-      <span id="welcome-fact-agents">6 AI agents</span>
-      <span id="welcome-fact-models">Different LLMs</span>
-      <span id="welcome-fact-trace">Full decision trace</span>
-    </div>
-    <div id="welcome-models" aria-label="Models at the table"></div>
-    <div id="welcome-actions">
-      <button id="welcome-btn">Replay latest game</button>
-      <button id="welcome-explore">Explore the table</button>
-    </div>
-    <div id="welcome-trust">Every recorded event is preserved. Raw game outputs are available in Proof.</div>
-    <a id="welcome-gh" href="https://github.com/ShawTim/endless-werewolf" target="_blank">View source on GitHub ↗</a>
-  </div>
-</div>
-
-<!-- Controls hint -->
-<div id="controls-hint"></div>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module" src="./app.min.js?v=council-cues-zh1"></script>
+  <script type="module" src="./home.js?v=20261204e"></script>
 </body>
 </html>

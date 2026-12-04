@@ -1,0 +1,270 @@
+{
+  "status": "completed",
+  "game_id": "game_000013",
+  "config": {
+    "mode": "endless_werewolf",
+    "debate": "live",
+    "review_drafts": true,
+    "idle_wake_ms": 20000,
+    "max_live_acts": 5,
+    "notebook": true,
+    "claims_board": true,
+    "max_speeches": 14,
+    "max_speaks_per_player": 3
+  },
+  "player_stats": {
+    "The Prosecutor": {
+      "speak_count": 1
+    },
+    "The Therapist": {
+      "speak_count": 1
+    },
+    "The Chaos Agent": {
+      "speak_count": 1
+    },
+    "The Gut Player": {
+      "speak_count": 3
+    },
+    "The Statistician": {
+      "speak_count": 1
+    },
+    "The Underdog": {
+      "speak_count": 1
+    }
+  },
+  "day_trace": [
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Statistician",
+      "speech": "I'll start, since nobody's saying anything and the clock's running.\n\nI was dealt the Troublemaker. That's not a claim I gain anything from making up — so take it for what it's worth. Here's the part that actually matters: I swapped The Prosecutor and The Statistician.\n\nSo Prosecutor, Statistician — whatever you think you are right now, your card was moved out from under you and you have no idea what you're holding. That goes for whatever either of you is about to tell us. Don't take a confident speech from either of them as anything but a guess.\n\nI'm not going to pretend that's clever detective work. It's a coin in the air. But I'd rather be upfront about it now than have two people later swear blind they're something they're not. Start talking — and Statistician, I'd genuinely love to hear what you think you are.",
+      "log_line": "[2026-12-03 20:18:35 UTC] The Gut Player @The Statistician: I'll start, since nobody's saying anything and the clock's running.\n\nI was dealt the Troublemaker. That's not a claim I gain anything from making up — so take it for what it's worth. Here's the part that actually matters: I swapped The Prosecutor and The Statistician.\n\nSo Prosecutor, Statistician — whatever you think you are right now, your card was moved out from under you and you have no idea what you're holding. That goes for whatever either of you is about to tell us. Don't take a confident speech from either of them as anything but a guess.\n\nI'm not going to pretend that's clever detective work. It's a coin in the air. But I'd rather be upfront about it now than have two people later swear blind they're something they're not. Start talking — and Statistician, I'd genuinely love to hear what you think you are.",
+      "timestamp": "2026-12-03 20:18:35 UTC",
+      "reply_to": null,
+      "stance": "question",
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Prosecutor": 38,
+        "The Therapist": 37,
+        "The Chaos Agent": 38,
+        "The Statistician": 38,
+        "The Underdog": 36
+      },
+      "thought": "First speaker. Claiming Troublemaker honestly and naming my swap targets is low-cost and forces the two scrambled seats to talk without real knowledge. Baseline wolf-team probability is 3/8 ≈ 38% each since my Troublemaker card is accounted for. Watch carefully: if Prosecutor or Statistician makes a very confident role claim, they're either the real seer/robber who ignores me or lying.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 13247,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 14502,
+        "think_ms": 13247,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": "The Gut Player",
+      "speech": "Interesting opening, Gut Player. If you really swapped me and The Prosecutor, then neither of us knows what's in front of us now—and that actually makes what we started as the only fixed anchor we have. Before I lay my own starting card on the table, I'd rather hear from The Prosecutor first, and also see if anyone else claims Troublemaker, Robber, or Seer. Right now, a single Troublemaker claim with zero corroboration has too many degrees of freedom to take at face value.",
+      "log_line": "[2026-12-03 20:19:58 UTC] The Statistician @The Gut Player: Interesting opening, Gut Player. If you really swapped me and The Prosecutor, then neither of us knows what's in front of us now—and that actually makes what we started as the only fixed anchor we have. Before I lay my own starting card on the table, I'd rather hear from The Prosecutor first, and also see if anyone else claims Troublemaker, Robber, or Seer. Right now, a single Troublemaker claim with zero corroboration has too many degrees of freedom to take at face value.",
+      "timestamp": "2026-12-03 20:19:58 UTC",
+      "reply_to": "The Gut Player",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 35,
+        "The Therapist": 30,
+        "The Chaos Agent": 30,
+        "The Gut Player": 45,
+        "The Underdog": 30
+      },
+      "thought": "I was dealt Tanner. If Gut Player truly swapped me with The Prosecutor, then The Prosecutor now holds the Tanner and I hold whatever The Prosecutor started with—meaning I am no longer the Tanner unless another swap happened or Gut Player is lying! I shouldn't immediately claim Tanner or act suicidal yet; I need to find out if Gut Player is telling the truth and what The Prosecutor claims. Holding back my role briefly while pressing The Prosecutor and checking for counterclaims is optimal.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 5669,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 54866,
+        "think_ms": 5669,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Statistician",
+      "speech": "Fair enough, that's a reasonable hedge. But let me poke at it, because this is exactly the kind of timing I notice.\n\nThere's only one Troublemaker in this deck. So nobody else can honestly claim it — if anyone does, they're inventing it, and you get to watch for that and remember it. Which means \"wait for corroboration\" isn't really a thing here. There is no corroboration coming, by construction. Two swaps don't leave witnesses.\n\nSo what I'm hearing from you is: \"I'd rather hear from The Prosecutor first.\" Fine. But I'll flag it — the person who says \"no, after you\" is often the person who wants to know what the safe answer is before giving one. You've got a starting card. Prosecutor's got one too, and neither of us will know what it's become. Lay it out and let's see if it holds up.\n\nAnd Prosecutor — you're being asked for by name now. Say something before the spotlight turns into a verdict.",
+      "log_line": "[2026-12-03 20:20:59 UTC] The Gut Player @The Statistician: Fair enough, that's a reasonable hedge. But let me poke at it, because this is exactly the kind of timing I notice.\n\nThere's only one Troublemaker in this deck. So nobody else can honestly claim it — if anyone does, they're inventing it, and you get to watch for that and remember it. Which means \"wait for corroboration\" isn't really a thing here. There is no corroboration coming, by construction. Two swaps don't leave witnesses.\n\nSo what I'm hearing from you is: \"I'd rather hear from The Prosecutor first.\" Fine. But I'll flag it — the person who says \"no, after you\" is often the person who wants to know what the safe answer is before giving one. You've got a starting card. Prosecutor's got one too, and neither of us will know what it's become. Lay it out and let's see if it holds up.\n\nAnd Prosecutor — you're being asked for by name now. Say something before the spotlight turns into a verdict.",
+      "timestamp": "2026-12-03 20:20:59 UTC",
+      "reply_to": "The Statistician",
+      "stance": "question",
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Chaos Agent": 38,
+        "The Prosecutor": 40,
+        "The Statistician": 42,
+        "The Therapist": 37,
+        "The Underdog": 36
+      },
+      "thought": "Statistician's \"wait for corroboration\" is technically incoherent since Troublemaker is unique — no corroboration is possible. That could be a genuine fear-of-being-swapped reaction, or stalling. Bumping him slightly. Prosecutor still silent, which is notable given I named him. Keep pressure light but real; I don't want to over-commit since my swap means Prosecutor may genuinely be confused/have a good role.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 11842,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 86708,
+        "think_ms": 11842,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": "The Statistician",
+      "speech": "Statistician, holding back to see what The Prosecutor claims makes sense logically, but hesitation often looks like someone waiting to see which lie is safe to tell. If you were dealt a simple village role, there is very little reason to conceal it now. What is causing the caution? And Prosecutor, where do you stand on this swap?",
+      "log_line": "[2026-12-03 20:21:51 UTC] The Therapist @The Statistician: Statistician, holding back to see what The Prosecutor claims makes sense logically, but hesitation often looks like someone waiting to see which lie is safe to tell. If you were dealt a simple village role, there is very little reason to conceal it now. What is causing the caution? And Prosecutor, where do you stand on this swap?",
+      "timestamp": "2026-12-03 20:21:51 UTC",
+      "reply_to": "The Statistician",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Chaos Agent": 35,
+        "The Gut Player": 30,
+        "The Prosecutor": 45,
+        "The Statistician": 55,
+        "The Underdog": 35
+      },
+      "thought": "The Statistician spoke right before my previous draft went out, deflecting and refusing to reveal their starting card until The Prosecutor speaks. I will adapt my response to probe The Statistician's hesitation, fitting my Therapist persona.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 11881,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 131708,
+        "think_ms": 11881,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": "The Statistician",
+      "speech": "Fine, I'll go first — I was dealt the Villager. That's the whole of my night: no eyes on anyone, no card to show. Take it for what it's worth, which is nothing except that I'm not going to dress it up.\n\nStatistician, what I notice is that you've asked Gut Player to justify himself, then asked me to lay my card down first, and in the same breath told us you'd rather not say yours yet. That's the third time tonight someone's claimed the right to hear everyone else before committing. If we all play that game, the clock runs out and no one has said anything.\n\nSo here's my read on what you've actually given us: a demand for corroboration on a Troublemaker claim that can't be corroborated by definition, and nothing of your own. That's a safe seat to sit in. It's also exactly the seat someone would choose if they didn't want a card on the record.\n\nGut Player, meanwhile, told us something that could hurt him — that he moved two cards and can't know the result. A liar usually keeps that kind of detail to himself.\n\nTherapist, Underdog, Chaos Agent — you've been quiet. Say something before the clock does it for you.",
+      "log_line": "[2026-12-03 20:21:51 UTC] The Prosecutor @The Statistician: Fine, I'll go first — I was dealt the Villager. That's the whole of my night: no eyes on anyone, no card to show. Take it for what it's worth, which is nothing except that I'm not going to dress it up.\n\nStatistician, what I notice is that you've asked Gut Player to justify himself, then asked me to lay my card down first, and in the same breath told us you'd rather not say yours yet. That's the third time tonight someone's claimed the right to hear everyone else before committing. If we all play that game, the clock runs out and no one has said anything.\n\nSo here's my read on what you've actually given us: a demand for corroboration on a Troublemaker claim that can't be corroborated by definition, and nothing of your own. That's a safe seat to sit in. It's also exactly the seat someone would choose if they didn't want a card on the record.\n\nGut Player, meanwhile, told us something that could hurt him — that he moved two cards and can't know the result. A liar usually keeps that kind of detail to himself.\n\nTherapist, Underdog, Chaos Agent — you've been quiet. Say something before the clock does it for you.",
+      "timestamp": "2026-12-03 20:21:51 UTC",
+      "reply_to": "The Statistician",
+      "stance": "accuse",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Therapist": 32,
+        "The Chaos Agent": 10,
+        "The Gut Player": 35,
+        "The Statistician": 62,
+        "The Underdog": 30
+      },
+      "thought": "Claimed Villager (my real dealt card is Minion, so it's a lie, but low-risk and unfalsifiable). Goal: keep Chaos Agent alive, push the vote onto Statistician — he's been the most evasive and is a natural mislynch target. Gently soften on Gut so I don't look like I'm only attacking one person. Keep Chaos Agent's public suspicion low without ever defending him outright.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 17961,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 147526,
+        "think_ms": 17961,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Chaos Agent",
+      "target": "The Statistician",
+      "speech": "You didn't answer the question, Statistician. If you really think a lone Troublemaker claim is too loose to trust, holding your own card back just gives everyone else room to tailor their stories around you. Why wait for The Prosecutor to go first—are you hoping they hand you a safe role to claim, or are you worried you're holding a Werewolf now?",
+      "log_line": "[2026-12-03 20:22:10 UTC] The Chaos Agent @The Statistician: You didn't answer the question, Statistician. If you really think a lone Troublemaker claim is too loose to trust, holding your own card back just gives everyone else room to tailor their stories around you. Why wait for The Prosecutor to go first—are you hoping they hand you a safe role to claim, or are you worried you're holding a Werewolf now?",
+      "timestamp": "2026-12-03 20:22:10 UTC",
+      "reply_to": "The Statistician",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 20,
+        "The Therapist": 20,
+        "The Gut Player": 20,
+        "The Statistician": 25,
+        "The Underdog": 20
+      },
+      "thought": "I'm the lone Werewolf (with the second Werewolf in center card 1), so I shouldn't lock into a role claim until I hear if there's a Seer or Robber—especially in case someone robbed me. Poking The Statistician for dodging keeps me active and puts pressure on them and The Prosecutor to commit.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 27695,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 204526,
+        "think_ms": 27695,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Underdog",
+      "target": "The Prosecutor",
+      "speech": "Sorry to jump in, I know I've been quiet, but we're already halfway through the clock and only two people have talked. Prosecutor, you've been asked directly twice now—and Therapist, Chaos Agent, we haven't heard a word from either of you yet. If we don't start putting some information on the table soon, we're going to end up guessing blind.",
+      "log_line": "[2026-12-03 20:22:10 UTC] The Underdog @The Prosecutor: Sorry to jump in, I know I've been quiet, but we're already halfway through the clock and only two people have talked. Prosecutor, you've been asked directly twice now—and Therapist, Chaos Agent, we haven't heard a word from either of you yet. If we don't start putting some information on the table soon, we're going to end up guessing blind.",
+      "timestamp": "2026-12-03 20:22:10 UTC",
+      "reply_to": null,
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 30,
+        "The Therapist": 40,
+        "The Chaos Agent": 40,
+        "The Gut Player": 35,
+        "The Statistician": 45
+      },
+      "thought": "Half the clock is gone and nobody has spoken for 30 seconds. I'm currently the Minion, so I definitely must not reveal that I robbed The Prosecutor. Nudging The Prosecutor and the other quiet players to speak keeps me looking engaged without exposing my swap.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 15587,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 221435,
+        "think_ms": 15587,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Statistician",
+      "speech": "Noted, Prosecutor, and I'll say the obvious: it's easy to defend the guy who's already under fire. But you put a card on the record and you came at the person who was dodging, and that's the right instinct, so you're not my first pick.\n\nHere's the part nobody's said yet, and it scares me more than the arguing. I moved two cards. I don't know what they became. That means a wolf card could be sitting in front of somebody right now who genuinely believes they're a Villager or a Seer — and they'll tell you the truth about their old card and it'll sound perfectly clean. So \"he claimed Villager, very plausible\" is not evidence. Any of the two seats I touched could be a wolf that hasn't noticed yet.\n\nWhich brings me to the two of you who haven't said a word. Chaos Agent. Underdog. Ninety seconds. Nine players' worth of deck and you've given us nothing — not a card, not a read, not even a bad opinion. Silence in the last minute of a discussion isn't caution, it's a place to hide. If you've got a role, say it. If you've got a suspicion, name it. If you've got nothing, say that too.\n\nStatistician — your starting card. Now. Or I'm voting you, because a Villager has no reason to make me wait this long.",
+      "log_line": "[2026-12-03 20:22:50 UTC] The Gut Player @The Statistician: Noted, Prosecutor, and I'll say the obvious: it's easy to defend the guy who's already under fire. But you put a card on the record and you came at the person who was dodging, and that's the right instinct, so you're not my first pick.\n\nHere's the part nobody's said yet, and it scares me more than the arguing. I moved two cards. I don't know what they became. That means a wolf card could be sitting in front of somebody right now who genuinely believes they're a Villager or a Seer — and they'll tell you the truth about their old card and it'll sound perfectly clean. So \"he claimed Villager, very plausible\" is not evidence. Any of the two seats I touched could be a wolf that hasn't noticed yet.\n\nWhich brings me to the two of you who haven't said a word. Chaos Agent. Underdog. Ninety seconds. Nine players' worth of deck and you've given us nothing — not a card, not a read, not even a bad opinion. Silence in the last minute of a discussion isn't caution, it's a place to hide. If you've got a role, say it. If you've got a suspicion, name it. If you've got nothing, say that too.\n\nStatistician — your starting card. Now. Or I'm voting you, because a Villager has no reason to make me wait this long.",
+      "timestamp": "2026-12-03 20:22:50 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "support",
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Chaos Agent": 47,
+        "The Prosecutor": 30,
+        "The Statistician": 45,
+        "The Therapist": 36,
+        "The Underdog": 47
+      },
+      "thought": "Prosecutor claimed Villager and defended me — plausible, and defending an honest Troublemaker claim is village-y, but also cheap credibility. Note: my swap means a wolf card may sit unknowingly with Prosecutor/Statistician — a player honestly claiming their OLD role can still be a wolf now. That's the sharpest true point I can make. Silence from Chaos Agent and Underdog in the last minute is the biggest tell. Push Statistician to commit or vote him.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 11095,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 237799,
+        "think_ms": 11095,
+        "stale": 2
+      }
+    }
+  ],
+  "chat_history": "[2026-12-03 20:18:35 UTC] The Gut Player @The Statistician: I'll start, since nobody's saying anything and the clock's running.\n\nI was dealt the Troublemaker. That's not a claim I gain anything from making up — so take it for what it's worth. Here's the part that actually matters: I swapped The Prosecutor and The Statistician.\n\nSo Prosecutor, Statistician — whatever you think you are right now, your card was moved out from under you and you have no idea what you're holding. That goes for whatever either of you is about to tell us. Don't take a confident speech from either of them as anything but a guess.\n\nI'm not going to pretend that's clever detective work. It's a coin in the air. But I'd rather be upfront about it now than have two people later swear blind they're something they're not. Start talking — and Statistician, I'd genuinely love to hear what you think you are.\n[2026-12-03 20:19:58 UTC] The Statistician @The Gut Player: Interesting opening, Gut Player. If you really swapped me and The Prosecutor, then neither of us knows what's in front of us now—and that actually makes what we started as the only fixed anchor we have. Before I lay my own starting card on the table, I'd rather hear from The Prosecutor first, and also see if anyone else claims Troublemaker, Robber, or Seer. Right now, a single Troublemaker claim with zero corroboration has too many degrees of freedom to take at face value.\n[2026-12-03 20:20:59 UTC] The Gut Player @The Statistician: Fair enough, that's a reasonable hedge. But let me poke at it, because this is exactly the kind of timing I notice.\n\nThere's only one Troublemaker in this deck. So nobody else can honestly claim it — if anyone does, they're inventing it, and you get to watch for that and remember it. Which means \"wait for corroboration\" isn't really a thing here. There is no corroboration coming, by construction. Two swaps don't leave witnesses.\n\nSo what I'm hearing from you is: \"I'd rather hear from The Prosecutor first.\" Fine. But I'll flag it — the person who says \"no, after you\" is often the person who wants to know what the safe answer is before giving one. You've got a starting card. Prosecutor's got one too, and neither of us will know what it's become. Lay it out and let's see if it holds up.\n\nAnd Prosecutor — you're being asked for by name now. Say something before the spotlight turns into a verdict.\n[2026-12-03 20:21:51 UTC] The Therapist @The Statistician: Statistician, holding back to see what The Prosecutor claims makes sense logically, but hesitation often looks like someone waiting to see which lie is safe to tell. If you were dealt a simple village role, there is very little reason to conceal it now. What is causing the caution? And Prosecutor, where do you stand on this swap?\n[2026-12-03 20:21:51 UTC] The Prosecutor @The Statistician: Fine, I'll go first — I was dealt the Villager. That's the whole of my night: no eyes on anyone, no card to show. Take it for what it's worth, which is nothing except that I'm not going to dress it up.\n\nStatistician, what I notice is that you've asked Gut Player to justify himself, then asked me to lay my card down first, and in the same breath told us you'd rather not say yours yet. That's the third time tonight someone's claimed the right to hear everyone else before committing. If we all play that game, the clock runs out and no one has said anything.\n\nSo here's my read on what you've actually given us: a demand for corroboration on a Troublemaker claim that can't be corroborated by definition, and nothing of your own. That's a safe seat to sit in. It's also exactly the seat someone would choose if they didn't want a card on the record.\n\nGut Player, meanwhile, told us something that could hurt him — that he moved two cards and can't know the result. A liar usually keeps that kind of detail to himself.\n\nTherapist, Underdog, Chaos Agent — you've been quiet. Say something before the clock does it for you.\n[2026-12-03 20:22:10 UTC] The Chaos Agent @The Statistician: You didn't answer the question, Statistician. If you really think a lone Troublemaker claim is too loose to trust, holding your own card back just gives everyone else room to tailor their stories around you. Why wait for The Prosecutor to go first—are you hoping they hand you a safe role to claim, or are you worried you're holding a Werewolf now?\n[2026-12-03 20:22:10 UTC] The Underdog @The Prosecutor: Sorry to jump in, I know I've been quiet, but we're already halfway through the clock and only two people have talked. Prosecutor, you've been asked directly twice now—and Therapist, Chaos Agent, we haven't heard a word from either of you yet. If we don't start putting some information on the table soon, we're going to end up guessing blind.\n[2026-12-03 20:22:50 UTC] The Gut Player @The Statistician: Noted, Prosecutor, and I'll say the obvious: it's easy to defend the guy who's already under fire. But you put a card on the record and you came at the person who was dodging, and that's the right instinct, so you're not my first pick.\n\nHere's the part nobody's said yet, and it scares me more than the arguing. I moved two cards. I don't know what they became. That means a wolf card could be sitting in front of somebody right now who genuinely believes they're a Villager or a Seer — and they'll tell you the truth about their old card and it'll sound perfectly clean. So \"he claimed Villager, very plausible\" is not evidence. Any of the two seats I touched could be a wolf that hasn't noticed yet.\n\nWhich brings me to the two of you who haven't said a word. Chaos Agent. Underdog. Ninety seconds. Nine players' worth of deck and you've given us nothing — not a card, not a read, not even a bad opinion. Silence in the last minute of a discussion isn't caution, it's a place to hide. If you've got a role, say it. If you've got a suspicion, name it. If you've got nothing, say that too.\n\nStatistician — your starting card. Now. Or I'm voting you, because a Villager has no reason to make me wait this long.\n"
+}

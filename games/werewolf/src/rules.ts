@@ -4,7 +4,7 @@
  * kept identical to the legacy engine so translation and the replay UI agree.
  */
 import { roleZh } from './bilingual.ts';
-import type { Rng } from "@agent-table/core";
+import type { Rng } from "@endless-werewolf/core";
 
 export const ROLE = {
   Werewolf: "Werewolf", Seer: "Seer", Robber: "Robber", Troublemaker: "Troublemaker",

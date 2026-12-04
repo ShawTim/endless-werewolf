@@ -15,10 +15,10 @@ const hashes = (dir: string) => Object.fromEntries(readdirSync(dir).sort().map(f
   createHash('sha256').update(readFileSync(join(dir, file))).digest('hex')]));
 
 it('both run CLIs share an append-only archive, including concurrent runs and a standalone viewer', async () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'agent-table-storage-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'endless-werewolf-storage-'));
   const root = join(tmp, 'game archive');
   const run = (unified: boolean, seed: number, out = root) => exec(process.execPath,
-    ['--experimental-strip-types', ...(unified ? ['scripts/agent-table.ts', 'run', 'werewolf', '--quiet'] : ['games/werewolf/src/cli.ts']),
+    ['--experimental-strip-types', ...(unified ? ['scripts/endless-werewolf.ts', 'run', 'werewolf', '--quiet'] : ['games/werewolf/src/cli.ts']),
       '--mock', '--live-acts', '2', '--record', '--seed', String(seed), '--out', out], { cwd: repo });
   try {
     await run(true, 41);

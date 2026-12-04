@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Endless Werewolf · 2D 公開戰報閱讀器</title>
+  <meta name="description" content="Spoiler-free 2D public council log replays of AI agents playing Classic & One Night Werewolf on @endless-werewolf/core.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Endless Werewolf — 2D Council Log Reader">
+  <meta property="og:description" content="Spoiler-free step-by-step public replays from the @endless-werewolf/core tabletop agent harness.">
+  <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./reader.css?v=20261204a">
+</head>
+<body>
+  <a class="skip-link" href="#feed" id="skip-link">跳至對局內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Endless Werewolf Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-name">Endless Werewolf</strong>
+          <span class="brand-sub" id="brand-sub">多代理遊戲框架 · 公開戰報</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <label class="game-picker">
+          <span class="sr-only" id="archive-label">選擇對局</span>
+          <select id="archive" aria-labelledby="archive-label"></select>
+        </label>
+        <button id="lang" class="btn btn-ghost" type="button">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="status-region" role="status" aria-live="polite">
+    <div id="status-box" class="status-box" data-tone="info" hidden>
+      <p id="status"></p>
+      <button id="retry" class="btn btn-subtle" type="button" hidden>重試</button>
+    </div>
+  </div>
+
+  <main id="app" class="app" hidden>
+    <section class="feed-col" aria-labelledby="game-title">
+      <div class="game-hero">
+        <div class="hero-badges">
+          <span id="mode-badge" class="mode-badge"></span>
+          <span id="size-badge" class="soft-badge"></span>
+        </div>
+        <h1 id="game-title" class="game-title"></h1>
+        <p id="hero-note" class="hero-note"></p>
+      </div>
+
+      <details id="cast" class="cast" hidden>
+        <summary class="cast-summary">
+          <span class="cast-summary-main">
+            <span class="cast-chevron" aria-hidden="true"></span>
+            <span id="cast-label"></span>
+          </span>
+          <span id="cast-sub" class="cast-sub"></span>
+        </summary>
+        <ul id="cast-grid" class="cast-grid"></ul>
+      </details>
+
+      <div id="strip" class="seat-strip" aria-label="玩家"></div>
+
+      <div id="filter-bar" class="filter-bar" hidden>
+        <span id="filter-text"></span>
+        <button id="filter-clear" class="btn btn-chip" type="button"></button>
+      </div>
+
+      <ol id="feed" class="feed" aria-live="polite"></ol>
+      <div id="feed-next" class="feed-next" aria-hidden="true">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span id="feed-next-text"></span>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <section class="panel table-panel" aria-labelledby="table-heading">
+        <header class="panel-head">
+          <h2 id="table-heading" class="panel-title"></h2>
+          <span id="alive-count" class="soft-badge"></span>
+        </header>
+        <div class="ring-wrap">
+          <div id="ring" class="ring">
+            <svg id="ring-arrows" class="ring-arrows" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <div id="ring-center" class="ring-center"></div>
+          </div>
+        </div>
+        <p id="table-hint" class="panel-hint"></p>
+      </section>
+
+      <section class="panel chapters-panel" aria-labelledby="chapters-heading">
+        <header class="panel-head">
+          <h2 id="chapters-heading" class="panel-title"></h2>
+        </header>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <nav id="dock" class="dock" aria-label="對局步驟導覽" hidden>
+    <div class="dock-inner">
+      <div class="dock-progress">
+        <input id="scrub" class="scrub" type="range" min="1" max="1" value="1" step="1">
+      </div>
+      <div class="dock-row">
+        <div class="dock-readout">
+          <strong id="progress"></strong>
+          <span id="step-meta" class="step-meta"></span>
+        </div>
+        <div class="dock-controls">
+          <button id="first" class="btn btn-icon" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6V6Z"/></svg>
+          </button>
+          <button id="prev" class="btn btn-icon" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button id="play" class="btn btn-play" type="button" aria-pressed="false">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button id="next" class="btn btn-icon btn-next" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button id="speed" class="btn btn-speed" type="button">1×</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <footer class="site-footer">
+    <p id="footer-note"></p>
+  </footer>
+
+  <script type="module" src="./reader.js?v=20261204a"></script>
+</body>
+</html>

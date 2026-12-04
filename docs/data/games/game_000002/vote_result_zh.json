@@ -2,20 +2,131 @@
   "status": "completed",
   "game_id": "game_000002",
   "votes": {
-    "The Prosecutor": "The Underdog",
-    "The Therapist": "The Prosecutor",
-    "The Chaos Agent": "The Prosecutor",
-    "The Gut Player": "The Statistician",
+    "The Prosecutor": "The Statistician",
+    "The Therapist": "The Underdog",
+    "The Chaos Agent": "The Therapist",
+    "The Gut Player": "The Chaos Agent",
     "The Statistician": "The Prosecutor",
-    "The Underdog": "The Statistician"
+    "The Underdog": "The Prosecutor"
   },
   "tally": {
+    "The Statistician": 1,
     "The Underdog": 1,
-    "The Prosecutor": 3,
-    "The Statistician": 2
+    "The Therapist": 1,
+    "The Chaos Agent": 1,
+    "The Prosecutor": 2
   },
   "executed": [
     "The Prosecutor"
   ],
-  "vote_trace": []
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Statistician": 45,
+        "The Gut Player": 40,
+        "The Chaos Agent": 45,
+        "The Underdog": 40,
+        "The Therapist": 20
+      },
+      "thought": "統計學家的強盜說法其實自洽：他搶了小人物，所以小人物現在持有強盜牌，統計學家則持有村民牌——這樣「三人都自稱村民」的算術就說得通，實際在外的村民牌只剩一張。這是一套乾淨的說法，而乾淨的說法正是我懷疑的。無論如何，風向已經偏向他，且沒有狼人在火線上；我把票投在票數所在之處，並保持不當那個大聲的考官。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7300,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Underdog",
+      "suspicions": {
+        "The Chaos Agent": 55,
+        "The Gut Player": 15,
+        "The Prosecutor": 100,
+        "The Statistician": 20,
+        "The Underdog": 85
+      },
+      "thought": "因為時間到，我跳預言家指控小人物的發言沒能說出口。從場上資訊來看：我的狼同伴嚴審官、直覺俠和小人物都宣告村民（牌堆僅兩張）。統計學家宣告強盜換了直覺俠並看到村民，這大幅洗白了他們兩人（除非攪局者是搗蛋鬼換過牌，否則攪局者可能是預言家、搗蛋鬼或爪牙）。在剩下的兩位村民宣告者（嚴審官與小人物）之中，村民很可能會投給嚴審官、小人物或沒跳身分的我。投給小人物是我保住狼同伴、爭取平票或處決村民的最佳選擇。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 22028,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Prosecutor": 45,
+        "The Therapist": 80,
+        "The Gut Player": 25,
+        "The Statistician": 55,
+        "The Underdog": 60
+      },
+      "thought": "我交換了嚴審官和統計學家的牌，所以他們之中如果有人原本是狼人，現在牌在另一個人手上。相對地，心理諮商師從頭到尾都沒報身分，整場討論都在打太極，而且沒人換過他的牌。場上有三個村民卻沒人跳預言家，投給心理諮商師是最有機會抓到沒被換牌的狼人的選擇。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 40248,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 65,
+        "The Prosecutor": 50,
+        "The Statistician": 45,
+        "The Therapist": 45,
+        "The Underdog": 40
+      },
+      "thought": "統計學家宣稱搶了我並看到村民——若為真，我現在是強盜（村莊方），而他拿著我原本的牌。無論如何我該找狼。攪局者承認有夜間行動卻刻意不講、還要等別人先開口——這是我最信的時機破口。投攪局者。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 8219,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 45,
+        "The Chaos Agent": 45,
+        "The Gut Player": 15,
+        "The Underdog": 15
+      },
+      "thought": "我搶了嚴審官的牌並變成了狼人，這意味著嚴審官現在拿著我的強盜牌（除非搗蛋鬼換過牌，但沒人跳搗蛋鬼）。由於時間到之前我沒搶到發言權，場上沒人知道我的宣稱，而有三人（嚴審官、直覺俠、小人物）都認領了村民。因為嚴審官原本是狼人卻謊稱村民，他最容易成為全場集火的目標——而且嚴審官現在拿的是強盜牌，投死他就等於投死好人，我就能獲勝！",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 21708,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 75,
+        "The Therapist": 50,
+        "The Chaos Agent": 45,
+        "The Gut Player": 35,
+        "The Statistician": 35
+      },
+      "thought": "我拿到的是兩張村民牌之一。統計學家自稱強盜，並表示偷了直覺俠的牌且看到村民，這直接與嚴審官的村民說法矛盾。嚴審官自稱村民後就一直保持沉默。雖然心理諮商師和攪局者都沒亮出身分，但嚴審官陷入了明確的牌數矛盾，因此我決定投給嚴審官。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 30682,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
 }

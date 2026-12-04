@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
   LLMPlayer, MockProvider, ProviderError, RecordingProvider, ReplayDivergence, ReplayProvider, ToolRejected,
-  ScriptedPlayer, findLeaks, injectorPolicy, runGame,
+  ScriptedPlayer, Table, findLeaks, injectorPolicy, runGame,
   type CassetteEntry, type Completion, type Provider, type SeatSpec,
-} from "@agent-table/core";
+} from "@endless-werewolf/core";
 import { Werewolf, similarity, type WerewolfOptions } from "../src/index.ts";
 import { nightResult, writeGame } from "../src/export.ts";
 import { evaluateWerewolfDir, formatMarkdownReport } from "../src/eval.ts";
@@ -28,6 +28,25 @@ class Down implements Provider {
 }
 
 describe("werewolf", () => {
+  it('shows the exact dealt multiset in every system prompt and rules.md, including custom decks', async () => {
+    for (const deck of [roles, ['Werewolf','Seer','Robber','Troublemaker','Villager','Villager','Villager','Tanner','Minion']]) {
+      const g = game({roles:deck}), seats = mockSeats(), table = new Table({seats,seed:7009});
+      g.setup(table);
+      const dealt = [...Object.values(g.state.players).map(p=>p.initial_role), ...g.state.center_cards];
+      const expected = Object.fromEntries([...new Set(dealt)].map(role=>[role,dealt.filter(r=>r===role).length]));
+      for (const seat of seats) {
+        const reader = table.workspace(seat.id).tools({notebook:false}).find(t=>t.name==='read_file')!;
+        const rules = String(await reader.handler({path:'rules.md'}));
+        assert.ok(g.systemPrompt(seat).includes(rules));
+        const line = rules.split('\n').find(l=>l.startsWith('- Cards in the game:'))!;
+        const entries = [...line.matchAll(/(\w+) ×(\d+)/g)].map(m=>[m[1],Number(m[2])]);
+        assert.deepEqual(Object.fromEntries(entries),expected);
+        assert.equal(entries.length,Object.keys(expected).length);
+      }
+    }
+    const bad = game({roles:roles.slice(1)});
+    assert.throws(()=>bad.setup(new Table({seats:mockSeats(),seed:1})),/exactly three center cards/);
+  });
   it("plays a full mock game and produces the legacy schema", async () => {
     const { record } = await runGame(game(), mockSeats(), { seed: 3 });
     const r = record.outcome.result;

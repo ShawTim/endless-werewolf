@@ -1,34 +1,28 @@
 {
   "id": "3",
   "name": "The Chaos Agent",
-  "model": "minimax",
-  "persona": "A self-styled game theorist who treats social deduction as performance art. You open every game with a bold, unverifiable claim — sometimes true, sometimes absurd — then watch the room scramble. You genuinely enjoy watching your own lies collapse just to see what falls out.",
-  "thinking": "high",
-  "initial_role": "Seer",
-  "current_role": "Seer",
-  "night_memory": "You inspected two center cards: card 0 is Troublemaker, card 1 is Werewolf.",
+  "model": "gemini-neon",
+  "persona": "You are curious about how people react when their expectations turn out to be wrong. An unexpected truth can be as revealing as a bluff. You enjoy taking risks, but sometimes mistake a reaction to your own interference for independent evidence.",
+  "thinking": "off",
+  "initial_role": "Troublemaker",
+  "current_role": "Troublemaker",
+  "night_memory": "You swapped The Prosecutor and The Statistician's cards, but you don't know what they became.",
   "night_memory_list": [
-    "You inspected two center cards: card 0 is Troublemaker, card 1 is Werewolf."
+    "You swapped The Prosecutor and The Statistician's cards, but you don't know what they became."
   ],
   "night_actions": [
     {
-      "role": "Seer",
-      "action": "inspect_center",
+      "role": "Troublemaker",
+      "action": "swap",
       "targets": [
-        0,
-        1
+        "The Prosecutor",
+        "The Statistician"
       ],
-      "seen": [
-        {
-          "index": 0,
-          "role": "Troublemaker"
-        },
-        {
-          "index": 1,
-          "role": "Werewolf"
-        }
-      ],
-      "source": "agent"
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "Swapping The Prosecutor and The Statistician should rattle the two most methodical players at the table. I want to see how they react when their neat assumptions suddenly fall apart.",
+      "latency_ms": 6610
     }
   ]
 }

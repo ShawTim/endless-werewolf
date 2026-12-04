@@ -1,0 +1,129 @@
+{
+  "status": "completed",
+  "game_id": "game_000021",
+  "votes": {
+    "The Prosecutor": "The Underdog",
+    "The Therapist": "The Prosecutor",
+    "The Chaos Agent": "The Prosecutor",
+    "The Gut Player": "The Prosecutor",
+    "The Statistician": "The Underdog",
+    "The Underdog": "The Prosecutor"
+  },
+  "tally": {
+    "The Underdog": 2,
+    "The Prosecutor": 4
+  },
+  "executed": [
+    "The Prosecutor"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Underdog",
+      "suspicions": {
+        "The Therapist": 45,
+        "The Chaos Agent": 40,
+        "The Gut Player": 45,
+        "The Statistician": 35,
+        "The Underdog": 65
+      },
+      "thought": "I'm the Tanner — I need to die tonight. I refused three direct challenges to name my second center card, which is exactly the kind of stonewalling that earns votes, and Underdog's counter-claim keeps the clash on the table. Voting Underdog keeps the two-way split alive so the table's votes concentrate on the two of us. Statistician's \"both Villager cards spoken for\" line is tidy but unverifiable; keeping him low so I don't add a third vote magnet.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 5426,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Chaos Agent": 35,
+        "The Gut Player": 15,
+        "The Statistician": 15,
+        "The Underdog": 25
+      },
+      "thought": "I am the lone Werewolf (unless swapped by Troublemaker, which nobody claimed, though Chaos Agent stayed silent and could be Minion, Tanner, or Troublemaker). Both Prosecutor and Underdog claimed Seer and said they saw a Werewolf in the center! Since I am the lone Werewolf, at least one of them is lying (or Underdog is Minion/Tanner/bluffing). Prosecutor explicitly pushed the table to vote between Prosecutor and Underdog ('Vote me or vote Underdog'). Voting for The Prosecutor aligns with the table's main split, maximizes the chance that Prosecutor gets eliminated instead of me, and keeps suspicion off me.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 17314,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 100,
+        "The Gut Player": 10,
+        "The Statistician": 10,
+        "The Underdog": 10
+      },
+      "thought": "I am the Minion and The Therapist is the lone Werewolf. Nobody claimed Robber or Troublemaker, so The Therapist is almost certainly still the Werewolf. The Prosecutor drew the most heat from The Underdog, The Gut Player, and The Statistician for refusing to name the second center card, so piling my vote onto The Prosecutor is the best way to keep votes off The Therapist.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 11513,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 72,
+        "The Therapist": 50,
+        "The Chaos Agent": 38,
+        "The Statistician": 30,
+        "The Underdog": 55
+      },
+      "thought": "Dealt Villager, no night info, and no Robber/Troublemaker claimed, so I likely still hold Villager — meaning I need a Werewolf dead. The Prosecutor's refusal to name his second center card costs nothing after the night ends; it only preserves room to change his story. He doubled down on that while pressed with time running out. That's the hedge I distrust most. Underdog is second: spoke second, same headline, also withheld his second card, though he at least forced the confrontation. Therapist hedging on their own card is third; Statistician's Villager claim matches mine and fits the deck.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 11274,
+      "source": "agent",
+      "agent_steps": 2
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Underdog",
+      "suspicions": {
+        "The Prosecutor": 50,
+        "The Therapist": 40,
+        "The Chaos Agent": 45,
+        "The Gut Player": 35,
+        "The Underdog": 65
+      },
+      "thought": "Neither Prosecutor nor Underdog named their second center card, leaving us with two symmetric Seer claims and no Robber/Troublemaker reveals. However, Underdog spoke second, copied Prosecutor's exact 'one center card is a Werewolf' framing without adding any distinguishing detail, and demanded Prosecutor name the second card while refusing to provide it himself. If a lone wolf checked one center card and saw a Werewolf, they could safely claim Seer knowing one center card is a Werewolf without knowing the second card—which fits both, or Underdog copied Prosecutor's leak as a Minion/Wolf. Voting Underdog as the slightly higher-probability liar.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 3805,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 85,
+        "The Therapist": 30,
+        "The Chaos Agent": 30,
+        "The Gut Player": 20,
+        "The Statistician": 20
+      },
+      "thought": "The Prosecutor directly counterclaimed my Seer role, conveniently knew a Werewolf is in the center, and flatly refused to name a second center card even when pressed. A lone Werewolf knows the other wolf is in the center and only gets to peek at one center card, which explains why they couldn't name two. Nobody claimed Troublemaker, so I'm playing as Village and voting The Prosecutor.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 16279,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

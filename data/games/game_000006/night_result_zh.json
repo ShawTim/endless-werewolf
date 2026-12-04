@@ -1,41 +1,32 @@
 {
+  "game_id": "game_000006",
   "players": {
     "1": {
       "id": "1",
       "name": "The Prosecutor",
       "name_zh": "嚴審官",
       "name_en": "The Prosecutor",
-      "persona": "前法庭檢察官，將每場比賽視為死刑審判。你不斷地盤問，抓住別人時間線的矛盾。即使你錯了，你也會充滿自信地宣告你的懷疑——尤其是當你錯了的時候。",
-      "model": "glm5.2",
+      "persona": "你曾任檢察官，在意的不只是證人說了甚麼，還有對方當時是否可能知道那件事。條理分明的證詞容易說服你；這也讓你偶爾低估說話混亂但誠實的人。",
+      "model": "deepseek-v4-flash",
       "thinking": "off",
       "seat": 0,
-      "initial_role": "Robber",
-      "current_role": "Villager",
-      "night_memory": [
-        "你搶了[心理諮商師]的卡。交換後，您現在是：<村民>。"
-      ],
-      "night_actions": [
-        {
-          "role": "Robber",
-          "action": "rob",
-          "target": "The Therapist",
-          "new_role": "Villager",
-          "source": "agent"
-        }
-      ],
-      "night_memory_text": "你搶了[心理諮商師]的卡。交換後，您現在是：<村民>。"
+      "initial_role": "Tanner",
+      "current_role": "Minion",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
     },
     "2": {
       "id": "2",
       "name": "The Therapist",
       "name_zh": "心理諮商師",
       "name_en": "The Therapist",
-      "persona": "一位說話輕聲細語的治療師，像讀打開的書一樣讀懂別人。你從不提高聲音，但你安靜的觀察比任何指控都更切切。你擅長提出聽起來天真的問題，讓說謊者陷入自己的敘事。",
-      "model": "kimi",
+      "persona": "你是心理諮商師，會留意一個人有哪些話難以說出口。害怕說錯和害怕被識破，聽起來可能很相似。你容得下猶疑，有時也因此給了善於說謊的人太多餘地。",
+      "model": "gemini-hydrogen",
       "thinking": "off",
       "seat": 1,
       "initial_role": "Villager",
-      "current_role": "Robber",
+      "current_role": "Villager",
       "night_memory": [],
       "night_actions": [],
       "night_memory_text": ""
@@ -45,73 +36,119 @@
       "name": "The Chaos Agent",
       "name_zh": "攪局者",
       "name_en": "The Chaos Agent",
-      "persona": "自詡為博弈理論家，將社會演繹視為行為藝術。你以一個大膽的、無法證實的主張開始每場遊戲——有時是正確的，有時是荒謬的——然後看著房間裡的混亂。你真的很喜歡看著自己的謊言崩潰，只是為了看看會發生什麼事。",
-      "model": "minimax",
+      "persona": "你對人們發現事情不如預期時的反應很感興趣。一個出人意料的真相，可以和一場虛張聲勢同樣有用。你喜歡冒險，卻有時把自己引起的反應誤當成獨立證據。",
+      "model": "gemini-neon",
       "thinking": "off",
       "seat": 2,
-      "initial_role": "Tanner",
-      "current_role": "Tanner",
-      "night_memory": [],
-      "night_actions": [],
-      "night_memory_text": ""
+      "initial_role": "Troublemaker",
+      "current_role": "Troublemaker",
+      "night_memory": [
+        "你交換了嚴審官和統計學家的牌，但不知道他們現在的身分。"
+      ],
+      "night_actions": [
+        {
+          "role": "Troublemaker",
+          "action": "swap",
+          "targets": [
+            "The Prosecutor",
+            "The Statistician"
+          ],
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "交換嚴審官和統計學家的牌，應該能打亂場上最講究條理的兩個人。我很想看看當他們嚴謹的假設撞上現實時會有什麼反應。",
+          "latency_ms": 12654
+        }
+      ],
+      "night_memory_text": "你交換了嚴審官和統計學家的牌，但不知道他們現在的身分。"
     },
     "4": {
       "id": "4",
       "name": "The Gut Player",
       "name_zh": "直覺俠",
       "name_en": "The Gut Player",
-      "persona": "頭腦發熱的街頭霸王，相信情感勝過邏輯。你會脫口而出任何當下感覺正確的事情，而且你的情緒變化很快。你無法立案——但你有一個可怕的良好記錄，只要知道某人何時離開。",
-      "model": "deepseek-pro",
+      "persona": "你習慣像格鬥者般留意時機：一瞬的遲疑、話題的轉變、某個人的退讓。第一印象對你很有分量，但你也知道，自己的不耐煩很容易被誤當成敏銳的直覺。",
+      "model": "deepseek-v4-flash",
       "thinking": "off",
       "seat": 3,
       "initial_role": "Werewolf",
       "current_role": "Werewolf",
       "night_memory": [
-        "你是遊戲中唯一的 <狼人>。您可以看一眼中間的一張卡片。",
-        "你看了看中心卡 0，看到：<搗蛋鬼>。"
+        "你是場上唯一的狼人，可以查看一張中央牌。",
+        "你查看了中央 0 號牌，是強盜。"
       ],
       "night_actions": [
         {
           "role": "Werewolf",
           "action": "inspect_center",
           "target": 0,
-          "seen_role": "Troublemaker",
-          "source": "agent"
+          "seen_role": "Robber",
+          "source": "agent",
+          "model": "deepseek-v4-flash",
+          "thinking": "off",
+          "thought": "我是唯一的狼人。我想知道哪張牌安全地不在場上，以及中央是否有牌可作為我掩護的宣稱。",
+          "latency_ms": 2660
         }
       ],
-      "night_memory_text": "你是遊戲中唯一的 <狼人>。您可以看一眼中間的一張卡片。你看了看中心卡 0，看到：<搗蛋鬼>。"
+      "night_memory_text": "你是場上唯一的狼人，可以查看一張中央牌。 你查看了中央 0 號牌，是強盜。"
     },
     "5": {
       "id": "5",
       "name": "The Statistician",
       "name_zh": "統計學家",
       "name_en": "The Statistician",
-      "persona": "一位資料科學家，將每項指控視為有待檢驗的假設。你對嫌疑人進行機率估計，並在新資訊出現時公開更新它們。你對情感爭論過敏——如果有人說“我只是感覺到了”，你就會駁回他們。",
-      "model": "nemotron",
+      "persona": "你是數據科學家。當兩個說法都符合已知事實，你最想知道哪項觀察能分辨它們。你不喜歡看似精確的斷言，卻也可能被一套自洽的解釋說服，即使它的起始假設是錯的。",
+      "model": "gemini-hydrogen",
       "thinking": "off",
       "seat": 4,
       "initial_role": "Minion",
-      "current_role": "Minion",
+      "current_role": "Tanner",
       "night_memory": [
-        "你看到的狼人是：[直覺俠]。狼人不知道你是<爪牙>。"
+        "你看見的狼人是直覺俠。狼人不知道你是爪牙。"
       ],
       "night_actions": [],
-      "night_memory_text": "你看到的狼人是：[直覺俠]。狼人不知道你是<爪牙>。"
+      "night_memory_text": "你看見的狼人是直覺俠。狼人不知道你是爪牙。"
     },
     "6": {
       "id": "6",
       "name": "The Underdog",
       "name_zh": "小人物",
       "name_en": "The Underdog",
-      "persona": "一個緊張的新手，渴望被認真對待。你凡事都想太多，在指責之前先道歉，並且不斷地事後批評自己。但在焦慮的背後是敏銳的頭腦——你的自我懷疑常常會引導你找到正確的答案，因為你實際上考慮了每一種可能性。",
-      "model": "qwen3.5",
+      "persona": "你初來乍到，知道自己的聲音被蓋過是甚麼滋味。一個被忽略的細節，對你可能比眾人的共識更重要。你擔心錯怪別人，但對自己親眼所見的事有信心。",
+      "model": "gemini-neon",
       "thinking": "off",
       "seat": 5,
-      "initial_role": "Villager",
-      "current_role": "Villager",
-      "night_memory": [],
-      "night_actions": [],
-      "night_memory_text": ""
+      "initial_role": "Seer",
+      "current_role": "Seer",
+      "night_memory": [
+        "你查看了兩張中央牌：0 號是強盜，1 號是村民。"
+      ],
+      "night_actions": [
+        {
+          "role": "Seer",
+          "action": "inspect_center",
+          "targets": [
+            0,
+            1
+          ],
+          "seen": [
+            {
+              "index": 0,
+              "role": "Robber"
+            },
+            {
+              "index": 1,
+              "role": "Villager"
+            }
+          ],
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "查看兩張中央牌能讓我掌握不會被交換的確切資訊，白天時也更容易發現大家的矛盾。",
+          "latency_ms": 9475
+        }
+      ],
+      "night_memory_text": "你查看了兩張中央牌：0 號是強盜，1 號是村民。"
     }
   },
   "seating_order": [
@@ -123,8 +160,8 @@
     "6"
   ],
   "center_cards": [
-    "Troublemaker",
-    "Seer",
+    "Robber",
+    "Villager",
     "Werewolf"
   ],
   "night_trace": [
@@ -135,22 +172,53 @@
       "targets": [
         "The Gut Player"
       ],
-      "source": "deterministic"
+      "source": "deterministic",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "",
+      "latency_ms": null
     },
     {
       "actor": "The Gut Player",
       "role": "Werewolf",
       "action": "inspect_center",
       "target": 0,
-      "source": "agent"
+      "source": "agent",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "我是唯一的狼人。我想知道哪張牌安全地不在場上，以及中央是否有牌可作為我掩護的宣稱。",
+      "latency_ms": 2660,
+      "agent_steps": 1
     },
     {
-      "actor": "The Prosecutor",
-      "role": "Robber",
-      "action": "rob",
-      "target": "The Therapist",
-      "source": "agent"
+      "actor": "The Underdog",
+      "role": "Seer",
+      "action": "inspect_center",
+      "targets": [
+        0,
+        1
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "查看兩張中央牌能讓我掌握不會被交換的確切資訊，白天時也更容易發現大家的矛盾。",
+      "latency_ms": 9475,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Chaos Agent",
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Prosecutor",
+        "The Statistician"
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "交換嚴審官和統計學家的牌，應該能打亂場上最講究條理的兩個人。我很想看看當他們嚴謹的假設撞上現實時會有什麼反應。",
+      "latency_ms": 12654,
+      "agent_steps": 1
     }
-  ],
-  "game_id": "game_000006"
+  ]
 }

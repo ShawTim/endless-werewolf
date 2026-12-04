@@ -2,19 +2,129 @@
   "status": "completed",
   "game_id": "game_000004",
   "votes": {
-    "The Prosecutor": "The Therapist",
-    "The Therapist": "The Prosecutor",
-    "The Chaos Agent": "The Prosecutor",
+    "The Prosecutor": "The Gut Player",
+    "The Therapist": "The Gut Player",
+    "The Chaos Agent": "The Underdog",
     "The Gut Player": "The Therapist",
-    "The Statistician": "The Therapist",
+    "The Statistician": "The Gut Player",
     "The Underdog": "The Therapist"
   },
   "tally": {
-    "The Therapist": 4,
-    "The Prosecutor": 2
+    "The Gut Player": 3,
+    "The Underdog": 1,
+    "The Therapist": 2
   },
   "executed": [
-    "The Therapist"
+    "The Gut Player"
   ],
-  "vote_trace": []
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Gut Player",
+      "suspicions": {
+        "The Therapist": 30,
+        "The Chaos Agent": 45,
+        "The Gut Player": 20,
+        "The Statistician": 5,
+        "The Underdog": 35
+      },
+      "thought": "我是狼人（搭檔：統計學家）。殺掉非狼即可。直覺俠在最後發言中自願當被投出的那個人，他若是村民或皮匠，死了對我的陣營毫無損失。他那句「我的說法已經預先破了」也很像是先替換牌找藉口。小人物握有夜間行動卻拖延，可能是預言家或強盜，所以我不投他。統計學家保持乾淨——我已為他作保。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6944,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Gut Player",
+      "suspicions": {
+        "The Prosecutor": 100,
+        "The Chaos Agent": 0,
+        "The Gut Player": 0,
+        "The Statistician": 100,
+        "The Underdog": 0
+      },
+      "thought": "我是爪牙，而狼人是嚴審官和統計學家。時間到了我沒能發言，因此我沒有宣稱任何角色，不過嚴審官宣稱預言家並保了統計學家是村民，同時施壓小人物。同時，直覺俠之前因為自己的村民宣稱顯得薄弱，已經主動表示可以投他（「投我吧」）。投票給直覺俠最有機會保住兩位狼人隊友，為狼人陣營拿下勝利。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 4595,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Underdog",
+      "suspicions": {
+        "The Prosecutor": 25,
+        "The Therapist": 65,
+        "The Gut Player": 30,
+        "The Statistician": 20,
+        "The Underdog": 75
+      },
+      "thought": "直覺俠幾乎是在求大家投他，這太像皮匠了，我不會踩這個陷阱。嚴審官自稱預言家並查到統計學家是村民，如果直覺俠在說謊的話，這完全說得通。剩下的就是迴避身分問題的心理諮商師，以及整場聲稱有夜晚行動卻一直拖延、始終沒報出來的最後一個嫌疑人小人物。我把票投給小人物，這是我最看好的狼人目標。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 19473,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Chaos Agent": 55,
+        "The Prosecutor": 60,
+        "The Statistician": 62,
+        "The Therapist": 50,
+        "The Underdog": 58
+      },
+      "thought": "我被發到皮匠，整場都在把自己鋪成那具屍體——自願了三次。我的票不該把別人抬到我上面，所以投給最安靜的位子：心理諮商師，整場沒給過任何說法或判斷。懷疑值只是猜測：嚴審官的預言家說法順手洗白了統計學家；統計學家一路含糊；小人物卡著夜晚行動。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7025,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Gut Player",
+      "suspicions": {
+        "The Chaos Agent": 15,
+        "The Gut Player": 15,
+        "The Prosecutor": 100,
+        "The Therapist": 15,
+        "The Underdog": 15
+      },
+      "thought": "討論在嚴審官（我的狼隊友）跳預言家並發我村民金水後直接結束，時間到之前沒有人對跳預言家。直覺俠先前已經主動表明願意吃票（「用我吧」），且其村民宣稱最薄弱又自我矛盾，是最容易集中票數淘汰的目標，能確保我們兩匹狼都安全存活。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 4167,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Prosecutor": 55,
+        "The Therapist": 75,
+        "The Chaos Agent": 40,
+        "The Gut Player": 15,
+        "The Statistician": 25
+      },
+      "thought": "我的搗蛋鬼宣告因為時間到沒能說出口，場上沒人知道我交換了嚴審官和攪局者的牌。直覺俠那段「拿我當人頭」的發言非常像皮匠，所以我避開他。如果嚴審官是真的預言家且查到統計學家是村民，那攪局者可能是狼人（代表嚴審官現在是狼人），或者攪局者是第二張村民，而全程沒表態、也沒被我換牌的心理諮商師就是狼人。投給心理諮商師是命中未被換牌之狼人最穩妥的選擇。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 24509,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
 }

@@ -1,90 +1,78 @@
 {
+  "game_id": "game_000002",
   "players": {
     "1": {
       "id": "1",
       "name": "The Prosecutor",
       "name_zh": "嚴審官",
       "name_en": "The Prosecutor",
-      "persona": "A former courtroom prosecutor who treats every game like a capital trial. You cross-examine relentlessly, pouncing on contradictions in others' timelines. You announce your suspicions with full confidence, even when you're wrong — especially when you're wrong.",
-      "model": "glm5.2",
-      "thinking": "high",
+      "persona": "A former prosecutor. You care whether a witness could actually have known what they claim to know. A neat account is satisfying to you; that can make an honest, muddled witness look less credible than they deserve.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
       "seat": 0,
       "initial_role": "Werewolf",
-      "current_role": "Robber",
+      "current_role": "Werewolf",
       "night_memory": [
-        "You are the only <Werewolf> in play. You may peek at one center card.",
-        "You peeked at center card 1 and saw: <Werewolf>."
+        "You saw the other Werewolf is: The Therapist."
       ],
-      "night_actions": [
-        {
-          "role": "Werewolf",
-          "action": "inspect_center",
-          "target": 1,
-          "seen_role": "Werewolf",
-          "source": "agent"
-        }
-      ],
-      "night_memory_text": "You are the only <Werewolf> in play. You may peek at one center card. You peeked at center card 1 and saw: <Werewolf>."
+      "night_actions": [],
+      "night_memory_text": "You saw the other Werewolf is: The Therapist."
     },
     "2": {
       "id": "2",
       "name": "The Therapist",
       "name_zh": "心理諮商師",
       "name_en": "The Therapist",
-      "persona": "A softly spoken therapist who reads people like open books. You never raise your voice, but your quiet observations cut deeper than any accusation. You specialize in asking innocent-sounding questions that trap liars in their own narratives.",
-      "model": "kimi",
-      "thinking": "high",
+      "persona": "A therapist who notices what someone finds difficult to say. Fear of being wrong and fear of being caught can sound alike. You are patient with uncertainty, sometimes enough to give a convincing liar too much room.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
       "seat": 1,
-      "initial_role": "Villager",
-      "current_role": "Villager",
-      "night_memory": [],
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "night_memory": [
+        "You saw the other Werewolf is: The Prosecutor."
+      ],
       "night_actions": [],
-      "night_memory_text": ""
+      "night_memory_text": "You saw the other Werewolf is: The Prosecutor."
     },
     "3": {
       "id": "3",
       "name": "The Chaos Agent",
       "name_zh": "攪局者",
       "name_en": "The Chaos Agent",
-      "persona": "A self-styled game theorist who treats social deduction as performance art. You open every game with a bold, unverifiable claim — sometimes true, sometimes absurd — then watch the room scramble. You genuinely enjoy watching your own lies collapse just to see what falls out.",
-      "model": "minimax",
-      "thinking": "high",
+      "persona": "You are curious about how people react when their expectations turn out to be wrong. An unexpected truth can be as revealing as a bluff. You enjoy taking risks, but sometimes mistake a reaction to your own interference for independent evidence.",
+      "model": "gemini-neon",
+      "thinking": "off",
       "seat": 2,
-      "initial_role": "Seer",
-      "current_role": "Seer",
+      "initial_role": "Troublemaker",
+      "current_role": "Troublemaker",
       "night_memory": [
-        "You inspected two center cards: card 0 is <Troublemaker>, card 1 is <Werewolf>."
+        "You swapped The Prosecutor and The Statistician's cards, but you don't know what they became."
       ],
       "night_actions": [
         {
-          "role": "Seer",
-          "action": "inspect_center",
+          "role": "Troublemaker",
+          "action": "swap",
           "targets": [
-            0,
-            1
+            "The Prosecutor",
+            "The Statistician"
           ],
-          "seen": [
-            {
-              "index": 0,
-              "role": "Troublemaker"
-            },
-            {
-              "index": 1,
-              "role": "Werewolf"
-            }
-          ],
-          "source": "agent"
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "Swapping The Prosecutor and The Statistician should rattle the two most methodical players at the table. I want to see how they react when their neat assumptions suddenly fall apart.",
+          "latency_ms": 6610
         }
       ],
-      "night_memory_text": "You inspected two center cards: card 0 is <Troublemaker>, card 1 is <Werewolf>."
+      "night_memory_text": "You swapped The Prosecutor and The Statistician's cards, but you don't know what they became."
     },
     "4": {
       "id": "4",
       "name": "The Gut Player",
       "name_zh": "直覺俠",
       "name_en": "The Gut Player",
-      "persona": "A hot-headed streetfighter who trusts vibes over logic. You blurt out whatever feels right in the moment, and your feelings flip fast. You can't build a case — but you've got a scary-good track record of just knowing when someone is off.",
-      "model": "deepseek-pro",
+      "persona": "You have a street fighter's eye for timing: a hesitation, a change of subject, someone backing off. Your first impression carries weight with you. You know how easy it is to mistake your own irritation for a good read.",
+      "model": "deepseek-v4-flash",
       "thinking": "off",
       "seat": 3,
       "initial_role": "Tanner",
@@ -98,29 +86,14 @@
       "name": "The Statistician",
       "name_zh": "統計學家",
       "name_en": "The Statistician",
-      "persona": "A data scientist who treats every accusation as a hypothesis to be tested. You assign probability estimates to suspects and update them publicly as new information comes in. You're allergic to emotional arguments — if someone says 'I just feel it,' you dismiss them.",
-      "model": "nemotron",
-      "thinking": "high",
+      "persona": "A data scientist. When two stories fit the same facts, you are interested in the observation that would tell them apart. You dislike false precision, though a beautifully consistent explanation can still win you over even if its starting assumption is wrong.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
       "seat": 4,
-      "initial_role": "Villager",
-      "current_role": "Villager",
-      "night_memory": [],
-      "night_actions": [],
-      "night_memory_text": ""
-    },
-    "6": {
-      "id": "6",
-      "name": "The Underdog",
-      "name_zh": "小人物",
-      "name_en": "The Underdog",
-      "persona": "A nervous first-timer who's desperate to be taken seriously. You overthink everything, apologize before making accusations, and second-guess yourself constantly. But underneath the anxiety is a sharp mind — your self-doubt often leads you to the right answer because you actually consider every possibility.",
-      "model": "qwen3.5",
-      "thinking": "high",
-      "seat": 5,
       "initial_role": "Robber",
-      "current_role": "Werewolf",
+      "current_role": "Robber",
       "night_memory": [
-        "You robbed [The Prosecutor]'s card. After swapping, you are now: <Werewolf>."
+        "You robbed The Prosecutor's card. After swapping, you are now: Werewolf."
       ],
       "night_actions": [
         {
@@ -128,10 +101,29 @@
           "action": "rob",
           "target": "The Prosecutor",
           "new_role": "Werewolf",
-          "source": "agent"
+          "source": "agent",
+          "model": "gemini-hydrogen",
+          "thinking": "off",
+          "thought": "Robbing The Prosecutor gives me a clean observation to test against their likely assertive day opening.",
+          "latency_ms": 3819
         }
       ],
-      "night_memory_text": "You robbed [The Prosecutor]'s card. After swapping, you are now: <Werewolf>."
+      "night_memory_text": "You robbed The Prosecutor's card. After swapping, you are now: Werewolf."
+    },
+    "6": {
+      "id": "6",
+      "name": "The Underdog",
+      "name_zh": "小人物",
+      "name_en": "The Underdog",
+      "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 5,
+      "initial_role": "Villager",
+      "current_role": "Villager",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
     }
   },
   "seating_order": [
@@ -143,35 +135,63 @@
     "6"
   ],
   "center_cards": [
-    "Troublemaker",
-    "Werewolf",
-    "Minion"
+    "Villager",
+    "Minion",
+    "Seer"
   ],
   "night_trace": [
     {
       "actor": "The Prosecutor",
       "role": "Werewolf",
-      "action": "inspect_center",
-      "target": 1,
-      "source": "agent"
-    },
-    {
-      "actor": "The Chaos Agent",
-      "role": "Seer",
-      "action": "inspect_center",
+      "action": "peek_wolves",
       "targets": [
-        0,
-        1
+        "The Therapist"
       ],
-      "source": "agent"
+      "source": "deterministic",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "thought": "",
+      "latency_ms": null
     },
     {
-      "actor": "The Underdog",
+      "actor": "The Therapist",
+      "role": "Werewolf",
+      "action": "peek_wolves",
+      "targets": [
+        "The Prosecutor"
+      ],
+      "source": "deterministic",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "",
+      "latency_ms": null
+    },
+    {
+      "actor": "The Statistician",
       "role": "Robber",
       "action": "rob",
       "target": "The Prosecutor",
-      "source": "agent"
+      "source": "agent",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "Robbing The Prosecutor gives me a clean observation to test against their likely assertive day opening.",
+      "latency_ms": 3819,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Chaos Agent",
+      "role": "Troublemaker",
+      "action": "swap",
+      "targets": [
+        "The Prosecutor",
+        "The Statistician"
+      ],
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "Swapping The Prosecutor and The Statistician should rattle the two most methodical players at the table. I want to see how they react when their neat assumptions suddenly fall apart.",
+      "latency_ms": 6610,
+      "agent_steps": 1
     }
-  ],
-  "game_id": "game_000002"
+  ]
 }

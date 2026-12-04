@@ -1,13 +1,14 @@
 {
-  "name": "@agent-table/liars-dice",
+  "name": "@endless-werewolf/liars-dice",
+  "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Liar's Dice for Agent Table: hidden dice, bluffing bids, table talk. Written without touching the core.",
+  "description": "Liar's Dice for Endless Werewolf: hidden dice, bluffing bids, table talk. Written without touching the core.",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@agent-table/core": "0.1.0"
+    "@endless-werewolf/core": "0.1.0"
   },
   "license": "MIT"
 }

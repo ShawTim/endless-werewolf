@@ -192,7 +192,7 @@ def _call_translator_http(prompt: str) -> str:
     req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", method="POST",
                                  data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}",
-                                          "User-Agent": "agent-table/0.1"})
+                                          "User-Agent": "endless-werewolf/0.1"})
     with urllib.request.urlopen(req, timeout=240) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     return (payload["choices"][0]["message"].get("content") or "").strip()

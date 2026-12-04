@@ -1,19 +1,19 @@
 {
   "status": "completed",
   "game_id": "game_000004",
-  "generated_at": "2026-06-30T07:13:29.053668+00:00",
+  "generated_at": "2026-12-03T19:59:18.508Z",
   "interviews": {
     "dead": [
       {
-        "player_name": "The Therapist",
-        "player_name_zh": "心理諮商師",
-        "player_name_en": "The Therapist",
-        "role": "Minion",
-        "team": "werewolf_team",
-        "status": "loser",
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "winner",
         "executed": true,
-        "mood": "frustrated",
-        "quote": "The room mistook my silence for a secret, when all I was doing was listening. [The Statistician] had the right numbers — but numbers never account for what people are afraid to see."
+        "mood": "defiant",
+        "quote": "Told you my story had a hole in it and offered myself as the body three times — you all took the offer. I don't win by being believable, I win by being the vote everyone can agree on. Five minutes of honest-looking self-sabotage, and the gallows did the rest."
       }
     ],
     "winners": [],
@@ -22,56 +22,56 @@
         "player_name": "The Prosecutor",
         "player_name_zh": "嚴審官",
         "player_name_en": "The Prosecutor",
-        "role": "Robber",
+        "role": "Villager",
         "team": "village_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "I played it straight for once — no tricks, no theatrics, just facts — and the jury still got it wrong. We voted out [The Therapist] when the real threat was hiding in the margins the whole time. Next time, I'm going back to playing dirty."
+        "quote": "I built a clean case — and the Troublemaker walked through my seat and left me a Villager, so the conviction I argued for was carried out by a court I was no longer a party to. The Gut Player volunteered to be the body with the calm of a man who knew the verdict would crown him. I should have asked why he was so eager to lose; instead I admired how neatly he confessed."
+      },
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Minion",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "The Gut Player's willingness to be martyred sounded like genuine resignation, but it was the quiet confidence of someone who had us right where he wanted us. Sometimes the deepest trap is laid by someone simply asking you to end their misery."
       },
       {
         "player_name": "The Chaos Agent",
         "player_name_zh": "攪局者",
         "player_name_en": "The Chaos Agent",
-        "role": "Troublemaker",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "I gave them swaps, chaos, and enough contradictions to choke on — and they handed the verdict to [The Therapist], the only person who gave them nothing but silence. Nobody won, but nobody was supposed to. The art was in the breakdown, not the ending."
-      },
-      {
-        "player_name": "The Gut Player",
-        "player_name_zh": "直覺俠",
-        "player_name_en": "The Gut Player",
-        "role": "Villager",
-        "team": "village_team",
-        "status": "loser",
-        "executed": false,
-        "mood": "bitter",
-        "quote": "I had the facts — I stole [The Prosecutor]'s card myself, I knew they were clean. And my gut still pointed at [The Therapist], and I was wrong. Maybe next time I should just shut up and let the numbers guy talk."
+        "quote": "I spotted the Tanner bait a mile away and dodged it—only to find out I'd been turned into a Werewolf overnight while everyone else handed Gut Player the rope! Honestly, watching three players walk straight into that trap was almost worth losing."
       },
       {
         "player_name": "The Statistician",
         "player_name_zh": "統計學家",
         "player_name_en": "The Statistician",
-        "role": "Villager",
-        "team": "village_team",
+        "role": "Werewolf",
+        "team": "werewolf_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "The posterior was unambiguous: no Werewolves among players, one unclaimed role slot. [The Therapist] was the maximum-likelihood <Tanner> candidate. The group's failure to follow the math isn't a statistical anomaly — it's a design flaw in human reasoning."
+        "quote": "When a player practically begs the table to execute them to settle the score, standard Bayesian updating would identify that as an overwhelming Tanner signal. We were so fixated on dodging execution ourselves that we walked straight into a textbook suicidal prior."
       },
       {
         "player_name": "The Underdog",
         "player_name_zh": "小人物",
         "player_name_en": "The Underdog",
-        "role": "Seer",
+        "role": "Troublemaker",
         "team": "village_team",
         "status": "loser",
         "executed": false,
         "mood": "bitter",
-        "quote": "I'm sorry — I had the <Seer> card but couldn't use it, and now nobody wins. [The Statistician] did everything right, and we still lost. I keep thinking... maybe if I'd been braver, asked better questions... but I wasn't, and now we all just... didn't win."
+        "quote": "I got talked over right at the buzzer before I could even share my Troublemaker swap, which stung. At least I didn't fall for The Gut Player's obvious Tanner bait—it's just frustrating watching the rest of the table hand them the win anyway."
       }
     ]
   }

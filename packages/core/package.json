@@ -1,11 +1,22 @@
 {
-  "name": "@agent-table/core",
+  "name": "@endless-werewolf/core",
   "version": "0.1.0",
   "type": "module",
-  "description": "Zero-dependency TypeScript runtime for LLM agents playing hidden-information games: tools, sessions, visibility-scoped event log, live debate, record/replay, canary leak tests, and Brier evaluation.",
+  "description": "Zero-runtime-dependency AI agent harness for tool execution, private workspaces, multi-agent discussion and deterministic provider replay.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShawTim/endless-werewolf.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
     "dist",
-    "README.md"
+    "examples/read-brief.mjs",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -19,7 +30,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "engines": {
     "node": ">=18"

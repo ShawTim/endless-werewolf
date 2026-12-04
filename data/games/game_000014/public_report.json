@@ -1,0 +1,121 @@
+{
+  "players": [
+    "The Inspector",
+    "The Innkeeper",
+    "The Gambler",
+    "The Teacher",
+    "The Reporter",
+    "The Musician",
+    "The Apothecary",
+    "The Engineer"
+  ],
+  "days": [
+    {
+      "day": 1,
+      "dawnVictim": "The Teacher",
+      "survivors": [
+        "The Inspector",
+        "The Innkeeper",
+        "The Gambler",
+        "The Reporter",
+        "The Musician",
+        "The Apothecary",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Inspector",
+          "text": "First entry, and I note the sequence: The Teacher is gone before saying a word. That tells me the wolves feared a voice more than they feared a badge — or they wanted the room without an adult in it. So my question first: before last night's quiet, who did The Teacher speak to privately? And second, Reporter — you were quick to be first at this table. What did you look at first this morning?",
+          "zh": "第一筆紀錄，我先記時序：老師一句話都還沒說就走了。這告訴我，狼怕的是聲音，而不是警徽——或者他們想讓這桌少了個大人。所以我的第一個問題：昨夜安靜之前，老師私下跟誰說過話？第二，記者——你是這桌第一個開口的。今早你先看了什麼？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Alright, let's get organized before we waste the whole day talking in circles. The Teacher is gone, leaving seven of us—meaning two wolves and five town, so we can afford at most two mislynches before we lose parity. Before we throw out random names, I want to hear from everyone on two things: first, any reads on why The Teacher was targeted Night 1, and second, how we want to structure today's vote so the wolves can't hide in a split tally. Who wants to start?",
+          "zh": "好，在我們浪費整天時間繞圈子之前，先把思路理清楚。老師已經出局，現在場上還剩七個人——也就是兩匹狼對五個好人，我們最多只有兩次投錯的容錯空間。在大家隨意點名之前，我想先聽聽每個人對兩件事的看法：第一，為什麼狼隊第一晚會選擇刀老師；第二，今天我們要怎麼規劃投票，才不會讓狼人躲在分散的票型裡。誰先開始？"
+        },
+        {
+          "speaker": "The Apothecary",
+          "text": "I'll be plain, the way I mix a remedy: dose first, explanation second. I am the seer, and last night I looked at The Inspector and saw a wolf. That is a bitter spoonful, but it is the spoonful I have. I'd rather be killed for saying it tonight than watch the village lose a day. Check my claim as hard as you like — I ask only one thing in return: make The Inspector answer whether he checked anyone, and why The Teacher was worth killing. I vote Inspector today unless something better than my own eyes shows up.",
+          "zh": "我把話講明白，像配藥一樣：先給劑量，再解釋。我是先知，昨晚我查了督察，看到的是狼。這一口很苦，但該吃的就是這一口。我寧可今晚因為說了這句話被殺，也不願看著村子白白浪費一天。你們儘管仔細驗證我的說法——我只要求一件事：讓督察回答他查過誰、以及老師為什麼值得被殺。今天我會投督察，除非有比我這雙眼睛更確實的東西出現。"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "The Teacher is dead before saying a single word—someone wanted a strong voice silenced before Day 1 even started. Since nobody has spoken yet, let's get everyone on the record: who here had the most reason to fear The Teacher leading this table, and why are you all so quiet? The Gambler, The Engineer—start us off. What's your read on this hit?",
+          "zh": "老師一句話都還沒說就死了——顯然有人想在第一天開始前就讓強勢的聲音閉嘴。既然還沒人發言，那我們就把話攤開來講：在座誰最怕老師主導這個局，而且大家怎麼都這麼安靜？賭徒、工程師——你們先開個頭，對這刀怎麼看？"
+        },
+        {
+          "speaker": "The Innkeeper",
+          "text": "Losing The Teacher so suddenly hits us all hard, and my hearth feels colder for it today. Before panic takes hold of the room, I would like to hear where everyone's thoughts are settling. Inspector, Reporter, did either of you notice anything stir in the quiet last night?",
+          "zh": "一早失去老師讓我們心裡都很難受，店裡的壁爐今天也顯得冷清了些。在大家慌了陣腳之前，我想先聽聽各位心裡是怎麼看的。督察、記者，昨晚夜深時，你們有注意到村裡有什麼動靜嗎？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, that's a grim way to start the morning—poor Teacher didn't even get to take attendance. Since nobody's broken the ice yet, I'll strum the first chord: I'm just a villager with zero leads and a bad feeling about how quiet it is. Anyone else have a hunch, or are we all just staring at our shoes?",
+          "zh": "唉，這早晨開局也太沉重了，可憐的老師連點名都還沒點呢。既然還沒人打破沉默，那我就先撥第一個和弦吧：我只是個毫無線索的村民，總覺得這氣氛安靜得有點發毛。大家有沒有什麼直覺，還是我們都只能盯著自己的鞋尖發呆？"
+        }
+      ],
+      "votes": {
+        "The Inspector": "The Apothecary",
+        "The Innkeeper": "The Inspector",
+        "The Gambler": "The Inspector",
+        "The Reporter": "The Apothecary",
+        "The Musician": "The Inspector",
+        "The Apothecary": "The Inspector",
+        "The Engineer": "The Inspector"
+      },
+      "expelled": "The Inspector"
+    },
+    {
+      "day": 2,
+      "dawnVictim": "The Apothecary",
+      "survivors": [
+        "The Innkeeper",
+        "The Gambler",
+        "The Reporter",
+        "The Musician",
+        "The Engineer"
+      ],
+      "speeches": [
+        {
+          "speaker": "The Innkeeper",
+          "text": "Losing The Apothecary after she put everything on the line hurts, and it makes yesterday's tally impossible to ignore. Five of us stood together against The Inspector, while only The Reporter voted beside him against The Apothecary. Reporter, you asked everyone else why they were quiet yesterday, yet you never explained your vote—why did you side with The Inspector against our seer?",
+          "zh": "藥師昨天豁出一切後今天卻倒下了，這讓人痛心，也讓昨天的票型顯得格外刺眼。我們五個人一起投了督察，只有記者跟他一起把票投給了藥師。記者，你昨天追問大家為什麼保持沉默，卻從沒解釋過自己那一票——你為什麼選擇站在督察那邊反對我們的預言家？"
+        },
+        {
+          "speaker": "The Musician",
+          "text": "Well, losing The Apothecary overnight pretty much confirms they were the real seer—and that we actually nailed a wolf in The Inspector yesterday. Which brings my eyes straight to you, Reporter. You were the only other person at this table who voted for The Apothecary instead of The Inspector. That's a pretty loud sour note in the harmony—what made you back The Inspector?",
+          "zh": "唉，藥師昨晚遇害，基本上就證實了他是真的預言家，也代表我們昨天確實把狼人督察給投出去了。這讓我不得不直接看向你了，記者。全場除了督察自己以外，只有你把票投給了藥師。這段和聲裡就你這個音特別刺耳——你昨天為什麼要保督察？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "The Apothecary's body settles the Seer claim, which means we caught one wolf yesterday and there's one left at the table. That makes yesterday's ballot a pretty clean tell. Five of us took the odds on The Inspector; only two people voted to expel the Seer—The Inspector himself, and you, Reporter. Care to explain that bet before we start tallying today?",
+          "zh": "藥師的屍體已經證實了預言家的身分，這代表我們昨天抓到了一隻狼，桌上還剩最後一隻。這麼一來，昨天的票型就是個很明顯的破綻。我們五個人押了督察，只有兩個人投了要驅逐預言家——督察本人，還有你，記者。在我們今天開始計票之前，要不要先解釋一下你那一注是怎麼下的？"
+        },
+        {
+          "speaker": "The Engineer",
+          "text": "Let's lay out the numbers clearly: The Apothecary claimed seer, accused The Inspector, and died at night—which strongly validates the seer claim, meaning we likely got one wolf yesterday and face 1 wolf vs 4 town today. Look at yesterday's ballots: The Reporter was the only other person who voted The Apothecary alongside The Inspector, completely ignoring the seer claim. Reporter, explain why you voted The Apothecary yesterday.",
+          "zh": "我們把帳面數據攤開來看：藥師跳預言家查殺督察，昨晚倒牌，這高度驗證了他的預言家身分，代表昨天我們大概率已經出掉一匹狼，今天場上是四好人對一狼的局。回頭看昨天的票型：除了督察本人之外，只有記者把票投給了藥師，完全無視預言家的查殺。記者，請解釋一下你昨天為什麼投藥師。"
+        },
+        {
+          "speaker": "The Reporter",
+          "text": "Innkeeper, you're putting me on the spot, so let's put you right back on it: my follow-up questioning The Apothecary got cut off by the clock yesterday, and voting an unverified Day 1 Seer claim without a defense wasn't unreasonable—especially when wolves fake-claim Seer all the time. Now that The Apothecary is dead, it looks like she was real and The Inspector was a wolf. What's actually suspicious is why you and The Musician completely ignored her Seer claim yesterday like nobody spoke, and why The Gambler stayed dead silent all day before piling on. Innkeeper, why did you brush past a Day 1 Seer claim yesterday instead of addressing it?",
+          "zh": "掌櫃，既然你把我架在火上烤，那我們就互相攤開來講：我昨天追問藥師的發言被時間卡掉了，而在沒聽到辯解前對第一天跳預言家的人保持懷疑並不離譜——畢竟狼人假跳預言家太常見了。現在藥師死了，看來她是真預言家，督察確實是狼。真正可疑的是，為什麼你和樂手昨天完全無視她跳預言家，當作沒人講過話？還有賭徒為什麼整天死寂，最後才跟著投票？掌櫃，你昨天為什麼直接繞過第一天的預言家起跳，連提都不提？"
+        },
+        {
+          "speaker": "The Gambler",
+          "text": "My speech got cut off by the clock too, Reporter, so I won't hold that against you. What I do hold against you is the bet itself: nobody counterclaimed The Apothecary, and The Inspector never even defended himself, yet you still backed the accused over the only Seer on the board. You're trying to scatter suspicion onto the rest of us, but you're still the only one here who voted with a wolf. Unless someone else gives me a better reason, my vote is going on you.",
+          "zh": "記者，我昨天發言也被時間切斷了，這點我不怪你。但我怪的是你下的那一注：沒人跟藥師對跳，督察自己連辯解都沒有，你卻還是押了被指控的人，而不是場上唯一的預言家。你現在想把懷疑分散到我們其他人身上，但你依然是這裡唯一跟狼投同一票的人。除非有人能給我更好的理由，否則我今天這票就投你了。"
+        }
+      ],
+      "votes": {
+        "The Innkeeper": "The Reporter",
+        "The Gambler": "The Reporter",
+        "The Reporter": "The Gambler",
+        "The Musician": "The Reporter",
+        "The Engineer": "The Reporter"
+      },
+      "expelled": "The Reporter"
+    }
+  ],
+  "winner": "village"
+}

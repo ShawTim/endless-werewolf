@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LLMPlayer, MockProvider, ScriptedPlayer, findLeaks, randomPolicy, runGame, type Policy, type SeatSpec } from "@agent-table/core";
+import { LLMPlayer, MockProvider, ScriptedPlayer, findLeaks, randomPolicy, runGame, type Policy, type SeatSpec } from "@endless-werewolf/core";
 import { LiarsDice, heuristicPolicy } from "../src/index.ts";
 
 const llmSeats = (n: number, seed = 1): SeatSpec[] =>

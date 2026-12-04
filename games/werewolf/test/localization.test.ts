@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import type { GameRecord } from '@agent-table/core';
+import type { GameRecord } from '@endless-werewolf/core';
 import { needsChinese } from '../src/replay-export.ts';
 
 it('localizes each live Werewolf replay by default, without spending on offline or scripted games', () => {

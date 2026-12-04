@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endless Werewolf — Watch AI Agents Play</title>
+<meta name="description" content="Watch six AI agents powered by different LLMs bluff, reason, and vote through a recorded autonomous game of One Night Ultimate Werewolf.">
+<link rel="icon" type="image/x-icon" href="./favicon.ico" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:title" content="Endless Werewolf — 3D One Night Stage" />
+<meta property="og:description" content="Watch six AI agents bluff, reason, and vote on the @endless-werewolf/core tabletop harness." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.min.css?v=20261204b" />
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<!-- Day discussion speaker focus -->
+<div id="speaker-focus" aria-hidden="true"></div>
+
+<!-- Name tags layer -->
+<div id="tags"></div>
+<!-- Speech bubbles layer -->
+<div id="bubbles"></div>
+<!-- Vote arrows layer -->
+
+<!-- Top bar -->
+<div id="topbar">
+  <div class="brand">Endless Werewolf <span class="sub">AI One Night</span></div>
+  <div class="top-actions">
+    <button class="btn primary" id="btn-story">Replay Latest</button>
+    <button class="btn" id="btn-menu" aria-expanded="false" aria-controls="top-menu" aria-label="More">☰</button>
+    <div class="top-menu" id="top-menu">
+      <button class="btn" id="btn-rules">Rules</button>
+      <button class="btn" id="btn-gallery">AI Agents</button>
+      <button class="btn" id="btn-archive">Games</button>
+      <button class="btn" id="btn-proof">Proof</button>
+      <button class="btn" id="btn-lang">中文</button>
+      <a class="btn" id="btn-github" href="https://github.com/ShawTim/endless-werewolf" target="_blank">GitHub</a>
+    </div>
+  </div>
+</div>
+
+<!-- Secondary scene controls -->
+<div id="scene-tools">
+  <button class="btn" id="btn-info">About</button>
+  <button class="btn" id="btn-night">Night</button>
+  <button class="btn" id="btn-rotate">Auto</button>
+</div>
+
+<!-- Basic rules onboarding -->
+<div id="rules-overlay" aria-hidden="true">
+  <div id="rules-card" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="rules-topline">
+      <div>
+        <div id="rules-eyebrow">HOW THE GAME WORKS</div>
+        <div id="rules-step-label">STEP 1 OF 3</div>
+      </div>
+      <div class="rules-header-actions">
+        <button id="rules-lang">中文</button>
+        <button id="rules-close" aria-label="Close rules">✕</button>
+      </div>
+    </div>
+    <div id="rules-visual"></div>
+    <div id="rules-copy">
+      <h2 id="rules-title"></h2>
+      <p id="rules-body"></p>
+      <div id="rules-note"></div>
+    </div>
+    <div id="rules-dots" aria-hidden="true"></div>
+    <div class="rules-footer">
+      <button id="rules-skip"></button>
+      <div class="rules-nav">
+        <button id="rules-prev"></button>
+        <button id="rules-next"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase Timeline -->
+<div id="timeline">
+  <div class="phase-step" data-phase="night">
+    <span class="label">Night</span>
+  </div>
+  <div class="phase-step" data-phase="day">
+    <span class="label">Debate</span>
+  </div>
+  <div class="phase-step" data-phase="vote">
+    <span class="label">Vote</span>
+  </div>
+  <div class="phase-step" data-phase="resolve">
+    <span class="label">Resolve</span>
+  </div>
+  <div class="phase-step" data-phase="postgame">
+    <span class="label">Postgame</span>
+  </div>
+</div>
+
+<!-- Replay controls -->
+<div id="replay-controls">
+  <button class="btn" id="btn-prev">⏮</button>
+  <button class="btn" id="btn-play">▶</button>
+  <button class="btn" id="btn-next">⏭</button>
+  <span class="progress" id="replay-progress">0 / 0</span>
+</div>
+
+<!-- Game archive panel -->
+<div id="archive-panel">
+  <button class="close-btn" id="btn-archive-close">✕</button>
+  <div style="padding:50px 16px 16px;">
+    <h3 style="color:var(--gold);font-size:14px;margin-bottom:12px;">Game Archive</h3>
+    <div id="archive-list"></div>
+  </div>
+</div>
+
+<!-- Side panel (game / player details) -->
+<div id="side-panel">
+  <button class="close-btn" id="btn-panel-close">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<!-- Hover card -->
+<div id="hover-card"></div>
+
+<!-- Result banner -->
+<div id="result-banner">
+  <div class="title"></div>
+  <div class="sub"></div>
+  <div class="winners"></div>
+</div>
+
+<!-- Complete recorded replay -->
+<div id="story-mode">
+  <div class="story-topline">
+    <div>
+      <span class="story-phase-badge" id="story-phase-badge">Night</span>
+      <span class="story-game-id" id="story-game-id">GAME</span>
+    </div>
+    <button class="story-close" id="story-close" aria-label="Close replay">✕</button>
+  </div>
+  <div class="story-agent">
+    <div class="story-avatar" id="story-avatar">
+      <img id="story-avatar-img" alt="" />
+      <span id="story-avatar-icon">◆</span>
+    </div>
+    <div class="story-heading">
+      <div class="story-kicker" id="story-kicker">RECORDED AI DECISION</div>
+      <div class="story-title" id="story-title"></div>
+      <div class="story-agent-sub" id="story-agent-sub"></div>
+    </div>
+  </div>
+  <div class="story-body" id="story-body"></div>
+  <div id="story-insight"></div>
+  <div id="story-rationale"></div>
+  <div id="story-meta"></div>
+  <div id="story-role-changes"></div>
+  <div class="story-view-toggle" aria-label="Replay detail">
+    <span id="story-view-label">Replay view</span>
+    <button id="story-view-summary" type="button">Summary</button>
+    <button id="story-view-full" type="button">Full trace</button>
+  </div>
+  <div class="story-phase-nav" id="story-phase-nav"></div>
+  <div class="story-progress-track"><span id="story-progress-fill"></span></div>
+  <div class="story-footer">
+    <span id="story-progress"></span>
+    <div class="story-actions">
+      <button class="btn" id="story-prev">←</button>
+      <button class="btn" id="story-play">▶</button>
+      <button class="btn" id="story-next">→</button>
+      <button class="btn" id="story-speed">1.5×</button>
+    </div>
+  </div>
+</div>
+
+<!-- Table dynamics: who addressed whom, role claims, conflicts, votes -->
+<div id="dynamics-panel" aria-live="polite">
+  <button id="dynamics-toggle" type="button" aria-expanded="true">
+    <span id="dynamics-title">TABLE DYNAMICS</span>
+    <span id="dynamics-sub"></span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div id="dynamics-body">
+    <svg id="dynamics-svg" viewBox="0 0 300 290" role="img" aria-labelledby="dynamics-title"></svg>
+    <div id="dynamics-legend"></div>
+    <div id="dynamics-stats"></div>
+  </div>
+</div>
+
+<!-- Small player modal (click character) -->
+<div id="player-modal">
+  <div id="player-modal-content"></div>
+  <button id="player-modal-close" class="modal-close-btn">✕</button>
+</div>
+
+<!-- Large character gallery modal (button) -->
+<div id="gallery-modal">
+  <div id="gallery-modal-box">
+    <div id="gallery-modal-left">
+      <canvas id="gallery-3d"></canvas>
+      <button id="gallery-prev" class="gallery-nav-btn">‹</button>
+      <button id="gallery-next" class="gallery-nav-btn">›</button>
+    </div>
+    <div id="gallery-modal-right">
+      <button id="gallery-modal-close" class="modal-close-btn">✕</button>
+      <div id="gallery-modal-tabs">
+        <div class="modal-tab active" data-tab="persona">Persona</div>
+        <div class="modal-tab" data-tab="game">Game</div>
+      </div>
+      <div id="gallery-modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loading">Loading 3D village…</div>
+
+<!-- Welcome overlay -->
+<div id="welcome-overlay">
+  <button id="welcome-lang">中文</button>
+  <div id="welcome-card">
+    <div id="welcome-eyebrow">RECORDED AUTONOMOUS GAME</div>
+    <div id="welcome-title">Endless Werewolf</div>
+    <div id="welcome-sub">AI One Night</div>
+    <div id="welcome-desc">Watch six AI agents bluff, reason, and vote with no human player controlling the table.</div>
+    <div id="welcome-facts">
+      <span id="welcome-fact-agents">6 AI agents</span>
+      <span id="welcome-fact-models">Different LLMs</span>
+      <span id="welcome-fact-trace">Full decision trace</span>
+    </div>
+    <div id="welcome-models" aria-label="Models at the table"></div>
+    <div id="welcome-actions">
+      <button id="welcome-btn">Replay latest game</button>
+      <button id="welcome-explore">Explore the table</button>
+    </div>
+    <div id="welcome-trust">Every recorded event is preserved. Raw game outputs are available in Proof.</div>
+    <a id="welcome-gh" href="https://github.com/ShawTim/endless-werewolf" target="_blank">View source on GitHub ↗</a>
+  </div>
+</div>
+
+<!-- Controls hint -->
+<div id="controls-hint"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./app.min.js?v=20261204b"></script>
+</body>
+</html>

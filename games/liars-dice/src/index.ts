@@ -1,5 +1,5 @@
 /**
- * Liar's Dice on Agent Table — the "second game" proof: written only against
+ * Liar's Dice on Endless Werewolf — the "second game" proof: written only against
  * the public core API (Table, tool, t, Game), no core changes.
  *
  * Each round every live player rolls their dice in secret. Players take turns
@@ -8,7 +8,7 @@
  * holds, the caller loses a die, otherwise the bidder does. Last player with
  * dice wins. No wild ones, to keep the rules short.
  */
-import { ToolRejected, t, tool, type Game, type Outcome, type Policy, type SeatSpec, type SeatId, type Table } from "@agent-table/core";
+import { ToolRejected, t, tool, type Game, type Outcome, type Policy, type SeatSpec, type SeatId, type Table } from "@endless-werewolf/core";
 
 export interface LiarsDiceOptions { dicePerPlayer?: number; maxRounds?: number }
 export interface Bid { quantity: number; face: number; by: SeatId }
