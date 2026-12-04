@@ -156,7 +156,11 @@ async function cmdRun(gameName: string, rest: string[]) {
   const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 2 ** 31);
   const replay = args.replay ? readCassette(resolve(args.replay)) : null;
   const specs = resolveSpecs(factory.seatDefs.length, { seats: args.seats, mock: args.mock, replay: args.replay });
-  const { gameId, gameDir } = reserveGame(gamesRoot(ROOT, args.out));
+  const archivePrefix =
+    gameName === "classic-werewolf" ? "classic"
+    : (gameName === "werewolf" || gameName === "one-night-werewolf") ? "onenight"
+    : gameName.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "game";
+  const { gameId, gameDir } = reserveGame(gamesRoot(ROOT, args.out), archivePrefix);
   console.log(`Game directory: ${gameDir}`);
   const record = args.record && !replay ? cassetteWriter(join(gameDir, "cassette.jsonl")) : null;
   const seatNames = Object.fromEntries(factory.seatDefs.map((s) => [s.id, s.name]));

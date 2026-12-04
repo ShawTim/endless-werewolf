@@ -445,9 +445,21 @@ def audit_archive_text_files(root):
     }
 
 
+GAME_DIR_RE = re.compile(r"^([a-z][a-z0-9-]*)_(\d+)$")
+
+
+def game_dirs_in(root):
+    return sorted(p for p in root.iterdir() if p.is_dir() and GAME_DIR_RE.fullmatch(p.name))
+
+
+def game_sort_key(name):
+    m = GAME_DIR_RE.fullmatch(name)
+    return (m.group(1), -int(m.group(2))) if m else (name, 0)
+
+
 def main():
-    public_dirs = sorted(p for p in PUBLIC_ROOT.glob("game_*") if p.is_dir())
-    source_dirs = sorted(p for p in SOURCE_ROOT.glob("game_*") if p.is_dir())
+    public_dirs = game_dirs_in(PUBLIC_ROOT)
+    source_dirs = game_dirs_in(SOURCE_ROOT)
     reports = [audit_game(p) for p in public_dirs]
     global_errors = []
     global_warnings = []
@@ -474,7 +486,7 @@ def main():
     index_errors = []
     index = load_json(INDEX_PATH, index_errors)
     indexed = [x.get("game_id") for x in index.get("games", [])]
-    expected_ids = [p.name for p in reversed(public_dirs)]
+    expected_ids = sorted((p.name for p in public_dirs), key=game_sort_key)
     if indexed != expected_ids:
         global_errors.append("docs index order/content does not match public game directories")
     for row in index.get("games", []):

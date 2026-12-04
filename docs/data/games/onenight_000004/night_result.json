@@ -1,0 +1,204 @@
+{
+  "game_id": "onenight_000004",
+  "players": {
+    "1": {
+      "id": "1",
+      "name": "The Prosecutor",
+      "name_zh": "嚴審官",
+      "name_en": "The Prosecutor",
+      "persona": "A former prosecutor. You care whether a witness could actually have known what they claim to know. A neat account is satisfying to you; that can make an honest, muddled witness look less credible than they deserve.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 0,
+      "initial_role": "Villager",
+      "current_role": "Robber",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "2": {
+      "id": "2",
+      "name": "The Therapist",
+      "name_zh": "心理諮商師",
+      "name_en": "The Therapist",
+      "persona": "A therapist who notices what someone finds difficult to say. Fear of being wrong and fear of being caught can sound alike. You are patient with uncertainty, sometimes enough to give a convincing liar too much room.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 1,
+      "initial_role": "Seer",
+      "current_role": "Seer",
+      "night_memory": [
+        "You inspected two center cards: card 0 is Minion, card 1 is Werewolf."
+      ],
+      "night_actions": [
+        {
+          "role": "Seer",
+          "action": "inspect_center",
+          "targets": [
+            0,
+            1
+          ],
+          "seen": [
+            {
+              "index": 0,
+              "role": "Minion"
+            },
+            {
+              "index": 1,
+              "role": "Werewolf"
+            }
+          ],
+          "source": "agent",
+          "model": "gemini-hydrogen",
+          "thinking": "off",
+          "thought": "Checking two center cards helps clarify if Werewolves are actually in play or if we are dealing with a Tanner and Village chaos.",
+          "latency_ms": 3748
+        }
+      ],
+      "night_memory_text": "You inspected two center cards: card 0 is Minion, card 1 is Werewolf."
+    },
+    "3": {
+      "id": "3",
+      "name": "The Chaos Agent",
+      "name_zh": "攪局者",
+      "name_en": "The Chaos Agent",
+      "persona": "You are curious about how people react when their expectations turn out to be wrong. An unexpected truth can be as revealing as a bluff. You enjoy taking risks, but sometimes mistake a reaction to your own interference for independent evidence.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 2,
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "night_memory": [
+        "You are the only Werewolf in play. You may peek at one center card.",
+        "You peeked at center card 1 and saw: Werewolf."
+      ],
+      "night_actions": [
+        {
+          "role": "Werewolf",
+          "action": "inspect_center",
+          "target": 1,
+          "seen_role": "Werewolf",
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "I'm the lone Werewolf, so knowing a safe role in the center gives me a solid bluff—or a great way to stir the pot if someone else claims it. Let's peek at center card 1.",
+          "latency_ms": 7632
+        }
+      ],
+      "night_memory_text": "You are the only Werewolf in play. You may peek at one center card. You peeked at center card 1 and saw: Werewolf."
+    },
+    "4": {
+      "id": "4",
+      "name": "The Gut Player",
+      "name_zh": "直覺俠",
+      "name_en": "The Gut Player",
+      "persona": "You have a street fighter's eye for timing: a hesitation, a change of subject, someone backing off. Your first impression carries weight with you. You know how easy it is to mistake your own irritation for a good read.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "seat": 3,
+      "initial_role": "Tanner",
+      "current_role": "Tanner",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "5": {
+      "id": "5",
+      "name": "The Statistician",
+      "name_zh": "統計學家",
+      "name_en": "The Statistician",
+      "persona": "A data scientist. When two stories fit the same facts, you are interested in the observation that would tell them apart. You dislike false precision, though a beautifully consistent explanation can still win you over even if its starting assumption is wrong.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "seat": 4,
+      "initial_role": "Villager",
+      "current_role": "Villager",
+      "night_memory": [],
+      "night_actions": [],
+      "night_memory_text": ""
+    },
+    "6": {
+      "id": "6",
+      "name": "The Underdog",
+      "name_zh": "小人物",
+      "name_en": "The Underdog",
+      "persona": "You are new to this group and know what it feels like to be talked over. An overlooked detail can matter more to you than a loud consensus. You worry about blaming the wrong person, but you trust what you witnessed firsthand.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "seat": 5,
+      "initial_role": "Robber",
+      "current_role": "Villager",
+      "night_memory": [
+        "You robbed The Prosecutor's card. After swapping, you are now: Villager."
+      ],
+      "night_actions": [
+        {
+          "role": "Robber",
+          "action": "rob",
+          "target": "The Prosecutor",
+          "new_role": "Villager",
+          "source": "agent",
+          "model": "gemini-neon",
+          "thinking": "off",
+          "thought": "The Prosecutor is usually vocal and quick to lead the table, so swapping with them gives me a clear read on their card right from the start.",
+          "latency_ms": 11882
+        }
+      ],
+      "night_memory_text": "You robbed The Prosecutor's card. After swapping, you are now: Villager."
+    }
+  },
+  "seating_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+  ],
+  "center_cards": [
+    "Minion",
+    "Werewolf",
+    "Troublemaker"
+  ],
+  "night_trace": [
+    {
+      "actor": "The Chaos Agent",
+      "role": "Werewolf",
+      "action": "inspect_center",
+      "target": 1,
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "I'm the lone Werewolf, so knowing a safe role in the center gives me a solid bluff—or a great way to stir the pot if someone else claims it. Let's peek at center card 1.",
+      "latency_ms": 7632,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Therapist",
+      "role": "Seer",
+      "action": "inspect_center",
+      "targets": [
+        0,
+        1
+      ],
+      "source": "agent",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "thought": "Checking two center cards helps clarify if Werewolves are actually in play or if we are dealing with a Tanner and Village chaos.",
+      "latency_ms": 3748,
+      "agent_steps": 1
+    },
+    {
+      "actor": "The Underdog",
+      "role": "Robber",
+      "action": "rob",
+      "target": "The Prosecutor",
+      "source": "agent",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "thought": "The Prosecutor is usually vocal and quick to lead the table, so swapping with them gives me a clear read on their card right from the start.",
+      "latency_ms": 11882,
+      "agent_steps": 1
+    }
+  ]
+}

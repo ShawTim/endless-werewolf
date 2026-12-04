@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000004",
+  "generated_at": "2026-12-03T20:17:40.083Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "The clock ran out before my speech could register the third Villager claim, leaving the table with missing data and executing an actual Villager. The Chaos Agent slipped right through the cracks while we stared down the Tanner."
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "I didn't even get my bluff out before the buzzer, and the table still handed me the win by executing a quiet Villager. Sometimes the best chaos is just letting everyone trip over their own theories."
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "I laid out the arithmetic correctly and then let the vote go to the wrong chair — three of us aimed at the Statistician while a Werewolf sat one seat away, and the Gut Player walked the whole game as a Tanner while telling me he was a Villager. Neat accounts, wrong conclusions. That one's on me."
+      },
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Seer",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "I spent too much time observing the tension and lost the floor before my truth could reach the table. In the end, The Chaos Agent slipped away in the silence while we scrutinized the wrong hesitation."
+      },
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "Damn. I built the whole fight with the Prosecutor to pull votes onto me, and it worked right up until the moment it didn't — the table looked past the two loudest people and quietly buried the quietest one instead. Credit where it's due: that's the one read I never made. I couldn't die, so I lost. Story of my life."
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "I hate that we executed The Statistician when he was actually a Villager—I should have noticed how quiet The Chaos Agent went after deflecting onto him. Next time I'll push harder when someone never claims a role instead of letting the clock run out."
+      }
+    ]
+  }
+}

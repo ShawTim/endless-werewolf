@@ -8,15 +8,20 @@ export function gamesRoot(projectRoot: string, out?: string): string {
 }
 
 /** mkdir (not recursive) is the reservation: concurrent writers cannot acquire the same id.
- * Failed/incomplete runs retain their number and are never silently reused. */
-export function reserveGame(root: string): { gameId: string; gameDir: string } {
+ * Failed/incomplete runs retain their number and are never silently reused.
+ * Pass a per-game prefix (e.g. "classic", "onenight") so each game plugin maintains its own counter. */
+export function reserveGame(root: string, prefix = "game"): { gameId: string; gameDir: string } {
+  if (!/^[a-z][a-z0-9-]*$/.test(prefix)) {
+    throw new Error(`Invalid game archive prefix: ${prefix}`);
+  }
   if (["manifest.json", "events.jsonl", "cassette.jsonl", "record.json"].some(f => existsSync(join(root, f)))) {
     throw new Error(`Expected an archive root, not a single-game directory: ${root}`);
   }
   mkdirSync(root, { recursive: true });
-  let last = readdirSync(root).reduce((n, f) => Math.max(n, Number(/^game_(\d+)$/.exec(f)?.[1] ?? 0)), 0);
+  const rx = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}_(\\d+)$`);
+  let last = readdirSync(root).reduce((n, f) => Math.max(n, Number(rx.exec(f)?.[1] ?? 0)), 0);
   while (Number.isSafeInteger(last + 1)) {
-    const gameId = `game_${String(++last).padStart(6, "0")}`;
+    const gameId = `${prefix}_${String(++last).padStart(6, "0")}`;
     const gameDir = join(root, gameId);
     try { mkdirSync(gameDir); return { gameId, gameDir }; }
     catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }

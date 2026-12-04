@@ -1,0 +1,130 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000009",
+  "votes": {
+    "The Prosecutor": "The Chaos Agent",
+    "The Therapist": "The Prosecutor",
+    "The Chaos Agent": "The Prosecutor",
+    "The Gut Player": "The Chaos Agent",
+    "The Statistician": "The Therapist",
+    "The Underdog": "The Prosecutor"
+  },
+  "tally": {
+    "The Chaos Agent": 2,
+    "The Prosecutor": 3,
+    "The Therapist": 1
+  },
+  "executed": [
+    "The Prosecutor"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Therapist": 45,
+        "The Chaos Agent": 85,
+        "The Gut Player": 35,
+        "The Statistician": 30,
+        "The Underdog": 42
+      },
+      "thought": "Chaos Agent stayed silent for nearly the whole game while three people demanded his starting card — then, the moment the clock expired, produced \"I started as Werewolf, so the Prosecutor is the werewolf now.\" That's the classic self-cleaning confession: it converts his own guilt into mine and gives the table a reason to bury the person who pressed him hardest. Note the structural check: three of us claimed Villager but only two exist, so at least one of Gut Player / Underdog / Chaos Agent's camp is lying. Voting Chaos Agent is correct for my card either way: if the swap never happened he is a real Werewolf and dies, and if the swap did happen no Werewolf dies and the werewolf side takes it. Either outcome helps the seat I actually hold.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 14290,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Chaos Agent": 35,
+        "The Gut Player": 50,
+        "The Prosecutor": 85,
+        "The Statistician": 35,
+        "The Underdog": 45
+      },
+      "thought": "I swapped The Prosecutor and The Chaos Agent. The Chaos Agent publicly confirmed starting as a Werewolf, meaning The Prosecutor now holds that Werewolf card if the swap went through. Even if The Chaos Agent was lying about starting as Werewolf, The Prosecutor was one of three players claiming only two Villagers in the deck. Either way, The Prosecutor is the most probable holder of a Werewolf card at the end of the night.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 24966,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 80,
+        "The Therapist": 20,
+        "The Gut Player": 15,
+        "The Statistician": 95,
+        "The Underdog": 25
+      },
+      "thought": "Nobody counterclaimed Troublemaker, so The Therapist probably really swapped me with The Prosecutor. That makes me a Villager and turns The Prosecutor into a Werewolf alongside The Statistician. Even if The Therapist lied and I'm still a Werewolf, voting for The Prosecutor is still the right move because it protects me and The Statistician. Either way, The Prosecutor is my best vote.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 25317,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 90,
+        "The Prosecutor": 40,
+        "The Therapist": 35,
+        "The Statistician": 45,
+        "The Underdog": 45
+      },
+      "thought": "My fake-Robber speech never landed, so my best chance — daring the table to bury me — is gone. An open Werewolf confession from Chaos Agent is the one thing the table can act on, so I vote him: it keeps my story internally consistent for anyone rereading the record, and it's the vote a real Robber holding a wolf would cast. With no claim of anyone touching my seat, I most likely still hold Tanner, and I lose unless the table buries me.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 10882,
+      "source": "agent",
+      "agent_steps": 2
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Chaos Agent": 30,
+        "The Gut Player": 20,
+        "The Prosecutor": 70,
+        "The Therapist": 25,
+        "The Underdog": 35
+      },
+      "thought": "I was dealt Werewolf alongside The Chaos Agent. If The Therapist actually swapped The Chaos Agent and The Prosecutor, then The Prosecutor now holds a Werewolf card and The Chaos Agent is a Villager. If The Therapist lied or is Minion/Tanner, The Chaos Agent is still a Werewolf. In either scenario, if either The Prosecutor or The Chaos Agent dies, a Werewolf dies and the Werewolf team loses. To ensure no Werewolf dies, I must vote outside those two seats. The Gut Player openly attacked The Therapist's clean Troublemaker claim, making The Therapist the most viable alternative target to draw votes away from the Werewolves.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 44354,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 85,
+        "The Therapist": 30,
+        "The Chaos Agent": 35,
+        "The Gut Player": 55,
+        "The Statistician": 35
+      },
+      "thought": "I was dealt Villager and nobody claimed to move my card, so I am playing for the Village. Both The Prosecutor and The Gut Player claimed Villager, meaning at least one of them is lying. The Therapist made an uncontested Troublemaker claim swapping The Prosecutor and The Chaos Agent, and The Chaos Agent admitted starting as Werewolf. If that swap is real, The Prosecutor now holds the Werewolf card. Even if The Gut Player is lying, their 'put the vote on me' line feels risky like a Tanner. Voting The Prosecutor is the safest and strongest play to hit a Werewolf.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 24992,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

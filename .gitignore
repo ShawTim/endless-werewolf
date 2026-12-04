@@ -31,9 +31,9 @@ data/roster_v2_reference.json
 
 # Local run evidence (may contain private seat info and model completions).
 # Keep these available for inspection/replay without staging them with game exports.
-/data/games/game_*/cassette.jsonl
-/data/games/game_*/events.jsonl
-/data/games/game_*/record.json
+/data/games/*/cassette.jsonl
+/data/games/*/events.jsonl
+/data/games/*/record.json
 /data/games/agent_memory/
 /data/agent_memory/
 /data/current_game.json.bak

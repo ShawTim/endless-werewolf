@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000007",
+  "generated_at": "2026-12-03T20:41:22.316Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "我整場把自己弄成全桌最可疑的人，還真成功了——他們以壓倒性票數處決了我。笑話在於：直覺俠的搗蛋鬼宣稱是真的，所以我其實早就不是皮匠了；投票時我手上是小人物原來的村民牌，也就是說我的死白白耗掉村陣營一個位子，而心理諮商師穿著一身狼毛坐著全程。當檢察官的我早該看出這個形狀：四個人投我，卻沒有一個人的牌是我能詰問的。那不是判決，那是私刑。"
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "當一個人如此執著於模稜兩可時，往往是因為他渴望全場倉促做出評判。大家太急於懲戒這份沉默，而有時候，任由人們深陷在自己的投射中，就足以提供最好的庇護。"
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Minion",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "看著嚴審官那麼賣力演皮匠，結果卻以村民身分把自己送上斷頭台，簡直是喜劇一場。我連假裝預言家的戲都還沒演完，全場就幫我們把局面攪亂了，心理諮商師就這樣一臉無辜地贏了。"
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Troublemaker",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "對——我直覺的方向是對的，只是指錯了人。嚴審官可疑得厲害，那份可疑也真的害死了他，但我自己說出口的線索是：兩個村民宣稱剛好填滿整個牌堆——結果我卻去追預言家，而不是問那兩個人裡誰在說謊。狼人是心理諮商師，從頭到尾就坐在那個位子上。"
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "假設本身是成立的，但在我的數據能送達檯面之前，採樣窗口就已經關閉了。握著皮匠牌卻未能公開對跳，導致投票分佈完全沒有受到擾動，平白送給了狼人一場毫無懸念的勝利。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "大家忙著圍攻嚴審官，卻忘了他手上拿的是我的村民牌——等我試著點出那些安靜的人時，時間已經到了。心理諮商師就這樣從我們所有人眼皮底下溜走了。"
+      }
+    ]
+  }
+}

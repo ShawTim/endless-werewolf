@@ -3672,7 +3672,7 @@ function buildArchiveList(games) {
     const outcome = outcomeLabels[rawOutcome] || rawOutcome;
     const date = g.date || g.timestamp || '';
     el.innerHTML = `
-      <div class="gid">${lang === 'zh' ? '對局' : 'Game'} ${String(id).replace('game_', '').replace('game-', '')}${index === 0 ? `<span class="latest-badge">${lang === 'zh' ? '最新' : 'LATEST'}</span>` : ''}</div>
+      <div class="gid">${lang === 'zh' ? '對局' : 'Game'} ${String(id).replace(/^[a-z0-9-]+[-_]/i, '')}${index === 0 ? `<span class="latest-badge">${lang === 'zh' ? '最新' : 'LATEST'}</span>` : ''}</div>
       <div class="outcome">${outcome}</div>
       <div class="date">${date}</div>
     `;
@@ -5183,7 +5183,7 @@ function renderStoryStep() {
         : (lang === 'zh' ? '夜晚結果' : 'Night result')
     : storyPhaseLabel(step.phase);
   document.getElementById('story-game-id').textContent =
-    `${lang === 'zh' ? '遊戲' : 'GAME'} ${String(currentGame || '').replace('game_', '').replace('game-', '')}`;
+    `${lang === 'zh' ? '遊戲' : 'GAME'} ${String(currentGame || '').replace(/^[a-z0-9-]+[-_]/i, '')}`;
   document.getElementById('story-kicker').textContent = storyKicker(step);
   document.getElementById('story-title').textContent = step.title || '';
   const body = document.getElementById('story-body');

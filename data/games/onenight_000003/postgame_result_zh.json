@@ -1,0 +1,78 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000003",
+  "generated_at": "2026-12-03T20:10:04.190Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "winner",
+        "executed": true,
+        "mood": "defiant",
+        "quote": "看來我身為爪牙的先驗假設有個致命盲點：攪局者在夜裡把我跟嚴審官換了牌。以意外皮匠的身分被處決雖然算不上嚴謹的推論，但最終的樣本結果再漂亮不過了。"
+      }
+    ],
+    "winners": [],
+    "losers": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Minion",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "當然是搗蛋鬼把我的牌換走了——我花了一整天，替一條根本不在我脖子上的繩索做論述。諷刺我收到了：我起訴了一樁假自白，而法官判錯了人。統計學家，你手上握著皮匠牌卻一句話都沒說——那真是這桌最精彩的一手，而我這麼說，是因為我剛被人用法律手段贏了。"
+      },
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我避開了擺在眼前的明顯陷阱，卻一頭栽進了躲在村民面具後面的安靜圈套裡。沒想到搗蛋鬼在統計學家不知情的情況下把皮匠換給了他——而我們就這樣親手把勝利送給了他。"
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Troublemaker",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我悄悄把皮匠牌塞給了爪牙，結果還沒來得及警告大家就被時間截斷，眼睜睜看著大家陰錯陽差把統計學家送上冠軍寶座。老實說，輸給自己沒說出口的混亂，光看嚴審官的表情也幾乎值回票價了。"
+      },
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我整場都在叫大家不要把最便宜的一票送給那個求死的人——結果我自己撿起繩子，遞給了那個安靜的。攪局者把餌換到統計學家身上，我完全沒查那個時機。教訓是：我看穿了自願者，卻忘了那個變魔術的人。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Seer",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我那麼努力避開嚴審官演的皮匠陷阱，結果卻因為攪局者一直沒說有換牌，反而一腳踩進真正的皮匠坑裡！最後發言被蓋過去真的好可惜，不然我的預言家資訊本來可以幫大家鎖定真正的狼人的。"
+      }
+    ]
+  }
+}

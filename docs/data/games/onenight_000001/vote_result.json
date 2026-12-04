@@ -1,0 +1,132 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000001",
+  "votes": {
+    "The Prosecutor": "The Statistician",
+    "The Therapist": "The Underdog",
+    "The Chaos Agent": "The Therapist",
+    "The Gut Player": "The Chaos Agent",
+    "The Statistician": "The Prosecutor",
+    "The Underdog": "The Prosecutor"
+  },
+  "tally": {
+    "The Statistician": 1,
+    "The Underdog": 1,
+    "The Therapist": 1,
+    "The Chaos Agent": 1,
+    "The Prosecutor": 2
+  },
+  "executed": [
+    "The Prosecutor"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Statistician": 45,
+        "The Gut Player": 40,
+        "The Chaos Agent": 45,
+        "The Underdog": 40,
+        "The Therapist": 20
+      },
+      "thought": "Statistician's Robber story is actually coherent: he robbed Gut Player, so Gut Player now holds Robber and Statistician holds a Villager — which resolves the three-Villager-claims arithmetic with only one real Villager card out there. It's a neat account, and neat accounts are exactly what I distrust. Either way the room is already leaning his way, and no Werewolf is on the block; I'll put my vote where the votes are and keep off the record as the loud proctor.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7300,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Underdog",
+      "suspicions": {
+        "The Chaos Agent": 55,
+        "The Gut Player": 15,
+        "The Prosecutor": 100,
+        "The Statistician": 20,
+        "The Underdog": 85
+      },
+      "thought": "My Seer counterclaim never got aired because time expired, so nobody heard me accuse Underdog. Looking at the public state: Prosecutor (my fellow Werewolf), Gut Player, and Underdog all claimed Villager (only 2 exist). Statistician claimed Robber who swapped with Gut Player and saw Villager, which strongly clears both Gut Player and Statistician unless Troublemaker intervened (Chaos Agent hinted at a night action, possibly Troublemaker or Minion, or maybe Seer). Between the two remaining Villager claims (Prosecutor and Underdog), the village is likely split on Prosecutor, Underdog, or me (since I made no role claim). Voting for Underdog is my best shot to tie or outvote Prosecutor and save the Werewolf team.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 22028,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Therapist",
+      "suspicions": {
+        "The Prosecutor": 45,
+        "The Therapist": 80,
+        "The Gut Player": 25,
+        "The Statistician": 55,
+        "The Underdog": 60
+      },
+      "thought": "I swapped The Prosecutor and The Statistician, so if either started as a Werewolf, the other holds it now. Meanwhile, The Therapist never claimed a role at all and spent the whole discussion deflecting, and nobody swapped them. With three Villager claims and zero Seer claims, The Therapist is my best shot at hitting an unswapped Werewolf.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 40248,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 65,
+        "The Prosecutor": 50,
+        "The Statistician": 45,
+        "The Therapist": 45,
+        "The Underdog": 40
+      },
+      "thought": "Statistician claims they robbed me and saw Villager — if true, I'm now the Robber (village) and they hold my old card. Either way I should hunt a wolf. Chaos Agent actively withheld a night action they admitted having and waited for someone else to go first — that's the timing tell I trust most. Voting Chaos Agent.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 8219,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 45,
+        "The Chaos Agent": 45,
+        "The Gut Player": 15,
+        "The Underdog": 15
+      },
+      "thought": "I robbed The Prosecutor and became a Werewolf, meaning The Prosecutor now holds my Robber card (unless Troublemaker swapped them, though nobody claimed Troublemaker). Because I never got the floor before time ran out, the table doesn't know my claim, and three people (The Prosecutor, The Gut Player, The Underdog) claimed Villager. Since The Prosecutor originally started as a Werewolf and lied by claiming Villager, The Prosecutor is the easiest target for the table to vote out—and since The Prosecutor now holds Robber, executing them gets a non-Werewolf killed so I win!",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 21708,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 75,
+        "The Therapist": 50,
+        "The Chaos Agent": 45,
+        "The Gut Player": 35,
+        "The Statistician": 35
+      },
+      "thought": "I was dealt one of the two Villager cards. The Statistician claimed Robber and said they robbed The Gut Player and saw Villager, which directly contradicts The Prosecutor's Villager claim. The Prosecutor also went silent after claiming. While The Therapist and The Chaos Agent never revealed roles, The Prosecutor is caught in a concrete card-count contradiction, making them my best vote.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 30682,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

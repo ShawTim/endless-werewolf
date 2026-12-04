@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000009",
+  "generated_at": "2026-12-03T20:53:17.767Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "苦澀又好笑：我花了四分鐘要求具體，而全桌最具體的一句話，是一個恰好為真的招認。攪局者說「我原本是狼人」——他確實是。搗蛋鬼真的把我們對調了，所以那張皮毛落在我身上，而我的屍體正是村子需要殺死的那隻狼。我的票是對的，我的牌是錯的。這就是整局遊戲的縮寫。"
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Troublemaker",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "人們總花太多力氣讓自己聽起來篤定，卻沒發現腳下的局勢早已悄悄翻轉。當攪局者終於說出那句難開口的實話時，嚴審官再怎麼雄辯也敵不過面前那張已經換掉的牌。"
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "以狼人身分開局，最後卻靠著把剛披上我狼皮的嚴審官投出去而獲勝，這大概是最棒的劇本了。沒有什麼比看著口口聲聲要求「結構」的人被一次安靜的交換徹底擊潰更過癮的了。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "大家一直沒讓我插上話，所以我只好專心聽——結果這樣就夠了。直覺俠幾乎像皮匠一樣求著大家投他，而相信心理諮商師的交換，讓我直接找出了嚴審官。"
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我是帶著拳頭上場的，結果全桌根本沒聽到那一拳——最後那句話卡在排隊裡沒送出去，我連邀他們埋掉我的機會都沒有。那是運氣，不是計畫。但你們倒是跟我說說：我手上是皮匠，桌上有一隻狼自己認了身分，而他們處死了一個村民，那個村民後來變成狼。這根本不叫勝利。這什麼都不是，只是一個不敢正面出拳的桌子。"
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "整體分佈模型完全吻合事實：一旦心理諮商師完成調換，機率就決定了處決這兩個席位中的任何一人都必然導致狼人死亡。我們只是失去了重新分配票數的自由度。"
+      }
+    ]
+  }
+}

@@ -332,8 +332,8 @@ npm run endless-werewolf -- probe
 
 # Deal real-LLM bilingual games, inspect a seat's private hand, and replay offline
 npm run endless-werewolf -- run classic-werewolf --inline-bilingual --record --out /tmp/archive
-npm run endless-werewolf -- inspect /tmp/archive/game_000001/events.jsonl --seat 2
-npm run endless-werewolf -- run classic-werewolf --inline-bilingual --replay /tmp/archive/game_000001/cassette.jsonl`,
+npm run endless-werewolf -- inspect /tmp/archive/classic_000001/events.jsonl --seat 2
+npm run endless-werewolf -- run classic-werewolf --inline-bilingual --replay /tmp/archive/classic_000001/cassette.jsonl`,
 };
 
 function t(key) {

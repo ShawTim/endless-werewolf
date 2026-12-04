@@ -1,0 +1,131 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000004",
+  "votes": {
+    "The Prosecutor": "The Chaos Agent",
+    "The Therapist": "The Statistician",
+    "The Chaos Agent": "The Statistician",
+    "The Gut Player": "The Prosecutor",
+    "The Statistician": "The Gut Player",
+    "The Underdog": "The Statistician"
+  },
+  "tally": {
+    "The Chaos Agent": 1,
+    "The Statistician": 3,
+    "The Prosecutor": 1,
+    "The Gut Player": 1
+  },
+  "executed": [
+    "The Statistician"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 65,
+        "The Gut Player": 28,
+        "The Statistician": 48,
+        "The Therapist": 30,
+        "The Underdog": 8
+      },
+      "thought": "村民牌兩張：我拿到的，以及直覺俠的宣稱。小人物的強盜說法因他知曉我實際拿到的牌而確認屬實，故我持有強盜，屬村民陣營。若心理諮商師的預言家說法為真（中央第一、二張為爪牙與狼人），則攪局者與統計學家剩下的牌取自{狼人、搗蛋鬼、皮匠}，故狼人幾乎必在其中一人，搗蛋鬼為另一人——這也解釋了為何無人宣稱搗蛋鬼。兩人整場未宣稱任何角色。攪局者唯一的發言是把矛頭轉向統計學家；統計學家至少問了具體問題。投攪局者。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 21475,
+      "source": "agent",
+      "agent_steps": 2
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Chaos Agent": 55,
+        "The Gut Player": 15,
+        "The Statistician": 60,
+        "The Underdog": 10
+      },
+      "thought": "由於發言時機問題，我的預言家揭示並未成功送達，因此大家沒聽到我查驗中央底牌（爪牙與狼人）的資訊。根據場上宣告：嚴審官（村民）、小人物（強盜，換了嚴審官並證實其村民身分）、直覺俠（村民）。這已經對應了預言家（我）、強盜與兩張村民。剩下的兩名玩家——統計學家與攪局者——必定拿著剩下的場上身分（包含唯一一隻活狼，以及搗蛋鬼或皮匠其中之一，另一張在中央底牌）。在統計學家與攪局者之間，統計學家在0:32率先發言打探誰有夜晚資訊卻不報身分，且整整四分鐘都未曾宣告任何角色。我決定投票給統計學家。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 4610,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 0,
+        "The Therapist": 0,
+        "The Gut Player": 5,
+        "The Statistician": 5,
+        "The Underdog": 0
+      },
+      "thought": "我的搗蛋鬼主張沒來得及說出口，所以統計學家和我是場上唯二沒跳身分的人。心理諮商師的預言家查驗符合我看到的狼人牌，代表爪牙在中央，我幾乎確定還是唯一的狼人。如果大家在兩個沒跳身分的座位之間分票，投給統計學家是我活下來的最佳機會。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 13840,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Prosecutor",
+      "suspicions": {
+        "The Prosecutor": 45,
+        "The Therapist": 30,
+        "The Chaos Agent": 25,
+        "The Statistician": 25,
+        "The Underdog": 30
+      },
+      "thought": "被發到皮匠——我今晚必須死。我和嚴審官那場大聲的村民對撞就是為此鋪的，票若在我們之間分裂，平票也殺我。投嚴審官能維持這個分裂，也和我公開說過的話一致。預言家稱中間牌有爪牙和狼人，所以桌上最多一隻狼、沒有爪牙——桌上沒什麼可追，很可能就落在最大聲、最有矛盾的自稱上，也就是我。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7959,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Gut Player",
+      "suspicions": {
+        "The Prosecutor": 25,
+        "The Therapist": 30,
+        "The Chaos Agent": 45,
+        "The Gut Player": 85,
+        "The Underdog": 25
+      },
+      "thought": "整副牌裡只有兩張村民，而我拿到了其中一張。小人物宣稱是強盜並證實嚴審官初始拿到的是村民。這已經佔滿了兩張村民的名額（我和嚴審官/小人物）。因此，宣稱是村民的直覺俠必然在說謊（很可能是唯一的狼人，因為心理諮商師宣稱預言家在中央看到了狼人和爪牙，或者是皮匠）。投票給直覺俠在統計上是最合理的選擇。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 39538,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 5,
+        "The Therapist": 20,
+        "The Chaos Agent": 55,
+        "The Gut Player": 35,
+        "The Statistician": 65
+      },
+      "thought": "我用強盜換牌確認了嚴審官原本是村民，而心理諮商師在無人對跳的情況下宣稱是預言家，並看到中央有爪牙和狼人。統計學家和攪局者自始至終都沒報身分，其中一人很可能是落單的狼人（另一人可能是皮匠或搗蛋鬼）。統計學家一開場就只顧著套話而不給任何資訊，之後便徹底沉默，因此他是我最懷疑的狼人目標。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 15660,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

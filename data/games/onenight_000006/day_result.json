@@ -1,0 +1,241 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000006",
+  "config": {
+    "mode": "endless_werewolf",
+    "debate": "live",
+    "review_drafts": true,
+    "idle_wake_ms": 20000,
+    "max_live_acts": 5,
+    "notebook": true,
+    "claims_board": true,
+    "max_speeches": 14,
+    "max_speaks_per_player": 3
+  },
+  "player_stats": {
+    "The Prosecutor": {
+      "speak_count": 2
+    },
+    "The Therapist": {
+      "speak_count": 1
+    },
+    "The Chaos Agent": {
+      "speak_count": 1
+    },
+    "The Gut Player": {
+      "speak_count": 1
+    },
+    "The Statistician": {
+      "speak_count": 1
+    },
+    "The Underdog": {
+      "speak_count": 1
+    }
+  },
+  "day_trace": [
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": null,
+      "speech": "I'll start, since I have something the table can actually check. I'm the Troublemaker — my starting card, truthfully claimed. During the night I swapped the cards of The Chaos Agent and The Underdog. I did not look at either card, so I can't tell you what they became, and I can't tell you what's in front of me now either — if the Robber came to me, that's their story to tell.\n\nSo here is what I want from each of you, and I want it specific rather than tidy: your starting role, your night action, and exactly who or what you touched. If you're the Seer, name the player or the center cards you examined and what you saw. If you're the Robber, name who you robbed and what you then held. The Statistician, The Gut Player, The Therapist — same standard.\n\nTwo things follow from my swap: The Chaos Agent and The Underdog's cards are not where they started, whatever anyone claims about them. If either of them tells you confidently what they are, ask yourself how they could know that after being shuffled. And if someone reports a swap or a peek that contradicts mine, one of us is lying, and I'll be happy to work out which.",
+      "log_line": "[2026-12-03 20:24:33 UTC] The Prosecutor: I'll start, since I have something the table can actually check. I'm the Troublemaker — my starting card, truthfully claimed. During the night I swapped the cards of The Chaos Agent and The Underdog. I did not look at either card, so I can't tell you what they became, and I can't tell you what's in front of me now either — if the Robber came to me, that's their story to tell.\n\nSo here is what I want from each of you, and I want it specific rather than tidy: your starting role, your night action, and exactly who or what you touched. If you're the Seer, name the player or the center cards you examined and what you saw. If you're the Robber, name who you robbed and what you then held. The Statistician, The Gut Player, The Therapist — same standard.\n\nTwo things follow from my swap: The Chaos Agent and The Underdog's cards are not where they started, whatever anyone claims about them. If either of them tells you confidently what they are, ask yourself how they could know that after being shuffled. And if someone reports a swap or a peek that contradicts mine, one of us is lying, and I'll be happy to work out which.",
+      "timestamp": "2026-12-03 20:24:33 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Therapist": 32,
+        "The Chaos Agent": 33,
+        "The Gut Player": 32,
+        "The Statistician": 32,
+        "The Underdog": 33
+      },
+      "thought": "Open honestly with the swap so villagers can account for it; no one has spoken, so set the evidentiary standard (specific actions, named targets) and wait to hear claims. Invite the Robber to reveal if they touched me.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 8852,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 10896,
+        "think_ms": 8852,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": "The Prosecutor",
+      "speech": "I can answer that right away, Prosecutor. I started as the Robber, and I robbed you—so I'm holding your Troublemaker card now, and you have my Robber card. That tracks cleanly with what you just shared. I'm curious to hear from The Chaos Agent and The Underdog next, and especially from whoever holds the Seer card, so we can see what actually got moved around.",
+      "log_line": "[2026-12-03 20:26:50 UTC] The Therapist @The Prosecutor: I can answer that right away, Prosecutor. I started as the Robber, and I robbed you—so I'm holding your Troublemaker card now, and you have my Robber card. That tracks cleanly with what you just shared. I'm curious to hear from The Chaos Agent and The Underdog next, and especially from whoever holds the Seer card, so we can see what actually got moved around.",
+      "timestamp": "2026-12-03 20:26:50 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "support",
+      "claimed_role": "Robber",
+      "suspicions": {
+        "The Chaos Agent": 35,
+        "The Gut Player": 30,
+        "The Prosecutor": 10,
+        "The Statistician": 30,
+        "The Underdog": 35
+      },
+      "thought": "The Prosecutor immediately claimed Troublemaker, which matches the exact card I robbed from them! Confirming this early establishes a very strong two-player village block (assuming no further swaps hit us, though Troublemaker comes after Robber, and they claimed they swapped Chaos Agent and Underdog). Now we want Seer, Chaos Agent, and Underdog to speak up.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 5782,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 68714,
+        "think_ms": 5782,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Prosecutor",
+      "speech": "Fine, I'll go early since Prosecutor wants it specific. I was dealt Villager. No night action, nothing to report — I sat there, the night went by, and I have no idea whether anything happened to me. That's the whole of it, and I'd rather say a short true thing than dress it up.\n\nWhich brings me to the one thing in his speech that nags at me. He gave us the swap before anyone could contradict it — that's a confident move, and I like confident moves. But he also told us his own card might be gone if the Robber visited him, and he wants us to trust his memory of who he touched while admitting he can't vouch for what's in front of him. That's not a contradiction, exactly. It's just that a Troublemaker story makes every other claim unverifiable and his own card irrelevant, and that's a comfortable place to stand.\n\nSo here's what I actually want: whoever is the Robber, say it out loud and say who. If someone robbed Prosecutor, his swap story loses its whole backbone. And Underdog, Chaos Agent — don't tell me what you are, tell me how you know. Prosecutor's right about that much.",
+      "log_line": "[2026-12-03 20:27:04 UTC] The Gut Player @The Prosecutor: Fine, I'll go early since Prosecutor wants it specific. I was dealt Villager. No night action, nothing to report — I sat there, the night went by, and I have no idea whether anything happened to me. That's the whole of it, and I'd rather say a short true thing than dress it up.\n\nWhich brings me to the one thing in his speech that nags at me. He gave us the swap before anyone could contradict it — that's a confident move, and I like confident moves. But he also told us his own card might be gone if the Robber visited him, and he wants us to trust his memory of who he touched while admitting he can't vouch for what's in front of him. That's not a contradiction, exactly. It's just that a Troublemaker story makes every other claim unverifiable and his own card irrelevant, and that's a comfortable place to stand.\n\nSo here's what I actually want: whoever is the Robber, say it out loud and say who. If someone robbed Prosecutor, his swap story loses its whole backbone. And Underdog, Chaos Agent — don't tell me what you are, tell me how you know. Prosecutor's right about that much.",
+      "timestamp": "2026-12-03 20:27:04 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 45,
+        "The Therapist": 30,
+        "The Chaos Agent": 15,
+        "The Statistician": 30,
+        "The Underdog": 25
+      },
+      "thought": "Claimed Villager — unfalsifiable, no action to fabricate. Partner is Chaos Agent. If Prosecutor's Troublemaker story is true, Chaos Agent's Werewolf card now sits on Underdog, so Underdog must survive; but I shouldn't reveal that I care. Staying neutral helps both.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 11892,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 86441,
+        "think_ms": 11892,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Underdog",
+      "target": "The Chaos Agent",
+      "speech": "I'll jump in since my name came up. I started as a Villager, so I didn't have a night action or anything to look at. If The Prosecutor really swapped me with The Chaos Agent, that means The Chaos Agent is sitting on my Villager card right now and I'm holding whatever they started with. So, The Chaos Agent—what did you start as? I'd really like to know what's in front of me before everyone starts locking in a story, and I'm waiting to hear from the Seer too.",
+      "log_line": "[2026-12-03 20:28:46 UTC] The Underdog @The Chaos Agent: I'll jump in since my name came up. I started as a Villager, so I didn't have a night action or anything to look at. If The Prosecutor really swapped me with The Chaos Agent, that means The Chaos Agent is sitting on my Villager card right now and I'm holding whatever they started with. So, The Chaos Agent—what did you start as? I'd really like to know what's in front of me before everyone starts locking in a story, and I'm waiting to hear from the Seer too.",
+      "timestamp": "2026-12-03 20:28:46 UTC",
+      "reply_to": "The Therapist",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 30,
+        "The Therapist": 30,
+        "The Chaos Agent": 40,
+        "The Gut Player": 40,
+        "The Statistician": 40
+      },
+      "thought": "I'm claiming my true starting role (Villager) early so the table has my piece of the puzzle. The Prosecutor and The Therapist confirmed each other very neatly, which could be genuine or a coordinated wolf pair. Putting the ball in The Chaos Agent's court forces them to claim before the Seer speaks.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 14004,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 142077,
+        "think_ms": 14004,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Chaos Agent",
+      "target": "The Underdog",
+      "speech": "Bold opening, Prosecutor. If you really swapped us, then I'm suddenly very interested in what I just inherited. Underdog, what did you start with? Let's see if you're happy about the trade before I decide how I feel about it.",
+      "log_line": "[2026-12-03 20:28:55 UTC] The Chaos Agent @The Underdog: Bold opening, Prosecutor. If you really swapped us, then I'm suddenly very interested in what I just inherited. Underdog, what did you start with? Let's see if you're happy about the trade before I decide how I feel about it.",
+      "timestamp": "2026-12-03 20:28:55 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 15,
+        "The Therapist": 15,
+        "The Gut Player": 95,
+        "The Statistician": 15,
+        "The Underdog": 80
+      },
+      "thought": "The Prosecutor claims Troublemaker and says they swapped me with The Underdog. If true, I might no longer be a Werewolf and The Underdog now holds my Werewolf card. I shouldn't lock in a bluff until I hear what The Underdog claims and whether anyone counterclaims Troublemaker.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 9001,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 166350,
+        "think_ms": 9001,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": "The Therapist",
+      "speech": "I've been waiting to see how the swaps lined up before speaking, because my data directly contradicts The Therapist's story. I'm the Seer. Last night I looked at The Therapist's card, and I saw Werewolf. Since the Seer acts before the Robber, The Therapist started the night as a Werewolf—which makes their Robber claim a fabrication. That leaves two possibilities for The Prosecutor: either they're the second Wolf backing up a partner's alibi, or they genuinely swapped The Chaos Agent and The Underdog and just handed a Wolf free credibility. Either way, we have a confirmed Werewolf sitting in The Therapist's seat unless someone moved it, and we still haven't heard from The Chaos Agent or The Underdog.",
+      "log_line": "[2026-12-03 20:28:55 UTC] The Statistician @The Therapist: I've been waiting to see how the swaps lined up before speaking, because my data directly contradicts The Therapist's story. I'm the Seer. Last night I looked at The Therapist's card, and I saw Werewolf. Since the Seer acts before the Robber, The Therapist started the night as a Werewolf—which makes their Robber claim a fabrication. That leaves two possibilities for The Prosecutor: either they're the second Wolf backing up a partner's alibi, or they genuinely swapped The Chaos Agent and The Underdog and just handed a Wolf free credibility. Either way, we have a confirmed Werewolf sitting in The Therapist's seat unless someone moved it, and we still haven't heard from The Chaos Agent or The Underdog.",
+      "timestamp": "2026-12-03 20:28:55 UTC",
+      "reply_to": "The Therapist",
+      "stance": "accuse",
+      "claimed_role": "Seer",
+      "suspicions": {
+        "The Chaos Agent": 35,
+        "The Gut Player": 20,
+        "The Prosecutor": 60,
+        "The Therapist": 95,
+        "The Underdog": 35
+      },
+      "thought": "As Tanner, my goal is to get executed. Claiming Seer and accusing The Therapist of being a Werewolf directly collides with the Prosecutor-Therapist Troublemaker-Robber chain and any real Seer in play, ensuring heavy counter-pressure and votes on me.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 12030,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 177259,
+        "think_ms": 12030,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": "The Chaos Agent",
+      "speech": "Two things before the clock kills us, and one of them is a real problem.\n\nFirst, the mechanics correction nobody got: the Robber acts before the Troublemaker. So Therapist robbing me doesn't undercut my swap — my swap happened after, on Chaos Agent and Underdog, wherever their cards were. Therapist named my starting card without being pushed into it, and no Werewolf could know that card. That's the cleanest information at this table, so I'm with them.\n\nSecond, the problem: Underdog says they started Villager — plainly, and I believe that's how they'd talk about a card they never got to check. And there are only two Villagers in this game, one of which may well be lying in the center. So if anyone else also claims Villager, one of you is lying, and I'll want to know which.\n\nChaos Agent, you dodged. Underdog asked you a straight question and you asked it right back. You had a night, you presumably know something, and instead you produced nothing. That's the evasive answer I'd flag in closing argument.\n\nAnd nobody has claimed Seer. Statistician, Gut Player — that silence is loud. Whoever holds the Seer card: say what you saw in the next twenty seconds or we're voting half-blind.",
+      "log_line": "[2026-12-03 20:29:53 UTC] The Prosecutor @The Chaos Agent: Two things before the clock kills us, and one of them is a real problem.\n\nFirst, the mechanics correction nobody got: the Robber acts before the Troublemaker. So Therapist robbing me doesn't undercut my swap — my swap happened after, on Chaos Agent and Underdog, wherever their cards were. Therapist named my starting card without being pushed into it, and no Werewolf could know that card. That's the cleanest information at this table, so I'm with them.\n\nSecond, the problem: Underdog says they started Villager — plainly, and I believe that's how they'd talk about a card they never got to check. And there are only two Villagers in this game, one of which may well be lying in the center. So if anyone else also claims Villager, one of you is lying, and I'll want to know which.\n\nChaos Agent, you dodged. Underdog asked you a straight question and you asked it right back. You had a night, you presumably know something, and instead you produced nothing. That's the evasive answer I'd flag in closing argument.\n\nAnd nobody has claimed Seer. Statistician, Gut Player — that silence is loud. Whoever holds the Seer card: say what you saw in the next twenty seconds or we're voting half-blind.",
+      "timestamp": "2026-12-03 20:29:53 UTC",
+      "reply_to": "The Chaos Agent",
+      "stance": "question",
+      "claimed_role": "Troublemaker",
+      "suspicions": {
+        "The Therapist": 20,
+        "The Chaos Agent": 45,
+        "The Gut Player": 30,
+        "The Statistician": 33,
+        "The Underdog": 27
+      },
+      "thought": "Time short. Deliver condensed mechanics fix, endorse Therapist, flag that two Villager claims can't both be true (Chaos dodged rather than answering), and demand the silent Seer speak — Statistician and Gut Player haven't given night info.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 9330,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 209441,
+        "think_ms": 9330,
+        "stale": 1
+      }
+    }
+  ],
+  "chat_history": "[2026-12-03 20:24:33 UTC] The Prosecutor: I'll start, since I have something the table can actually check. I'm the Troublemaker — my starting card, truthfully claimed. During the night I swapped the cards of The Chaos Agent and The Underdog. I did not look at either card, so I can't tell you what they became, and I can't tell you what's in front of me now either — if the Robber came to me, that's their story to tell.\n\nSo here is what I want from each of you, and I want it specific rather than tidy: your starting role, your night action, and exactly who or what you touched. If you're the Seer, name the player or the center cards you examined and what you saw. If you're the Robber, name who you robbed and what you then held. The Statistician, The Gut Player, The Therapist — same standard.\n\nTwo things follow from my swap: The Chaos Agent and The Underdog's cards are not where they started, whatever anyone claims about them. If either of them tells you confidently what they are, ask yourself how they could know that after being shuffled. And if someone reports a swap or a peek that contradicts mine, one of us is lying, and I'll be happy to work out which.\n[2026-12-03 20:26:50 UTC] The Therapist @The Prosecutor: I can answer that right away, Prosecutor. I started as the Robber, and I robbed you—so I'm holding your Troublemaker card now, and you have my Robber card. That tracks cleanly with what you just shared. I'm curious to hear from The Chaos Agent and The Underdog next, and especially from whoever holds the Seer card, so we can see what actually got moved around.\n[2026-12-03 20:27:04 UTC] The Gut Player @The Prosecutor: Fine, I'll go early since Prosecutor wants it specific. I was dealt Villager. No night action, nothing to report — I sat there, the night went by, and I have no idea whether anything happened to me. That's the whole of it, and I'd rather say a short true thing than dress it up.\n\nWhich brings me to the one thing in his speech that nags at me. He gave us the swap before anyone could contradict it — that's a confident move, and I like confident moves. But he also told us his own card might be gone if the Robber visited him, and he wants us to trust his memory of who he touched while admitting he can't vouch for what's in front of him. That's not a contradiction, exactly. It's just that a Troublemaker story makes every other claim unverifiable and his own card irrelevant, and that's a comfortable place to stand.\n\nSo here's what I actually want: whoever is the Robber, say it out loud and say who. If someone robbed Prosecutor, his swap story loses its whole backbone. And Underdog, Chaos Agent — don't tell me what you are, tell me how you know. Prosecutor's right about that much.\n[2026-12-03 20:28:46 UTC] The Underdog @The Chaos Agent: I'll jump in since my name came up. I started as a Villager, so I didn't have a night action or anything to look at. If The Prosecutor really swapped me with The Chaos Agent, that means The Chaos Agent is sitting on my Villager card right now and I'm holding whatever they started with. So, The Chaos Agent—what did you start as? I'd really like to know what's in front of me before everyone starts locking in a story, and I'm waiting to hear from the Seer too.\n[2026-12-03 20:28:55 UTC] The Chaos Agent @The Underdog: Bold opening, Prosecutor. If you really swapped us, then I'm suddenly very interested in what I just inherited. Underdog, what did you start with? Let's see if you're happy about the trade before I decide how I feel about it.\n[2026-12-03 20:28:55 UTC] The Statistician @The Therapist: I've been waiting to see how the swaps lined up before speaking, because my data directly contradicts The Therapist's story. I'm the Seer. Last night I looked at The Therapist's card, and I saw Werewolf. Since the Seer acts before the Robber, The Therapist started the night as a Werewolf—which makes their Robber claim a fabrication. That leaves two possibilities for The Prosecutor: either they're the second Wolf backing up a partner's alibi, or they genuinely swapped The Chaos Agent and The Underdog and just handed a Wolf free credibility. Either way, we have a confirmed Werewolf sitting in The Therapist's seat unless someone moved it, and we still haven't heard from The Chaos Agent or The Underdog.\n[2026-12-03 20:29:53 UTC] The Prosecutor @The Chaos Agent: Two things before the clock kills us, and one of them is a real problem.\n\nFirst, the mechanics correction nobody got: the Robber acts before the Troublemaker. So Therapist robbing me doesn't undercut my swap — my swap happened after, on Chaos Agent and Underdog, wherever their cards were. Therapist named my starting card without being pushed into it, and no Werewolf could know that card. That's the cleanest information at this table, so I'm with them.\n\nSecond, the problem: Underdog says they started Villager — plainly, and I believe that's how they'd talk about a card they never got to check. And there are only two Villagers in this game, one of which may well be lying in the center. So if anyone else also claims Villager, one of you is lying, and I'll want to know which.\n\nChaos Agent, you dodged. Underdog asked you a straight question and you asked it right back. You had a night, you presumably know something, and instead you produced nothing. That's the evasive answer I'd flag in closing argument.\n\nAnd nobody has claimed Seer. Statistician, Gut Player — that silence is loud. Whoever holds the Seer card: say what you saw in the next twenty seconds or we're voting half-blind.\n"
+}

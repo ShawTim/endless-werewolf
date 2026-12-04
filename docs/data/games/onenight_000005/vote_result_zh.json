@@ -1,0 +1,129 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000005",
+  "votes": {
+    "The Prosecutor": "The Statistician",
+    "The Therapist": "The Statistician",
+    "The Chaos Agent": "The Statistician",
+    "The Gut Player": "The Statistician",
+    "The Statistician": "The Chaos Agent",
+    "The Underdog": "The Statistician"
+  },
+  "tally": {
+    "The Statistician": 5,
+    "The Chaos Agent": 1
+  },
+  "executed": [
+    "The Statistician"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Therapist": 30,
+        "The Chaos Agent": 8,
+        "The Gut Player": 40,
+        "The Statistician": 65,
+        "The Underdog": 30
+      },
+      "thought": "身為爪牙，我的任務是保住狼人（攪局者）並讓村民陣營的人被殺。統計學家是唯一在四人追問下仍拒絕把自己的牌留下紀錄的人；他也是桌面上已經開始聚集的目標，因此是最可能被票殺的人。直覺俠的交換說法可能動過我自己的牌，但這不改變投票盤算——攪局者絕不能死。小人物與心理諮商師保持沉默，屬次要目標，今晚無需處理。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6192,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Gut Player": 25,
+        "The Prosecutor": 45,
+        "The Statistician": 75,
+        "The Underdog": 50
+      },
+      "thought": "我起手是村民，且未被宣告的交換波及，因此我現在幾乎確定仍是村民。統計學家整場不斷推託、始終拒絕宣告身分，這在被搗蛋鬼交換打亂陣腳時是典型的狼人或爪牙迴避行為。就算直覺俠真的交換了嚴審官和統計學家，要麼統計學家在隱瞞狼隊身分，要麼嚴審官拿到了統計學家的狼牌；在統計學家完全不給任何資訊可驗證的情況下，投給統計學家是最明確的選擇。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 25309,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 15,
+        "The Gut Player": 10,
+        "The Statistician": 30,
+        "The Underdog": 20
+      },
+      "thought": "我開局拿到場上唯一的狼人，而搗蛋鬼只交換了嚴審官和統計學家，所以我幾乎肯定還是狼人。直覺俠、嚴審官和心理諮商師都因為統計學家遲遲不報開局底牌而把壓力集中在他們身上。投給統計學家能順著場上的風向，把處決目標穩穩鎖在我以外的人身上。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 24689,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Statistician": 55,
+        "The Chaos Agent": 34,
+        "The Therapist": 38,
+        "The Underdog": 40,
+        "The Prosecutor": 31
+      },
+      "thought": "統計學家有很多機會，卻從未在紀錄上說出自己起始的牌；而他在一張根本無法被佐證的牌上「等佐證」的說法從一開始就不成立。真的困惑的村民仍會說「我原本是村民，我現在不知道自己是什麼」——這毫無代價。在三人先後施壓下保持沉默是一種選擇，不是失誤。嚴審官宣稱村民並向統計學家施壓，這比較像村民的樣子。攪局者的問題是今晚最銳利的判斷。小人物的發言是吵雜的填充，還有事實上的口誤——但那是後段才慌張，不是刻意隱瞞。我的牌可能在夜裡被換過，所以我現在可能已經變成狼；我不能因此改變判斷，只能改變下注的力度。統計學家是我的選擇。",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7865,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 70,
+        "The Gut Player": 35,
+        "The Prosecutor": 25,
+        "The Therapist": 45,
+        "The Underdog": 50
+      },
+      "thought": "我起始抽到皮匠。如果直覺俠的搗蛋鬼交換屬實，我的牌已經和嚴審官的村民對調，那我現在就是需要處決狼人才能獲勝的村民；若交換是捏造的，我依舊是皮匠且需要求死，但規則本來就無法投給自己。攪局者整場幾乎完全沉默，未提供任何身分宣稱或邏輯推導，最後一刻進場只是順水推舟踩我。把票投給攪局者無論在哪種可能下，都是最有可能抓出潛伏狼人的選擇。",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 22852,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 40,
+        "The Therapist": 50,
+        "The Chaos Agent": 50,
+        "The Gut Player": 20,
+        "The Statistician": 10
+      },
+      "thought": "我現在是爪牙，只要沒有狼人出局我就會贏。如果直覺俠真的是搗蛋鬼，統計學家現在拿的是我原本的強盜牌，絕對不是狼人。就算不是，嚴審官（原本看過狼人的爪牙）也在猛攻統計學家，代表統計學家是安全的非狼目標。跟著大家投給統計學家，能讓狼人陣營有最大的勝算。",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 19087,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

@@ -103,9 +103,10 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
             shutil.copy2(DOCS / name, site / name)
     dest = site / 'data' / 'games'
     dest.mkdir(parents=True, exist_ok=True)
+    GAME_DIR_RE = re.compile(r'^([a-z][a-z0-9-]*)_(\d+)$')
     summaries = []
     for game_dir in games_root.iterdir():
-        if not game_dir.is_dir() or not re.fullmatch(r'game_\d+', game_dir.name):
+        if not game_dir.is_dir() or not GAME_DIR_RE.fullmatch(game_dir.name):
             continue
         manifest = read_json(game_dir / 'manifest.json', {})
         if manifest.get('status') != 'completed':
@@ -135,7 +136,10 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
             raise ValueError('Classic report would collide with One Night; use a fresh site directory')
         copy_game_dir(game_dir, dest / game_dir.name)
         summaries.append(build_summary(game_dir))
-    summaries.sort(key=lambda x: int(x['game_id'][5:]), reverse=True)
+    def sort_key(row):
+        m = GAME_DIR_RE.fullmatch(row['game_id'])
+        return (m.group(1), -int(m.group(2))) if m else (row['game_id'], 0)
+    summaries.sort(key=sort_key)
     index = site / 'data' / 'index.json'
     with NamedTemporaryFile('w', dir=index.parent, encoding='utf-8', delete=False) as tmp:
         json.dump({'schema_version': 1, 'games': summaries}, tmp, ensure_ascii=False, indent=2)

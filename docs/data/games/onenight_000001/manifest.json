@@ -1,0 +1,150 @@
+{
+  "game_id": "onenight_000001",
+  "status": "completed",
+  "created_at": "2026-12-03T19:44:46.349Z",
+  "updated_at": "2026-12-03T19:51:23.780Z",
+  "completed_at": "2026-12-03T19:51:23.778Z",
+  "outcome": "village_win",
+  "localization": {
+    "zh-Hant": "ready"
+  },
+  "localization_source": "inline-tool-calls",
+  "phases": {
+    "night": {
+      "file": "night_result.json",
+      "updated_at": "2026-12-03T19:51:23.780Z"
+    },
+    "day": {
+      "file": "day_result.json",
+      "updated_at": "2026-12-03T19:51:23.780Z"
+    },
+    "vote": {
+      "file": "vote_result.json",
+      "updated_at": "2026-12-03T19:51:23.780Z"
+    },
+    "resolve": {
+      "file": "resolve_result.json",
+      "updated_at": "2026-12-03T19:51:23.780Z"
+    },
+    "postgame": {
+      "file": "postgame_result.json",
+      "updated_at": "2026-12-03T19:51:23.780Z"
+    }
+  },
+  "harness": {
+    "name": "endless-werewolf",
+    "version": "0.1.0",
+    "game": "werewolf",
+    "seed": 9101,
+    "seats": [
+      {
+        "id": "1",
+        "name": "The Prosecutor",
+        "kind": "llm",
+        "provider_model": "deepseek-v4-flash",
+        "display_name": "DeepSeek V4.1 Flash",
+        "meta": {
+          "profile": "deepseek",
+          "model": "deepseek-v4-flash"
+        },
+        "usage": {
+          "promptTokens": 24915,
+          "completionTokens": 4568,
+          "cachedTokens": 7936,
+          "calls": 6,
+          "toolCalls": 6
+        }
+      },
+      {
+        "id": "2",
+        "name": "The Therapist",
+        "kind": "llm",
+        "provider_model": "gemini-hydrogen",
+        "display_name": "Gemini Hydrogen",
+        "meta": {
+          "profile": "hydrogen",
+          "model": "gemini-hydrogen"
+        },
+        "usage": {
+          "promptTokens": 27159,
+          "completionTokens": 2595,
+          "cachedTokens": 0,
+          "calls": 6,
+          "toolCalls": 6
+        }
+      },
+      {
+        "id": "3",
+        "name": "The Chaos Agent",
+        "kind": "llm",
+        "provider_model": "gemini-neon",
+        "display_name": "Gemini Neon",
+        "meta": {
+          "profile": "neon",
+          "model": "gemini-neon"
+        },
+        "usage": {
+          "promptTokens": 30013,
+          "completionTokens": 1964,
+          "cachedTokens": 0,
+          "calls": 7,
+          "toolCalls": 7
+        }
+      },
+      {
+        "id": "4",
+        "name": "The Gut Player",
+        "kind": "llm",
+        "provider_model": "deepseek-v4-flash",
+        "display_name": "DeepSeek V4.1 Flash",
+        "meta": {
+          "profile": "deepseek",
+          "model": "deepseek-v4-flash"
+        },
+        "usage": {
+          "promptTokens": 25693,
+          "completionTokens": 4113,
+          "cachedTokens": 14848,
+          "calls": 7,
+          "toolCalls": 7
+        }
+      },
+      {
+        "id": "5",
+        "name": "The Statistician",
+        "kind": "llm",
+        "provider_model": "gemini-hydrogen",
+        "display_name": "Gemini Hydrogen",
+        "meta": {
+          "profile": "hydrogen",
+          "model": "gemini-hydrogen"
+        },
+        "usage": {
+          "promptTokens": 36475,
+          "completionTokens": 2447,
+          "cachedTokens": 0,
+          "calls": 8,
+          "toolCalls": 8
+        }
+      },
+      {
+        "id": "6",
+        "name": "The Underdog",
+        "kind": "llm",
+        "provider_model": "gemini-neon",
+        "display_name": "Gemini Neon",
+        "meta": {
+          "profile": "neon",
+          "model": "gemini-neon"
+        },
+        "usage": {
+          "promptTokens": 28878,
+          "completionTokens": 1342,
+          "cachedTokens": 0,
+          "calls": 7,
+          "toolCalls": 7
+        }
+      }
+    ]
+  }
+}

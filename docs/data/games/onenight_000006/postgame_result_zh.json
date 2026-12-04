@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000006",
+  "generated_at": "2026-12-03T20:32:44.431Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Troublemaker",
+        "team": "village_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "當恐慌蔓延時，大家往往把自信誤當成真相，把清晰誤認為有罪。全桌在我們理清真相之前，就任由一個激進的皮匠和兩隻隱蔽的狼人主導了風向。"
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "老實說？我贏在算術，不是直覺——而最惱人的是沒人聽見我講。統計學家給了我們一個不可能成立的預言家窺視，因為在預言家行動時心理諮商師是強盜，我本來準備就這點把他埋了。時間吃掉我的發言，所以我做了次好的選擇：投最大那堆票，讓我旁邊那隻狼喘口氣。不過一個皮匠搶了預言家的位子差點把我們搞垮。這是個提醒——桌上最大的騙子不一定就是該殺的那個。"
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "我整場都在努力當個熱心的村民、還一直被蓋過聲音，結果最後才發現嚴審官一開始就悄悄把狼人牌換給了我！把心理諮商師投出去我其實有點過意不去，不過這場意外的勝利我就收下了。"
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Robber",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我把整場結案陳詞建在一個證人身上，而他竟是皮匠——當然了。工整的敘述本就是造假者會端出的東西，我卻讓那份吻合蓋過了統計學家的偷看從未被任何佐證的事實。更糟的是，我自己那次換牌把狼人牌送到小人物手上，卻沒動直覺俠，所以保護全桌兩次的人就是我。"
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "我差一秒就要以改邪歸正的狼人身分掀翻整個牌局了，結果時間偏偏在最精彩的地方把我切斷！看著統計學家身為皮匠假扮預言家，最後卻意外把心理諮商師送上斷頭台、白白把勝利送給狼人，這簡直是我最愛看的美麗災難——就算輸了也一樣。"
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "從強盜連線成形的那一刻起，懷疑的機率分佈就完全傾斜在心理諮商師身上，而我的模型未能及時把處決臨界點轉移到自己身上。典型的皮匠失誤：太晚把雜訊注入這個高變異的共識中。"
+      }
+    ]
+  }
+}

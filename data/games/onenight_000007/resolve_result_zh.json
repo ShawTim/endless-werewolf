@@ -1,0 +1,63 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000007",
+  "outcome": "werewolf_win",
+  "winner_team": "werewolf_team",
+  "winners": [
+    "The Therapist",
+    "The Chaos Agent"
+  ],
+  "reason": "沒有狼人遭處決。",
+  "executed": [
+    "The Prosecutor"
+  ],
+  "werewolves_in_play": [
+    "The Therapist"
+  ],
+  "executed_werewolves": [],
+  "votes": {
+    "The Prosecutor": "The Gut Player",
+    "The Therapist": "The Prosecutor",
+    "The Chaos Agent": "The Prosecutor",
+    "The Gut Player": "The Prosecutor",
+    "The Statistician": "The Prosecutor",
+    "The Underdog": "The Chaos Agent"
+  },
+  "tally": {
+    "The Gut Player": 1,
+    "The Prosecutor": 4,
+    "The Chaos Agent": 1
+  },
+  "final_roles": {
+    "The Prosecutor": {
+      "initial_role": "Tanner",
+      "current_role": "Villager",
+      "team": "village_team"
+    },
+    "The Therapist": {
+      "initial_role": "Werewolf",
+      "current_role": "Werewolf",
+      "team": "werewolf_team"
+    },
+    "The Chaos Agent": {
+      "initial_role": "Minion",
+      "current_role": "Minion",
+      "team": "werewolf_team"
+    },
+    "The Gut Player": {
+      "initial_role": "Troublemaker",
+      "current_role": "Troublemaker",
+      "team": "village_team"
+    },
+    "The Statistician": {
+      "initial_role": "Robber",
+      "current_role": "Tanner",
+      "team": "tanner"
+    },
+    "The Underdog": {
+      "initial_role": "Villager",
+      "current_role": "Robber",
+      "team": "village_team"
+    }
+  }
+}

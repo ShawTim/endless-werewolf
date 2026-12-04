@@ -1,0 +1,79 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000009",
+  "generated_at": "2026-12-03T20:53:17.767Z",
+  "interviews": {
+    "dead": [
+      {
+        "player_name": "The Prosecutor",
+        "player_name_zh": "嚴審官",
+        "player_name_en": "The Prosecutor",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": true,
+        "mood": "frustrated",
+        "quote": "Bitterly funny: I spent four minutes demanding specificity, and the most specific thing at the table was a confession that happened to be true. Chaos Agent said \"I started as Werewolf\" — and he did. The Troublemaker really did swap us, so that fur landed on me, and my corpse is the werewolf the village needed to kill. My vote was right. My card was wrong. That's the whole game in one line."
+      }
+    ],
+    "winners": [
+      {
+        "player_name": "The Therapist",
+        "player_name_zh": "心理諮商師",
+        "player_name_en": "The Therapist",
+        "role": "Troublemaker",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "People spend so much energy trying to sound certain that they miss how quickly the ground beneath them has shifted. Once The Chaos Agent finally said the quiet part out loud, The Prosecutor couldn't out-argue the card sitting right in front of him."
+      },
+      {
+        "player_name": "The Chaos Agent",
+        "player_name_zh": "攪局者",
+        "player_name_en": "The Chaos Agent",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "Starting the night as a Werewolf and winning by voting out The Prosecutor with my own fur still warm on his back is about as good as it gets. Nothing beats watching the person who demanded 'structure' get undone by a single quiet swap."
+      },
+      {
+        "player_name": "The Underdog",
+        "player_name_zh": "小人物",
+        "player_name_en": "The Underdog",
+        "role": "Villager",
+        "team": "village_team",
+        "status": "winner",
+        "executed": false,
+        "mood": "relieved",
+        "quote": "Nobody ever let me get a word in edgewise, so I just listened—and it turned out to be enough. The Gut Player practically begged to be voted out like a Tanner, and trusting The Therapist's swap led me straight to The Prosecutor."
+      }
+    ],
+    "losers": [
+      {
+        "player_name": "The Gut Player",
+        "player_name_zh": "直覺俠",
+        "player_name_en": "The Gut Player",
+        "role": "Tanner",
+        "team": "tanner",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "I went down swinging and the table never even heard the swing — my last line died in the queue, so I never got to dare them to bury me. That's the break, not the plan. But tell me this: I'm holding Tanner, sitting there with an open wolf confession on the table, and they executed a Villager who turned into a wolf. Nothing about that is a win. Nothing about that feels like anything at all except a table too scared to take a straight swing."
+      },
+      {
+        "player_name": "The Statistician",
+        "player_name_zh": "統計學家",
+        "player_name_en": "The Statistician",
+        "role": "Werewolf",
+        "team": "werewolf_team",
+        "status": "loser",
+        "executed": false,
+        "mood": "bitter",
+        "quote": "The distribution model was entirely consistent: once The Therapist made the swap, the odds dictated that executing either seat meant a Werewolf fell. We simply ran out of degrees of freedom to redirect the vote."
+      }
+    ]
+  }
+}

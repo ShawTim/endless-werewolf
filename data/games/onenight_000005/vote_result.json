@@ -1,0 +1,129 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000005",
+  "votes": {
+    "The Prosecutor": "The Statistician",
+    "The Therapist": "The Statistician",
+    "The Chaos Agent": "The Statistician",
+    "The Gut Player": "The Statistician",
+    "The Statistician": "The Chaos Agent",
+    "The Underdog": "The Statistician"
+  },
+  "tally": {
+    "The Statistician": 5,
+    "The Chaos Agent": 1
+  },
+  "executed": [
+    "The Statistician"
+  ],
+  "vote_trace": [
+    {
+      "type": "vote",
+      "player": "The Prosecutor",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Therapist": 30,
+        "The Chaos Agent": 8,
+        "The Gut Player": 40,
+        "The Statistician": 65,
+        "The Underdog": 30
+      },
+      "thought": "My job as Minion is to keep the wolf (Chaos Agent) alive and get a village player killed. Statistician was the only person who refused to put a card on the record despite being pressed by four players; he's also where the table has already started converging, so he's the killable target. Gut's swap story may have moved my own card, but it doesn't change the vote math — Chaos Agent must not die. Underdog and Therapist stayed quiet and are secondary, nothing to act on tonight.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6192,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Therapist",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Gut Player": 25,
+        "The Prosecutor": 45,
+        "The Statistician": 75,
+        "The Underdog": 50
+      },
+      "thought": "I was dealt Villager and wasn't touched by the claimed swap, so I am almost certainly still a Villager. The Statistician completely stalled and refused to claim a role all game despite being pressed repeatedly, which is classic wolf/minion evasion when caught off-guard by a Troublemaker swap. Even if Gut Player swapped Prosecutor and Statistician, either Statistician is lying/hiding a wolf-team role or Prosecutor ended up with Statistician's wolf card—since Statistician never gave us anything to verify, voting Statistician is the clearest move.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 25309,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Chaos Agent",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 15,
+        "The Gut Player": 10,
+        "The Statistician": 30,
+        "The Underdog": 20
+      },
+      "thought": "I was dealt the lone Werewolf and the Troublemaker only swapped The Prosecutor and The Statistician, so I am almost certainly still the Werewolf. The Gut Player, The Prosecutor, and The Therapist all focused pressure on The Statistician for refusing to claim a starting card. Voting for The Statistician aligns with the table's momentum and keeps the execution safely off me.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 24689,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Gut Player",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Statistician": 55,
+        "The Chaos Agent": 34,
+        "The Therapist": 38,
+        "The Underdog": 40,
+        "The Prosecutor": 31
+      },
+      "thought": "Statistician had every chance and never put a starting card on the record, and his \"wait for corroboration\" on a card that cannot be corroborated was incoherent from the start. A genuine confused Villager still says \"I was a Villager, I don't know what I am now\" — that costs nothing. Silence under three separate people's pressure is a choice, not a mistake. Prosecutor claimed Villager and pressured him; that's the village shape. Chaos Agent's question was the sharpest read of the night. Underdog's speech was noisy filler with a factual slip — but late panic, not concealment. My card may have moved during the night, so I could be a wolf now; I can't let that change the read, only the size of my bet. Statistician is the pick.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7865,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Statistician",
+      "target": "The Chaos Agent",
+      "suspicions": {
+        "The Chaos Agent": 70,
+        "The Gut Player": 35,
+        "The Prosecutor": 25,
+        "The Therapist": 45,
+        "The Underdog": 50
+      },
+      "thought": "I was dealt Tanner. If Gut Player's Troublemaker swap is genuine, my card was swapped with The Prosecutor's Villager, making me a Villager whose win condition requires executing a Werewolf; if the swap was fake, I remain Tanner and need to be eliminated, but I cannot vote for myself anyway. The Chaos Agent stayed silent for most of the round, offered zero role claim or deduction, and only entered at the end to deflect onto me. Casting my vote on The Chaos Agent maximizes our odds of hitting an unrevealed Werewolf without self-sabotage under either world state.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 22852,
+      "source": "agent",
+      "agent_steps": 1
+    },
+    {
+      "type": "vote",
+      "player": "The Underdog",
+      "target": "The Statistician",
+      "suspicions": {
+        "The Prosecutor": 40,
+        "The Therapist": 50,
+        "The Chaos Agent": 50,
+        "The Gut Player": 20,
+        "The Statistician": 10
+      },
+      "thought": "I am now the Minion, so I win if no Werewolf dies. If The Gut Player is really the Troublemaker, The Statistician now holds my old Robber card and is definitely not a Werewolf. Even if not, The Prosecutor (the original Minion who saw the wolves) is pushing hard on The Statistician, which means The Statistician is a safe non-Werewolf target. Joining the pile-on against The Statistician gives the Werewolf team the best chance to win.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 19087,
+      "source": "agent",
+      "agent_steps": 1
+    }
+  ]
+}

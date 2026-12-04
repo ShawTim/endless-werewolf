@@ -145,10 +145,10 @@ npm run endless-werewolf -- run classic-werewolf --inline-bilingual --seats deep
 npm run endless-werewolf -- run one-night-werewolf --inline-bilingual --seats deepseek,hydrogen,neon --live-acts 5 --record --out /tmp/archive
 
 # 3. Inspect God view vs Seat 2's private transcript (verifies hand isolation)
-npm run endless-werewolf -- inspect /tmp/archive/game_000001/events.jsonl --seat 2
+npm run endless-werewolf -- inspect /tmp/archive/classic_000001/events.jsonl --seat 2
 
 # 4. Strict offline replay from recorded cassette
-npm run endless-werewolf -- run classic-werewolf --inline-bilingual --live-acts 5 --seed 7 --replay /tmp/archive/game_000001/cassette.jsonl
+npm run endless-werewolf -- run classic-werewolf --inline-bilingual --live-acts 5 --seed 7 --replay /tmp/archive/classic_000001/cassette.jsonl
 
 # 5. Build a standalone local site (Homepage + 2D Reader + 3D One Night Stage)
 python3 scripts/build_pages.py --games-dir /tmp/archive --site-dir /tmp/site

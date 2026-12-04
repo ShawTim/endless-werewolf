@@ -567,13 +567,13 @@ function renderRing(step) {
   const big = el('span', 'center-big');
   const small = el('span', 'center-small');
   if (step.kind === 'speech') {
-    big.textContent = '🎙';
+    big.textContent = '✦';
     small.textContent = label(step.actor);
   } else if (step.kind === 'dawn') {
     big.textContent = '☀';
     small.textContent = tr(`第 ${step.day} 日`, `Day ${step.day}`);
   } else if (step.kind === 'ballot') {
-    big.textContent = '🗳';
+    big.textContent = '❖';
     small.textContent = tr('投票', 'Vote');
   } else {
     big.textContent = '★';

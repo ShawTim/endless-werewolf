@@ -1,0 +1,328 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000001",
+  "config": {
+    "mode": "endless_werewolf",
+    "debate": "live",
+    "review_drafts": true,
+    "idle_wake_ms": 20000,
+    "max_live_acts": 5,
+    "notebook": true,
+    "claims_board": true,
+    "max_speeches": 14,
+    "max_speaks_per_player": 3
+  },
+  "player_stats": {
+    "The Prosecutor": {
+      "speak_count": 1
+    },
+    "The Therapist": {
+      "speak_count": 2
+    },
+    "The Chaos Agent": {
+      "speak_count": 1
+    },
+    "The Gut Player": {
+      "speak_count": 3
+    },
+    "The Statistician": {
+      "speak_count": 2
+    },
+    "The Underdog": {
+      "speak_count": 1
+    }
+  },
+  "day_trace": [
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": null,
+      "speech": "Twenty-three seconds of silence is a lot of uncollected data. Since nobody wants to go first, let's get a baseline on the table: who is claiming Seer, Robber, or Troublemaker?",
+      "log_line": "[2026-12-03 19:45:53 UTC] The Statistician: Twenty-three seconds of silence is a lot of uncollected data. Since nobody wants to go first, let's get a baseline on the table: who is claiming Seer, Robber, or Troublemaker?",
+      "timestamp": "2026-12-03 19:45:53 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 25,
+        "The Chaos Agent": 25,
+        "The Gut Player": 25,
+        "The Underdog": 25
+      },
+      "thought": "Nobody has spoken in 23 seconds. As a Werewolf (originally Robber, robbed The Prosecutor), breaking the silence cleanly gets information moving without overcommitting my own claim yet. I should nudge The Prosecutor or others to claim so I can see how The Prosecutor plays their new Robber hand (or if they lie) and find out who the other Werewolf/Minion is.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 6309,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 29660,
+        "think_ms": 6309,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Statistician",
+      "speech": "Baseline? Sure — Villager here, nothing to hide. But asking everyone to line up their roles in the first thirty seconds is exactly the kind of thing that helps a wolf more than a village. You first, Statistician: what's your claim, and what did you actually see last night? Nobody's answering a survey for you until you put your own card on the table.",
+      "log_line": "[2026-12-03 19:45:58 UTC] The Gut Player @The Statistician: Baseline? Sure — Villager here, nothing to hide. But asking everyone to line up their roles in the first thirty seconds is exactly the kind of thing that helps a wolf more than a village. You first, Statistician: what's your claim, and what did you actually see last night? Nobody's answering a survey for you until you put your own card on the table.",
+      "timestamp": "2026-12-03 19:45:58 UTC",
+      "reply_to": "The Statistician",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 40,
+        "The Therapist": 40,
+        "The Chaos Agent": 45,
+        "The Statistician": 55,
+        "The Underdog": 40
+      },
+      "thought": "Tanner: I want votes on me. Don't be too clean — be a bit aggressive and evasive. Claim Villager, but pick a fight so someone suspects me.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 5100,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 37842,
+        "think_ms": 5100,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": null,
+      "speech": "I'll open, since silence favors whoever has something to hide. My starting card was Villager — no night action, nothing to look at, so I'm the least useful person here and I know it. Which means the value of this round depends entirely on the people who did have information. So here's what I want from everyone, plainly: say whether you had a night action at all. Seer, Robber, Troublemaker, Wolves — if you took a peek, say what you saw and who it was about. If you claim Villager like me, say that too, and I'll be watching whether your story has any moving parts it doesn't need. The people I'll distrust fastest are the ones who talk a great deal about what they'd do if they were someone else, and nothing about what they actually did.",
+      "log_line": "[2026-12-03 19:46:11 UTC] The Prosecutor: I'll open, since silence favors whoever has something to hide. My starting card was Villager — no night action, nothing to look at, so I'm the least useful person here and I know it. Which means the value of this round depends entirely on the people who did have information. So here's what I want from everyone, plainly: say whether you had a night action at all. Seer, Robber, Troublemaker, Wolves — if you took a peek, say what you saw and who it was about. If you claim Villager like me, say that too, and I'll be watching whether your story has any moving parts it doesn't need. The people I'll distrust fastest are the ones who talk a great deal about what they'd do if they were someone else, and nothing about what they actually did.",
+      "timestamp": "2026-12-03 19:46:11 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Therapist": 15,
+        "The Chaos Agent": 35,
+        "The Gut Player": 35,
+        "The Statistician": 35,
+        "The Underdog": 35
+      },
+      "thought": "Claim Villager — true as my dealt card and robust to a Troublemaker swap. Open by demanding disclosures so the real Seer exposes early. Therapist is my partner; low suspicion listed on them is fine since suspicion numbers are private.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 10085,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 55297,
+        "think_ms": 10085,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": null,
+      "speech": "There is quite a heavy hesitation in the room. Usually, that kind of silence comes from people waiting to see who steps forward first—either out of caution, or holding onto information they aren't sure how to reveal yet. Who feels ready to open the conversation?",
+      "log_line": "[2026-12-03 19:47:23 UTC] The Therapist: There is quite a heavy hesitation in the room. Usually, that kind of silence comes from people waiting to see who steps forward first—either out of caution, or holding onto information they aren't sure how to reveal yet. Who feels ready to open the conversation?",
+      "timestamp": "2026-12-03 19:47:23 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": null,
+      "suspicions": {
+        "The Chaos Agent": 20,
+        "The Gut Player": 20,
+        "The Prosecutor": 100,
+        "The Statistician": 20,
+        "The Underdog": 20
+      },
+      "thought": "Twenty-five seconds of complete silence. As a Werewolf paired with The Prosecutor, rather than letting the clock burn with everyone waiting, breaking the ice in my Therapist persona invites others to speak first and expose their information or hesitations, while keeping my own role claim uncommitted for now.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 20134,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 92933,
+        "think_ms": 20134,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Prosecutor",
+      "speech": "Funny, Prosecutor — the guy who says \"silence favors whoever has something to hide\" is the same guy who wanted everyone to report in first. Convenient position for a wolf: stand at the podium, take no risk, and grade everyone else's homework. You gave me a card claim and nothing else, same as me. So we're level, except you're the one acting like a proctor.\n\nFor the record: Villager, no night action, I saw nothing. And I'll say this — the person most eager to have everyone's night action on the record in the first minute is usually the person who already knows who the wolves are, or is one. It's a checklist that lets bad guys find the Seer.",
+      "log_line": "[2026-12-03 19:47:53 UTC] The Gut Player @The Prosecutor: Funny, Prosecutor — the guy who says \"silence favors whoever has something to hide\" is the same guy who wanted everyone to report in first. Convenient position for a wolf: stand at the podium, take no risk, and grade everyone else's homework. You gave me a card claim and nothing else, same as me. So we're level, except you're the one acting like a proctor.\n\nFor the record: Villager, no night action, I saw nothing. And I'll say this — the person most eager to have everyone's night action on the record in the first minute is usually the person who already knows who the wolves are, or is one. It's a checklist that lets bad guys find the Seer.",
+      "timestamp": "2026-12-03 19:47:53 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "accuse",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Chaos Agent": 45,
+        "The Prosecutor": 60,
+        "The Statistician": 55,
+        "The Therapist": 40,
+        "The Underdog": 40
+      },
+      "thought": "Tanner: keep being the snarky one picking fights. Votes on me = win. Prosecutor + Statistician both pushing 'report your night action' — good targets to fight so they vote me.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 5736,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 105206,
+        "think_ms": 5736,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Underdog",
+      "target": null,
+      "speech": "Hold on—I need to jump in before this moves past me. I was dealt Villager too. There are only two Villager cards in the game, which means with The Gut Player and The Prosecutor both claiming Villager, at least one of them isn't telling the truth. I don't know which one yet, so I'd really like to hear from whoever actually had a night action before we jump to any conclusions.",
+      "log_line": "[2026-12-03 19:48:15 UTC] The Underdog: Hold on—I need to jump in before this moves past me. I was dealt Villager too. There are only two Villager cards in the game, which means with The Gut Player and The Prosecutor both claiming Villager, at least one of them isn't telling the truth. I don't know which one yet, so I'd really like to hear from whoever actually had a night action before we jump to any conclusions.",
+      "timestamp": "2026-12-03 19:48:15 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 55,
+        "The Therapist": 30,
+        "The Chaos Agent": 30,
+        "The Gut Player": 55,
+        "The Statistician": 35
+      },
+      "thought": "There are only two Villagers in the deck, and I am one of them. Both The Gut Player and The Prosecutor just claimed Villager, so at least one of them is lying. I need to put my claim out now so the table sees the contradiction, then listen to the night-action roles.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 14628,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 137933,
+        "think_ms": 14628,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Chaos Agent",
+      "target": "The Statistician",
+      "speech": "I did have a night action, Prosecutor, and it's going to be a lot more interesting once The Statistician actually answers The Gut Player. You asked for a baseline, Statistician—what did you start the night with?",
+      "log_line": "[2026-12-03 19:48:15 UTC] The Chaos Agent @The Statistician: I did have a night action, Prosecutor, and it's going to be a lot more interesting once The Statistician actually answers The Gut Player. You asked for a baseline, Statistician—what did you start the night with?",
+      "timestamp": "2026-12-03 19:48:15 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 30,
+        "The Therapist": 35,
+        "The Gut Player": 30,
+        "The Statistician": 45,
+        "The Underdog": 35
+      },
+      "thought": "The Prosecutor already claimed Villager, which makes my swap with The Statistician very juicy. I want The Statistician to commit to a starting role before I drop the Troublemaker reveal, so I can see how they react when their card changes.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 30577,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 157297,
+        "think_ms": 30577,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": "The Gut Player",
+      "speech": "That escalated very quickly between the two of you. Gut Player, you had an almost visceral reaction to being asked for structure—it felt to you like an interrogation rather than a baseline. But notice how swiftly that discomfort turned into an aggressive counter-accusation against the Prosecutor. Sometimes that's genuine indignation, and sometimes the best defense feels like an immediate offense. Before we fixate entirely on that friction, The Statistician still hasn't answered the very question they opened with, and we haven't heard from The Chaos Agent or The Underdog at all. Let's see the rest of the landscape.",
+      "log_line": "[2026-12-03 19:48:24 UTC] The Therapist @The Gut Player: That escalated very quickly between the two of you. Gut Player, you had an almost visceral reaction to being asked for structure—it felt to you like an interrogation rather than a baseline. But notice how swiftly that discomfort turned into an aggressive counter-accusation against the Prosecutor. Sometimes that's genuine indignation, and sometimes the best defense feels like an immediate offense. Before we fixate entirely on that friction, The Statistician still hasn't answered the very question they opened with, and we haven't heard from The Chaos Agent or The Underdog at all. Let's see the rest of the landscape.",
+      "timestamp": "2026-12-03 19:48:24 UTC",
+      "reply_to": "The Gut Player",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Chaos Agent": 40,
+        "The Gut Player": 60,
+        "The Prosecutor": 100,
+        "The Statistician": 45,
+        "The Underdog": 35
+      },
+      "thought": "The Gut Player is putting heavy pressure on my werewolf partner, The Prosecutor. Both of them claimed Villager (the only two in the deck). Rather than blindly defending Prosecutor, I'll analyze Gut Player's aggressive reaction from a therapeutic standpoint, defusing the momentum against Prosecutor and redirecting the table's attention to Statistician, Chaos Agent, and Underdog.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 14358,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 167115,
+        "think_ms": 14358,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": "The Gut Player",
+      "speech": "Fair point, Gut Player — I'll put my card down first. I started as the Robber, and I robbed you. I saw Villager, which matches what you just claimed, and explains why I wanted to hear from any Troublemaker before assuming my new Villager card stayed put. So unless someone swapped us, both of us are clear.",
+      "log_line": "[2026-12-03 19:49:01 UTC] The Statistician @The Gut Player: Fair point, Gut Player — I'll put my card down first. I started as the Robber, and I robbed you. I saw Villager, which matches what you just claimed, and explains why I wanted to hear from any Troublemaker before assuming my new Villager card stayed put. So unless someone swapped us, both of us are clear.",
+      "timestamp": "2026-12-03 19:49:01 UTC",
+      "reply_to": "The Gut Player",
+      "stance": "support",
+      "claimed_role": "Robber",
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 40,
+        "The Chaos Agent": 40,
+        "The Gut Player": 35,
+        "The Underdog": 40
+      },
+      "thought": "I am currently a Werewolf after robbing The Prosecutor (who now holds my Robber card). Claiming Robber and saying I robbed The Gut Player and saw Villager directly answers The Gut Player's challenge, corroborates their Villager claim so they back off me, explains why I asked about Troublemaker, and avoids exposing The Prosecutor (who still thinks they are a Werewolf and will play pro-wolf unless they figure out the swap).",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 3396,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 193842,
+        "think_ms": 3396,
+        "stale": 5
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Underdog",
+      "speech": "Underdog, your math is right, your conclusion is lazy. Three people claiming Villager means at least one is lying — great, that's true of literally every claim at this table. It doesn't tell you which. You went to the trouble of counting cards and then handed the decision to whoever talks next, which is a nice way to be present without being accountable.\n\nHere's what I notice. Chaos Agent has a night action and won't say what it was until Statistician answers — that's someone managing a story, not telling one. Statistician asked for a full role roll call and then went quiet when it was their turn. Therapist has said a lot of warm words and zero facts. And Prosecutor opened by volunteering to be the least useful person here, which is a great thing to be if you'd rather not be examined.\n\nI've been straight: Villager, no action, nothing seen. If you want to vote me for being loud, fine, but that's a vote based on tone, not on anything I did.",
+      "log_line": "[2026-12-03 19:49:01 UTC] The Gut Player @The Underdog: Underdog, your math is right, your conclusion is lazy. Three people claiming Villager means at least one is lying — great, that's true of literally every claim at this table. It doesn't tell you which. You went to the trouble of counting cards and then handed the decision to whoever talks next, which is a nice way to be present without being accountable.\n\nHere's what I notice. Chaos Agent has a night action and won't say what it was until Statistician answers — that's someone managing a story, not telling one. Statistician asked for a full role roll call and then went quiet when it was their turn. Therapist has said a lot of warm words and zero facts. And Prosecutor opened by volunteering to be the least useful person here, which is a great thing to be if you'd rather not be examined.\n\nI've been straight: Villager, no action, nothing seen. If you want to vote me for being loud, fine, but that's a vote based on tone, not on anything I did.",
+      "timestamp": "2026-12-03 19:49:01 UTC",
+      "reply_to": "The Underdog",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Chaos Agent": 60,
+        "The Prosecutor": 55,
+        "The Statistician": 60,
+        "The Therapist": 50,
+        "The Underdog": 45
+      },
+      "thought": "Tanner: 1:22 left. Keep the spotlight on me by being loud and listing everyone else as suspicious — invites votes on me. Don't overclaim.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 7998,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 209387,
+        "think_ms": 7998,
+        "stale": 2
+      }
+    }
+  ],
+  "chat_history": "[2026-12-03 19:45:53 UTC] The Statistician: Twenty-three seconds of silence is a lot of uncollected data. Since nobody wants to go first, let's get a baseline on the table: who is claiming Seer, Robber, or Troublemaker?\n[2026-12-03 19:45:58 UTC] The Gut Player @The Statistician: Baseline? Sure — Villager here, nothing to hide. But asking everyone to line up their roles in the first thirty seconds is exactly the kind of thing that helps a wolf more than a village. You first, Statistician: what's your claim, and what did you actually see last night? Nobody's answering a survey for you until you put your own card on the table.\n[2026-12-03 19:46:11 UTC] The Prosecutor: I'll open, since silence favors whoever has something to hide. My starting card was Villager — no night action, nothing to look at, so I'm the least useful person here and I know it. Which means the value of this round depends entirely on the people who did have information. So here's what I want from everyone, plainly: say whether you had a night action at all. Seer, Robber, Troublemaker, Wolves — if you took a peek, say what you saw and who it was about. If you claim Villager like me, say that too, and I'll be watching whether your story has any moving parts it doesn't need. The people I'll distrust fastest are the ones who talk a great deal about what they'd do if they were someone else, and nothing about what they actually did.\n[2026-12-03 19:47:23 UTC] The Therapist: There is quite a heavy hesitation in the room. Usually, that kind of silence comes from people waiting to see who steps forward first—either out of caution, or holding onto information they aren't sure how to reveal yet. Who feels ready to open the conversation?\n[2026-12-03 19:47:53 UTC] The Gut Player @The Prosecutor: Funny, Prosecutor — the guy who says \"silence favors whoever has something to hide\" is the same guy who wanted everyone to report in first. Convenient position for a wolf: stand at the podium, take no risk, and grade everyone else's homework. You gave me a card claim and nothing else, same as me. So we're level, except you're the one acting like a proctor.\n\nFor the record: Villager, no night action, I saw nothing. And I'll say this — the person most eager to have everyone's night action on the record in the first minute is usually the person who already knows who the wolves are, or is one. It's a checklist that lets bad guys find the Seer.\n[2026-12-03 19:48:15 UTC] The Underdog: Hold on—I need to jump in before this moves past me. I was dealt Villager too. There are only two Villager cards in the game, which means with The Gut Player and The Prosecutor both claiming Villager, at least one of them isn't telling the truth. I don't know which one yet, so I'd really like to hear from whoever actually had a night action before we jump to any conclusions.\n[2026-12-03 19:48:15 UTC] The Chaos Agent @The Statistician: I did have a night action, Prosecutor, and it's going to be a lot more interesting once The Statistician actually answers The Gut Player. You asked for a baseline, Statistician—what did you start the night with?\n[2026-12-03 19:48:24 UTC] The Therapist @The Gut Player: That escalated very quickly between the two of you. Gut Player, you had an almost visceral reaction to being asked for structure—it felt to you like an interrogation rather than a baseline. But notice how swiftly that discomfort turned into an aggressive counter-accusation against the Prosecutor. Sometimes that's genuine indignation, and sometimes the best defense feels like an immediate offense. Before we fixate entirely on that friction, The Statistician still hasn't answered the very question they opened with, and we haven't heard from The Chaos Agent or The Underdog at all. Let's see the rest of the landscape.\n[2026-12-03 19:49:01 UTC] The Statistician @The Gut Player: Fair point, Gut Player — I'll put my card down first. I started as the Robber, and I robbed you. I saw Villager, which matches what you just claimed, and explains why I wanted to hear from any Troublemaker before assuming my new Villager card stayed put. So unless someone swapped us, both of us are clear.\n[2026-12-03 19:49:01 UTC] The Gut Player @The Underdog: Underdog, your math is right, your conclusion is lazy. Three people claiming Villager means at least one is lying — great, that's true of literally every claim at this table. It doesn't tell you which. You went to the trouble of counting cards and then handed the decision to whoever talks next, which is a nice way to be present without being accountable.\n\nHere's what I notice. Chaos Agent has a night action and won't say what it was until Statistician answers — that's someone managing a story, not telling one. Statistician asked for a full role roll call and then went quiet when it was their turn. Therapist has said a lot of warm words and zero facts. And Prosecutor opened by volunteering to be the least useful person here, which is a great thing to be if you'd rather not be examined.\n\nI've been straight: Villager, no action, nothing seen. If you want to vote me for being loud, fine, but that's a vote based on tone, not on anything I did.\n"
+}

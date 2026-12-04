@@ -142,7 +142,7 @@ if (args.replay && !args.seed) {
 }
 
 for (let i = 0; i < Number(args.games); i++) {
-  const { gameId, gameDir } = reserveGame(gamesDir);
+  const { gameId, gameDir } = reserveGame(gamesDir, "onenight");
   console.log(`Game directory: ${gameDir}`);
   const config: Partial<WerewolfConfig> = {
     inlineBilingual: args['inline-bilingual'],

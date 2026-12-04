@@ -1,0 +1,299 @@
+{
+  "status": "completed",
+  "game_id": "onenight_000008",
+  "config": {
+    "mode": "endless_werewolf",
+    "debate": "live",
+    "review_drafts": true,
+    "idle_wake_ms": 20000,
+    "max_live_acts": 5,
+    "notebook": true,
+    "claims_board": true,
+    "max_speeches": 14,
+    "max_speaks_per_player": 3
+  },
+  "player_stats": {
+    "The Prosecutor": {
+      "speak_count": 2
+    },
+    "The Therapist": {
+      "speak_count": 1
+    },
+    "The Chaos Agent": {
+      "speak_count": 1
+    },
+    "The Gut Player": {
+      "speak_count": 2
+    },
+    "The Statistician": {
+      "speak_count": 2
+    },
+    "The Underdog": {
+      "speak_count": 1
+    }
+  },
+  "day_trace": [
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": null,
+      "speech": "I'm the Seer. That's my starting card and I'm fairly sure it's still mine, though of course anyone could have moved it. Here's what I've got: one of the center cards is a Werewolf. I'm not going to tell you which one yet — I want to hear accounts first, and I want them to be coherent. What I will say is that I don't think a clean \"I checked X and X is a Villager\" story should be taken at face value from anyone. Neat accounts are cheap tonight. So: what did each of you actually do, and what exactly did you see?",
+      "log_line": "[2026-12-03 20:42:09 UTC] The Prosecutor: I'm the Seer. That's my starting card and I'm fairly sure it's still mine, though of course anyone could have moved it. Here's what I've got: one of the center cards is a Werewolf. I'm not going to tell you which one yet — I want to hear accounts first, and I want them to be coherent. What I will say is that I don't think a clean \"I checked X and X is a Villager\" story should be taken at face value from anyone. Neat accounts are cheap tonight. So: what did each of you actually do, and what exactly did you see?",
+      "timestamp": "2026-12-03 20:42:09 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Seer",
+      "suspicions": {
+        "The Therapist": 40,
+        "The Chaos Agent": 45,
+        "The Gut Player": 40,
+        "The Statistician": 45,
+        "The Underdog": 40
+      },
+      "thought": "I'm the Tanner. I need to be executed. This claim is deliberately convenient and vague: a Seer holding back results, plus a prosecutor-ish demand for coherent accounts, which invites counter-claims and pressure. If a real Seer exists they'll challenge me and the table will pile on. My own account being wobbly is the point. I'm not naming a center card because I don't have one — keeping it unfalsifiable for now.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 24980,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 27305,
+        "think_ms": 24980,
+        "stale": 0
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": null,
+      "speech": "Twenty-four seconds of silence is a remarkably clean baseline, though it leaves us with zero variance to work with. Let's get some initial data points on the board—I started as a Villager. Who had night actions and what did you observe?",
+      "log_line": "[2026-12-03 20:43:32 UTC] The Statistician: Twenty-four seconds of silence is a remarkably clean baseline, though it leaves us with zero variance to work with. Let's get some initial data points on the board—I started as a Villager. Who had night actions and what did you observe?",
+      "timestamp": "2026-12-03 20:43:32 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 33,
+        "The Therapist": 33,
+        "The Chaos Agent": 33,
+        "The Gut Player": 33,
+        "The Underdog": 33
+      },
+      "thought": "Nobody has spoken for 24 seconds. As a dealt Villager, breaking the silence with a true Villager claim prompts information roles (Seer, Robber, Troublemaker) to share their night actions so we can start mapping swaps and narrowing down the wolves.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 5516,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 55669,
+        "think_ms": 5516,
+        "stale": 1
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": null,
+      "speech": "Somebody has to go first, so it's me. I'm a Villager — nothing happened to me at night, no info to trade. Which means I'm going to be reading people, not cards. Here's what I care about: whoever claims something specific tonight, the details need to line up exactly. Seer who looked at a center card versus a player card, Robber who says who they swapped with — those are checkable stories. Vague stories aren't. So let's have it. Who's got real information?",
+      "log_line": "[2026-12-03 20:43:32 UTC] The Gut Player: Somebody has to go first, so it's me. I'm a Villager — nothing happened to me at night, no info to trade. Which means I'm going to be reading people, not cards. Here's what I care about: whoever claims something specific tonight, the details need to line up exactly. Seer who looked at a center card versus a player card, Robber who says who they swapped with — those are checkable stories. Vague stories aren't. So let's have it. Who's got real information?",
+      "timestamp": "2026-12-03 20:43:32 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 35,
+        "The Therapist": 35,
+        "The Chaos Agent": 35,
+        "The Statistician": 35,
+        "The Underdog": 35
+      },
+      "thought": "Villager, no info. Opening honestly is fine — my card is low-value for the wolf team, so being the trustworthy baseline is my best play. Baselining suspicions at 35: 3 of 6 players are wolf-team-ish (2 wolves + minion among 9 cards, but only 6 dealt), so ~ a third each is close to base rate.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 6548,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 66851,
+        "think_ms": 6548,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Therapist",
+      "target": null,
+      "speech": "Twenty-seven seconds of silence is a lot of holding back. Usually when everyone hesitates this long at the start, people are either waiting to see where the swaps landed or trying not to say the wrong thing first. Who wants to start us off with what they woke up with?",
+      "log_line": "[2026-12-03 20:44:25 UTC] The Therapist: Twenty-seven seconds of silence is a lot of holding back. Usually when everyone hesitates this long at the start, people are either waiting to see where the swaps landed or trying not to say the wrong thing first. Who wants to start us off with what they woke up with?",
+      "timestamp": "2026-12-03 20:44:25 UTC",
+      "reply_to": null,
+      "stance": null,
+      "claimed_role": null,
+      "suspicions": {
+        "The Chaos Agent": 25,
+        "The Gut Player": 25,
+        "The Prosecutor": 25,
+        "The Statistician": 25,
+        "The Underdog": 25
+      },
+      "thought": "Nobody has spoken for 27 seconds. As the lone Werewolf who saw Robber in the center, I should break the ice softly in character without committing to a role yet, inviting others to share first.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 11118,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 89487,
+        "think_ms": 11118,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Underdog",
+      "target": "The Prosecutor",
+      "speech": "Hold on—I can't let that slide. I'm actually the Seer, and I looked at two center cards myself. I know one of them is a Werewolf, which means if you're really telling the truth, you should be able to tell us what the other center card is right now. So go ahead, Prosecutor: which two cards did you check, and what else is sitting in the middle?",
+      "log_line": "[2026-12-03 20:44:25 UTC] The Underdog @The Prosecutor: Hold on—I can't let that slide. I'm actually the Seer, and I looked at two center cards myself. I know one of them is a Werewolf, which means if you're really telling the truth, you should be able to tell us what the other center card is right now. So go ahead, Prosecutor: which two cards did you check, and what else is sitting in the middle?",
+      "timestamp": "2026-12-03 20:44:25 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "accuse",
+      "claimed_role": "Seer",
+      "suspicions": {
+        "The Prosecutor": 80,
+        "The Therapist": 25,
+        "The Chaos Agent": 25,
+        "The Gut Player": 25,
+        "The Statistician": 25
+      },
+      "thought": "The Prosecutor is definitely lying about being the Seer, since I was dealt Seer. Knowing a Werewolf is in the center is a classic tell for a lone Werewolf or a Minion who only saw one wolf—though they could also be a Tanner trying to draw heat. Challenging them to name the other center card puts them on the spot without me giving away that Robber is in the center.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 33357,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 103123,
+        "think_ms": 33357,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Statistician",
+      "target": "The Prosecutor",
+      "speech": "A Seer checking the center looks at two cards, not just one. Prosecutor, what was the second center card? Holding back a known data point adds zero predictive value when we're trying to calibrate against potential claims. Also, with Gut Player and myself claiming Villager, that accounts for both Villager cards in the pool.",
+      "log_line": "[2026-12-03 20:44:35 UTC] The Statistician @The Prosecutor: A Seer checking the center looks at two cards, not just one. Prosecutor, what was the second center card? Holding back a known data point adds zero predictive value when we're trying to calibrate against potential claims. Also, with Gut Player and myself claiming Villager, that accounts for both Villager cards in the pool.",
+      "timestamp": "2026-12-03 20:44:35 UTC",
+      "reply_to": "The Prosecutor",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 55,
+        "The Therapist": 30,
+        "The Chaos Agent": 30,
+        "The Gut Player": 35,
+        "The Underdog": 30
+      },
+      "thought": "The Prosecutor claims Seer and says 'one of the center cards is a Werewolf' while withholding the rest. A center-checking Seer looks at two center cards. Pointing this out tests his claim immediately. Also note that with me and Gut Player claiming Villager, all Villager cards are accounted for if both claims are true.",
+      "model": "gemini-hydrogen",
+      "thinking": "off",
+      "latency_ms": 13201,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 121396,
+        "think_ms": 13201,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Chaos Agent",
+      "target": "The Prosecutor",
+      "speech": "Two Villagers right out of the gate—that's the entire Villager supply spoken for before half the table has even opened their mouths. Bold, or very convenient. Prosecutor, you're holding back your second center card to test everyone's stories, which is fair, except right now nobody's actually given you a night action to test. Before I tip my hand, I'm curious what The Therapist and The Underdog are sitting on.",
+      "log_line": "[2026-12-03 20:45:06 UTC] The Chaos Agent @The Prosecutor: Two Villagers right out of the gate—that's the entire Villager supply spoken for before half the table has even opened their mouths. Bold, or very convenient. Prosecutor, you're holding back your second center card to test everyone's stories, which is fair, except right now nobody's actually given you a night action to test. Before I tip my hand, I'm curious what The Therapist and The Underdog are sitting on.",
+      "timestamp": "2026-12-03 20:45:06 UTC",
+      "reply_to": "The Gut Player",
+      "stance": "question",
+      "claimed_role": null,
+      "suspicions": {
+        "The Prosecutor": 10,
+        "The Therapist": 100,
+        "The Gut Player": 15,
+        "The Statistician": 15,
+        "The Underdog": 20
+      },
+      "thought": "I know The Therapist is the lone Werewolf and I'm the Minion. Both Statistician and Gut Player claimed Villager, which boxes The Therapist out of an easy Villager claim. I'll hold my own role claim for a moment, poke at the double Villager claim and Prosecutor's withheld center card, and prompt The Therapist and The Underdog to speak so I can see what I need to support or disrupt.",
+      "model": "gemini-neon",
+      "thinking": "off",
+      "latency_ms": 30546,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 136123,
+        "think_ms": 30546,
+        "stale": 3
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Gut Player",
+      "target": "The Prosecutor",
+      "speech": "Two Seer claims, three seats apart, and identical headlines. Somebody's lying. Prosecutor, I've got a real problem with your order of operations: you led with \"one center card is a Werewolf\" but you wouldn't say which one. A real Seer who saw that wants the table to know exactly what they're dealing with. Withholding the index isn't caution, it's buying room to adjust the story later. Underdog, much as I like your challenge, you spoke second — you could have copied the headline and made up a detail. So Prosecutor, put it on the table now: which two positions did you look at, and what was in the other one? If you were also robbed, say so and say who you swapped with. That's the whole game right there.",
+      "log_line": "[2026-12-03 20:45:47 UTC] The Gut Player @The Prosecutor: Two Seer claims, three seats apart, and identical headlines. Somebody's lying. Prosecutor, I've got a real problem with your order of operations: you led with \"one center card is a Werewolf\" but you wouldn't say which one. A real Seer who saw that wants the table to know exactly what they're dealing with. Withholding the index isn't caution, it's buying room to adjust the story later. Underdog, much as I like your challenge, you spoke second — you could have copied the headline and made up a detail. So Prosecutor, put it on the table now: which two positions did you look at, and what was in the other one? If you were also robbed, say so and say who you swapped with. That's the whole game right there.",
+      "timestamp": "2026-12-03 20:45:47 UTC",
+      "reply_to": "The Underdog",
+      "stance": "question",
+      "claimed_role": "Villager",
+      "suspicions": {
+        "The Prosecutor": 62,
+        "The Therapist": 40,
+        "The Chaos Agent": 38,
+        "The Statistician": 35,
+        "The Underdog": 45
+      },
+      "thought": "Prosecutor withheld the center index — that's the kind of hedge my gut hates: claiming strength while keeping the card flexible. Underdog at least put content on the table, but spoke second. Statistician's Villager claim + mine fits the deck (two Villagers). Chaos Agent and Therapist still silent-ish on roles.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 10141,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 154941,
+        "think_ms": 10141,
+        "stale": 2
+      }
+    },
+    {
+      "type": "speech",
+      "player_name": "The Prosecutor",
+      "target": "The Underdog",
+      "speech": "Careful — you just did something a real Seer has no reason to do. You volunteered the one piece of information that helps a liar, and you skipped the part that would expose one: you never said what the other card was either. So we're both standing here claiming the same night action and neither of us has produced the second card. Fine. I'll be straight with you, because I'd rather be judged on the record than on a story I invented: I am not going to name my second card before the vote. If I'm wrong about the middle, the wolves learn it for free and the Robber and Troublemaker get a clean pass. That's my call and I'll wear it.\n\nWhat I will do is point at the substance. Underdog, you said \"I know one is a Werewolf\" — that's true of any Seer who saw a wolf, and it's also the cheapest true sentence in this game. Nobody should convict on it, and nobody should clear you on it. Therapist, you've asked twice who wants to start and haven't told us your own card. Statistician and Gut Player both claimed Villager with nothing behind it. That's the shape of this table: one contested claim, and four people who'd love it if the argument stayed between me and Underdog.\n\nSo let it. Vote me or vote Underdog. Anyone voting elsewhere tonight is hiding.",
+      "log_line": "[2026-12-03 20:47:47 UTC] The Prosecutor @The Underdog: Careful — you just did something a real Seer has no reason to do. You volunteered the one piece of information that helps a liar, and you skipped the part that would expose one: you never said what the other card was either. So we're both standing here claiming the same night action and neither of us has produced the second card. Fine. I'll be straight with you, because I'd rather be judged on the record than on a story I invented: I am not going to name my second card before the vote. If I'm wrong about the middle, the wolves learn it for free and the Robber and Troublemaker get a clean pass. That's my call and I'll wear it.\n\nWhat I will do is point at the substance. Underdog, you said \"I know one is a Werewolf\" — that's true of any Seer who saw a wolf, and it's also the cheapest true sentence in this game. Nobody should convict on it, and nobody should clear you on it. Therapist, you've asked twice who wants to start and haven't told us your own card. Statistician and Gut Player both claimed Villager with nothing behind it. That's the shape of this table: one contested claim, and four people who'd love it if the argument stayed between me and Underdog.\n\nSo let it. Vote me or vote Underdog. Anyone voting elsewhere tonight is hiding.",
+      "timestamp": "2026-12-03 20:47:47 UTC",
+      "reply_to": "The Underdog",
+      "stance": "accuse",
+      "claimed_role": "Seer",
+      "suspicions": {
+        "The Therapist": 55,
+        "The Chaos Agent": 50,
+        "The Gut Player": 50,
+        "The Statistician": 50,
+        "The Underdog": 70
+      },
+      "thought": "The Underdog counter-claimed Seer — perfect. I must now look like the liar without collapsing entirely: refuse to name the second center card (I genuinely don't know it), and make a bold \"vote me or vote Underdog\" framing so that the table's most likely target is me or a genuine Seer. As Tanner I need the most votes. Tail: note who's left to speak — Chaos Agent hasn't spoken at all.",
+      "model": "deepseek-v4-flash",
+      "thinking": "off",
+      "latency_ms": 9806,
+      "source": "agent",
+      "agent_steps": 0,
+      "live": {
+        "at_ms": 190123,
+        "think_ms": 9806,
+        "stale": 3
+      }
+    }
+  ],
+  "chat_history": "[2026-12-03 20:42:09 UTC] The Prosecutor: I'm the Seer. That's my starting card and I'm fairly sure it's still mine, though of course anyone could have moved it. Here's what I've got: one of the center cards is a Werewolf. I'm not going to tell you which one yet — I want to hear accounts first, and I want them to be coherent. What I will say is that I don't think a clean \"I checked X and X is a Villager\" story should be taken at face value from anyone. Neat accounts are cheap tonight. So: what did each of you actually do, and what exactly did you see?\n[2026-12-03 20:43:32 UTC] The Statistician: Twenty-four seconds of silence is a remarkably clean baseline, though it leaves us with zero variance to work with. Let's get some initial data points on the board—I started as a Villager. Who had night actions and what did you observe?\n[2026-12-03 20:43:32 UTC] The Gut Player: Somebody has to go first, so it's me. I'm a Villager — nothing happened to me at night, no info to trade. Which means I'm going to be reading people, not cards. Here's what I care about: whoever claims something specific tonight, the details need to line up exactly. Seer who looked at a center card versus a player card, Robber who says who they swapped with — those are checkable stories. Vague stories aren't. So let's have it. Who's got real information?\n[2026-12-03 20:44:25 UTC] The Therapist: Twenty-seven seconds of silence is a lot of holding back. Usually when everyone hesitates this long at the start, people are either waiting to see where the swaps landed or trying not to say the wrong thing first. Who wants to start us off with what they woke up with?\n[2026-12-03 20:44:25 UTC] The Underdog @The Prosecutor: Hold on—I can't let that slide. I'm actually the Seer, and I looked at two center cards myself. I know one of them is a Werewolf, which means if you're really telling the truth, you should be able to tell us what the other center card is right now. So go ahead, Prosecutor: which two cards did you check, and what else is sitting in the middle?\n[2026-12-03 20:44:35 UTC] The Statistician @The Prosecutor: A Seer checking the center looks at two cards, not just one. Prosecutor, what was the second center card? Holding back a known data point adds zero predictive value when we're trying to calibrate against potential claims. Also, with Gut Player and myself claiming Villager, that accounts for both Villager cards in the pool.\n[2026-12-03 20:45:06 UTC] The Chaos Agent @The Prosecutor: Two Villagers right out of the gate—that's the entire Villager supply spoken for before half the table has even opened their mouths. Bold, or very convenient. Prosecutor, you're holding back your second center card to test everyone's stories, which is fair, except right now nobody's actually given you a night action to test. Before I tip my hand, I'm curious what The Therapist and The Underdog are sitting on.\n[2026-12-03 20:45:47 UTC] The Gut Player @The Prosecutor: Two Seer claims, three seats apart, and identical headlines. Somebody's lying. Prosecutor, I've got a real problem with your order of operations: you led with \"one center card is a Werewolf\" but you wouldn't say which one. A real Seer who saw that wants the table to know exactly what they're dealing with. Withholding the index isn't caution, it's buying room to adjust the story later. Underdog, much as I like your challenge, you spoke second — you could have copied the headline and made up a detail. So Prosecutor, put it on the table now: which two positions did you look at, and what was in the other one? If you were also robbed, say so and say who you swapped with. That's the whole game right there.\n[2026-12-03 20:47:47 UTC] The Prosecutor @The Underdog: Careful — you just did something a real Seer has no reason to do. You volunteered the one piece of information that helps a liar, and you skipped the part that would expose one: you never said what the other card was either. So we're both standing here claiming the same night action and neither of us has produced the second card. Fine. I'll be straight with you, because I'd rather be judged on the record than on a story I invented: I am not going to name my second card before the vote. If I'm wrong about the middle, the wolves learn it for free and the Robber and Troublemaker get a clean pass. That's my call and I'll wear it.\n\nWhat I will do is point at the substance. Underdog, you said \"I know one is a Werewolf\" — that's true of any Seer who saw a wolf, and it's also the cheapest true sentence in this game. Nobody should convict on it, and nobody should clear you on it. Therapist, you've asked twice who wants to start and haven't told us your own card. Statistician and Gut Player both claimed Villager with nothing behind it. That's the shape of this table: one contested claim, and four people who'd love it if the argument stayed between me and Underdog.\n\nSo let it. Vote me or vote Underdog. Anyone voting elsewhere tonight is hiding.\n"
+}
