@@ -8,6 +8,7 @@ echo "=== Language regression tests ==="
 python3 scripts/test_language_audit.py
 python3 scripts/test_replay_localization.py
 python3 scripts/test_classic_report.py
+python3 scripts/test_trpg_report.py
 
 echo "=== Day-debate schema tests ==="
 python3 scripts/test_debate_schema.py
@@ -27,6 +28,8 @@ python3 -m py_compile \
   translate_zh_phase.py \
   scripts/audit_all_games.py \
   scripts/build_pages.py \
+  scripts/trpg_report.py \
+  scripts/test_trpg_report.py \
   scripts/repair_language_data.py \
   scripts/test_language_audit.py \
   scripts/test_debate_schema.py \
@@ -36,6 +39,7 @@ node --check docs/app.js
 node --check docs/app.min.js
 node --check docs/home.js
 node --check docs/reader.js
+node --check scripts/trpg-image-script.mjs
 bash -n scripts/*.sh
 bash scripts/check_public_repo.sh
 test -f docs/.nojekyll

@@ -21,6 +21,7 @@ allow_patterns=(
   "data/game_counter.json"
   "data/players.json"
   "data/classic_cast.json"
+  "data/trpg_cast.json"
   "data/roles_pool.json"
   "data/games/"
   "data/rosters/"

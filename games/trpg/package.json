@@ -1,0 +1,10 @@
+{
+  "name": "@endless-werewolf/trpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tabletop RPG plugin (AI GM + adventurer party + d20 checks + pluggable image-cmd hook) built on @endless-werewolf/core.",
+  "dependencies": {
+    "@endless-werewolf/core": "^0.1.0"
+  }
+}

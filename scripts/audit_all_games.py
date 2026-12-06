@@ -269,6 +269,29 @@ def audit_game(game_dir):
         if game_dir.parent == PUBLIC_ROOT and {p.name for p in game_dir.iterdir()} != {'public_report.json'}:
             errors.append('unexpected file in public classic archive')
         return {'game_id': game_id, 'errors': errors, 'warnings': warnings}
+    if (game_dir / 'trpg_report.json').exists():
+        if __package__:
+            from .trpg_report import SAFE_IMAGE_RE as TRPG_SAFE_IMAGE_RE, validate_trpg_report
+        else:
+            from trpg_report import SAFE_IMAGE_RE as TRPG_SAFE_IMAGE_RE, validate_trpg_report
+        try:
+            rep = load_json(game_dir / 'trpg_report.json', errors)
+            validate_trpg_report(rep)
+        except ValueError as exc:
+            errors.append(str(exc))
+        if game_dir.parent == PUBLIC_ROOT:
+            top_names = {p.name for p in game_dir.iterdir()}
+            if not top_names.issubset({'trpg_report.json', 'scenes'}):
+                errors.append('unexpected file in public trpg archive')
+            scenes_dir = game_dir / 'scenes'
+            if scenes_dir.exists():
+                if not scenes_dir.is_dir():
+                    errors.append('scenes must be a directory')
+                else:
+                    for img in scenes_dir.iterdir():
+                        if not img.is_file() or not TRPG_SAFE_IMAGE_RE.fullmatch(f"scenes/{img.name}"):
+                            errors.append(f'unexpected scene asset {img.name}')
+        return {'game_id': game_id, 'errors': errors, 'warnings': warnings}
     payloads = {}
     for name in BASE_FILES + ZH_FILES:
         payloads[name] = load_json(game_dir / name, errors)
@@ -418,9 +441,13 @@ def audit_archive_text_files(root):
             errors.append("%s is invalid JSON: %s" % (relative, exc))
             continue
 
-        # Classic raw traces are private and may contain both languages. Its separately
-        # allowlisted public format is validated by audit_game, not the One Night schema.
-        if path.name == 'public_report.json' or (root == SOURCE_ROOT and path.name == 'record.json' and (path.parent/'public_report.json').is_file()):
+        # Classic & TRPG raw traces are private and may contain both languages. Their separately
+        # allowlisted public formats are validated by audit_game, not the One Night schema.
+        if path.name in {'public_report.json', 'trpg_report.json'} or (
+            root == SOURCE_ROOT
+            and path.name == 'record.json'
+            and ((path.parent / 'public_report.json').is_file() or (path.parent / 'trpg_report.json').is_file())
+        ):
             continue
         for field_path, key, text in iter_strings(payload):
             strings_checked += 1
@@ -476,12 +503,13 @@ def main():
         global_errors.append("source/public game directory sets differ")
     for public_dir in public_dirs:
         source_dir = SOURCE_ROOT / public_dir.name
-        for path in public_dir.iterdir():
-            source_path = source_dir / path.name
-            if not source_path.exists():
-                global_errors.append("%s/%s missing from source archive" % (public_dir.name, path.name))
+        for path in sorted(p for p in public_dir.rglob("*") if p.is_file()):
+            rel = path.relative_to(public_dir)
+            source_path = source_dir / rel
+            if not source_path.is_file():
+                global_errors.append("%s/%s missing from source archive" % (public_dir.name, rel.as_posix()))
             elif file_hash(path) != file_hash(source_path):
-                global_errors.append("%s/%s differs between source and public" % (public_dir.name, path.name))
+                global_errors.append("%s/%s differs between source and public" % (public_dir.name, rel.as_posix()))
 
     index_errors = []
     index = load_json(INDEX_PATH, index_errors)

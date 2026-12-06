@@ -1,0 +1,444 @@
+{
+  "adventure": {
+    "title": "The Sunken Observatory",
+    "title_zh": "沉沒星象台",
+    "premise": "Three adventurers descend into a half-flooded tidal observatory to recover a vanished astronomer's sealed star ledger before high tide seals the dome.",
+    "premise_zh": "三位冒險者趁漲潮封頂前潛入半淹的潮汐星象台，尋找失蹤天文學家藏匿的封印星象日誌。"
+  },
+  "gm": "The Chronicler",
+  "players": [
+    "The Chronicler",
+    "The Warden",
+    "The Archivist",
+    "The Lockpick"
+  ],
+  "models": {
+    "The Chronicler": "gemini-neon",
+    "The Warden": "deepseek-v4-flash",
+    "The Archivist": "gemini-hydrogen",
+    "The Lockpick": "deepseek-v4-flash"
+  },
+  "party_start": [
+    {
+      "name": "The Warden",
+      "hp": 14,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Brass Lantern",
+        "Iron Crowbar"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 10,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Star Chart",
+        "Silver Chalk"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 11,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Brass Lockpicks",
+        "Smoke Vial"
+      ]
+    }
+  ],
+  "party_end": [
+    {
+      "name": "The Warden",
+      "hp": 14,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Brass Lantern",
+        "Iron Crowbar"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 10,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Star Chart",
+        "Silver Chalk",
+        "Brass Astrolabe Key"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 11,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Brass Lockpicks",
+        "Smoke Vial",
+        "Sealed Logbook"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "title": "The Rising Tide",
+      "title_zh": "漲潮前夕",
+      "location": "The Flooded Entry Stair",
+      "location_zh": "淹水的入口階梯",
+      "narration": "Saltwater laps against the slick stone steps as you descend into the groaning belly of the sunken observatory, the smell of brine and wet iron thick in the air. Above, the distant roar of the incoming tide echoes through the cracked skylight, warning that your time is already slipping away. Blocking the passage to the inner chambers stands a massive bronze tide-gate, its iron teeth locked tight by a loose, wedged bronze gear beside a narrow, salt-crusted clutch box. How will you force or coax the gate open before the water rises?",
+      "narration_zh": "鹹濕的海水拍打著濕滑的石階，你們步入發出低沉呻吟的沉沒觀星台腹地，空氣中瀰漫著濃重的海鹽與濕鏽味。頭頂上方，遠處漲潮的轟鳴透過破裂的天窗迴盪而來，警告著所剩無幾的時間。通往內室的通道被一扇厚重的青銅潮門擋住，一枚鬆脫卡死的青銅齒輪咬住了門齒，一旁則是一個結滿鹽霜的狹窄離合器盒。在海水湧上來之前，你們打算如何撬開或解開這道門？",
+      "image_prompt": "Painterly tabletop RPG illustration of three adventurers descending a half-flooded spiral stone staircase inside an ancient sunken brass and stone observatory. Warm lantern light reflects off dark, rippling seawater lapping at the lower steps. Ahead, a massive ornate bronze tide-gate is jammed by a slipped gear. Moody teal and amber palette, atmospheric mist, rich brushwork, dramatic lighting, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Light the brass lantern, set it on a dry step, then wedge the iron crowbar under the crooked bronze gear and lever it steadily to free the jam without stripping the teeth; watch the water line.",
+          "stat": "might",
+          "used_item": "Iron Crowbar",
+          "speech": "Hold the light steady and stay off the slick steps. That gate isn't locked, it's jammed — a gear's been wedged crooked and the clutch box is crusted shut. I'll put the crowbar under the gear and walk it free, slow and even, so we don't snap the teeth. If the water starts climbing past my ankles, we fall back to the top landing and think again.",
+          "zh": "「燈拿穩，別踩上那些濕滑的台階。這閘不是鎖死，是卡死——齒輪被楔歪了，離合箱也鏽成一塊。我把撬棍墊進齒輪底下，慢慢地撬，別把齒掰斷。要是水漲過我的腳踝，我們就退回上頭的平台再想辦法。」"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Inspect the salt-crusted clutch box and nearby bronze tide-gate housing for inscriptions, alignment marks, or a lunar dial mechanism, consulting my Star Chart to identify the proper setting before the gear is moved.",
+          "stat": "mind",
+          "used_item": "Star Chart",
+          "speech": "Careful with that lever, Warden—don't force the mechanism yet! Look at the salt-crusted clutch box beside the gear; if there's an alignment mark or a lunar dial tied to the tide-lock, forcing it could trip the flood seals. Let me examine the clutch box and inscriptions first while you hold tension on the gear.",
+          "zh": "小心那根撬棍，守衛者——先別硬撬機關！看看齒輪旁邊那個結滿鹽霜的離合器盒；如果上面有對準刻度或連著潮汐鎖的月相盤，硬來可能會觸發淹水封鎖。你先穩住齒輪的力道，讓我先檢查離合器盒和上面的銘文。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Crouch and examine the wedged gear and salt-crusted clutch box with my lockpicks—probing for a hidden secondary latch, tripwire, or cut tooth—then clear the crust and test the clutch softly without moving the gear.",
+          "stat": "shadow",
+          "used_item": "Brass Lockpicks",
+          "speech": "Easy, both of you—hold that lever where it is. Archivist's right, and I'd add a likelier worry: a jam that neat is sometimes a deliberate one. Someone wedges a gear crooked so a hand reaches in without looking, and the clutch box bites. Give me a moment to read the thing before you put weight on it—and keep one ear on the water line. If it climbs past the second step, we leave the gate to the tide and find another way down.",
+          "zh": "放輕鬆，兩位——槓桿先停在那兒別動。典籍師說得對，我還要補一句更可能的擔憂：這麼整齊的卡榫，有時是有人故意弄出來的。有人把齒輪歪著卡死，就是為了讓手不假思索伸進去，然後讓離合盒咬人。給我一點時間先讀讀這玩意兒，再讓它受力——還有一隻耳朵替我聽著水位。要是水爬過第二級臺階，這道門就交給潮水，我們另找路下樓。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 19,
+          "modifier": 3,
+          "total": 22,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Lever the wedged bronze gear free with the iron crowbar without stripping the teeth.",
+          "reason_zh": "以鐵撬棍穩健撬動卡死的青銅齒輪，避免損毀門齒。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 14,
+          "modifier": 3,
+          "total": 17,
+          "dc": 12,
+          "success": true,
+          "crit": null,
+          "reason": "Probe the salt-crusted clutch box with brass lockpicks to clear the crust and release the clutch.",
+          "reason_zh": "以黃銅開鎖工具探查結滿鹽霜的離合器盒，清除鹽垢並輕巧撥開離合器。"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 6,
+          "modifier": 3,
+          "total": 9,
+          "dc": 12,
+          "success": false,
+          "crit": null,
+          "reason": "Inspect the tide-gate housing and clutch box for inscriptions or alignment marks using the Star Chart.",
+          "reason_zh": "對照星圖檢視青銅潮門與離合器盒上的銘文及對位記號。"
+        }
+      ],
+      "state_changes": [],
+      "outcome": "Salt corrosion has eaten away any legible markings on the outer housing, leaving The Archivist's Star Chart with nothing to match. No matter: The Lockpick deftly clears the crusted clutch box and slips the release pin with a crisp click, just as The Warden leans steady weight into the iron crowbar. The wedged bronze gear snaps cleanly back onto its track without stripping a single tooth, and the massive tide-gate groans open, revealing a dry, echoing passage leading deeper into the Orrery Hall.",
+      "outcome_zh": "鹽蝕早已侵蝕了外殼上的銘文，讓典籍師手中的星圖無從比對。所幸開鎖匠俐落地清除了離合器盒的鹽垢，伴隨一聲清脆的喀噠聲撥開了釋放銷；同一時間，守衛者穩穩壓下鐵撬棍，將卡死的青銅齒輪完好無損地推回軌道。沉重的青銅潮門發出低鳴緩緩開啟，露出後方乾燥而充滿回音、通往天體儀大廳的幽深通道。",
+      "image_path": "scenes/scene_01.webp"
+    },
+    {
+      "scene": 2,
+      "title": "The Silent Spheres",
+      "title_zh": "靜默的星體",
+      "location": "The Orrery Hall",
+      "location_zh": "天體儀大廳",
+      "narration": "You step into a vaulted circular chamber dominated by a towering brass orrery, its concentric rings and suspended planetary spheres frozen mid-orbit beneath a weeping stone dome. A tarnished brass moon-sphere hangs low within arm's reach, casting long shadows over a bronze pedestal etched with a dense, cryptic star plaque. Across the hall, the heavy iron door to the Tidal Vault stands sealed by a star-shaped keyhole, while a thin hiss of seawater already begins to seep beneath the tide-gate behind you. Where do you search first for the key to the vault?",
+      "narration_zh": "你們步入一座拱頂圓形大廳，中央矗立著一座高聳的黃銅天體儀，同心圓環與懸吊的行星球體在滲水的石穹下靜止不動。一顆略顯黯淡的黃銅月球低懸於觸手可及之處，在下方刻滿晦澀星象銘文的青銅底座上投下長影。大廳另一端，通往潮汐金庫的厚重鐵門被星形鎖孔緊緊封住，而你們身後的青銅潮門下方，已傳來海水滲入的細微嘶鳴。你們打算從何處著手尋找金庫的鑰匙？",
+      "image_prompt": "Painterly tabletop RPG illustration of a grand, half-flooded circular observatory hall centered on a massive ornate brass orrery with concentric rings and a prominent suspended brass moon-sphere. Warm lantern light illuminates an engraved bronze star plaque on the central pedestal and a heavy sealed iron vault door in the background. Damp stone walls, subtle mist, rich amber and deep sea-teal palette, atmospheric lighting, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Hold the lantern high for sightlines, climb the orrery frame to the moon-sphere, and search its hollow axle and nearest dome ribs for a niche or key, careful not to disturb the rings.",
+          "stat": "shadow",
+          "used_item": "Brass Lantern",
+          "speech": "Gate's open, water's behind us — so we move like the tide's already counting. Nobody drifts off alone in this hall; keep the pedestal between your back and that iron door.\n\nNow, I stood watch for the man who kept this observatory. He never hid anything at hand height — always up, in the ironwork, where a body has to climb to fetch it. So the pedestal can wait, and the vault door can wait; I'm going up. I'll climb the orrery's frame to that moon-sphere, check its hollow axle and the ribs of the dome for a niche, and come down with either a key or a plain answer.",
+          "zh": "「閘開了，水在我們後頭——那就當潮水已經在計數，動作快些。這廳裡誰也別落單走遠，背靠著那座基座、面朝鐵門。\n\n我替守這天文台的那人值過夜。他從不把手邊的高度當藏東西的地方——總是往上，藏在鐵架裡，得爬上去才拿得到。所以基座可以等，閘門也可以等；我要往上爬。我沿渾天儀的骨架攀到那顆月球，查它中空的軸心和穹頂的肋條上有沒有暗格，下來時要嘛帶著鑰匙，要嘛帶著明白話。」"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Examine and decipher the cryptic star plaque on the bronze pedestal, cross-referencing its inscriptions and dates against my Star Chart to uncover clues to the vault key or the safe lunar setting.",
+          "stat": "mind",
+          "used_item": "Star Chart",
+          "speech": "Watch your footing on those brass rings, Warden—don't force the moon-sphere out of alignment while you're up there. If the astronomer hid the key aloft, that cryptic star plaque on the bronze pedestal almost certainly records the celestial coordinates or lunar phase required to release it safely. Let me decipher the plaque's star-dates and cross-reference them with my Star Chart while Lockpick checks the vault door's star-shaped keyhole.",
+          "zh": "踩穩那些黃銅環，守衛者——在上面的時候千萬別硬把月亮球推離原本的位置。如果天文學家把鑰匙藏在高處，青銅基座上那塊神祕的星象銘文牌肯定記錄了安全取鑰所需的星象座標或月相。開鎖匠去查看金庫門上的星形鑰匙孔時，我來解讀基座上的星象銘文，並用我的星圖做比對。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Probe the vault door's star-shaped keyhole with lockpicks—feel for ward pins, a false channel, or a trap linkage—without turning it; note its shape to match a key later.",
+          "stat": "shadow",
+          "used_item": "Brass Lockpicks",
+          "speech": "One thing before we all go climbing. When I cleared that clutch, I found a brass pin jammed from the inside—smeared with fresh telescope grease, still faintly glowing. That gate wasn't shut by the tide or by time. Someone shut it in a hurry, and not so long ago. So we assume we're not the first ones in this hall, and we keep a line of retreat in sight. Warden, mind the rings up there. Archivist, read your plaque. I'll take the star-keyhole on the vault door—quietly, with a pick, just reading its wards, not turning them. Whatever's behind it, I'd rather hear it whisper before it bites.",
+          "zh": "大家先別急著往上爬，有件事。我清那離合盒時，找到一根從內側匆忙塞進去的黃銅銷釘——抹著還發著微光的嶄新望遠鏡油膏。那道閘門不是潮水或歲月關上的，是有人匆忙封的，而且不算太久以前。所以我們就當自己是這廳裡第二撥人，撤退的路時時看在眼裡。守衛者，上頭那些環小心點。典籍師，讀你的星牌。我去會會鐵門上那個星形鑰孔——輕輕地，用撬針，只讀它的機關，不去轉動它。門後不管藏著什麼，我寧可先聽它低語，再讓它咬人。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 17,
+          "modifier": 3,
+          "total": 20,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Decipher the star plaque on the bronze pedestal using the Star Chart to uncover how to open the moon-sphere and identify the safe lunar phase.",
+          "reason_zh": "對照星圖解讀青銅底座上的星象銘文，找出開啟月球儀與安全月相的線索。"
+        },
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 6,
+          "modifier": 3,
+          "total": 9,
+          "dc": 12,
+          "success": false,
+          "crit": null,
+          "reason": "Climb the brass orrery frame without disturbing the delicate rings and search the hollow moon-sphere and upper dome ribs.",
+          "reason_zh": "在不驚動脆弱圓環的情況下攀上黃銅天體儀骨架，搜索中空月球與穹頂肋骨。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 2,
+          "modifier": 3,
+          "total": 5,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Probe the Tidal Vault door's star-shaped keyhole with brass lockpicks to map its wards and check for trap linkages without triggering them.",
+          "reason_zh": "以黃銅開鎖工具輕探潮汐金庫鐵門的星形鎖孔，摸清鎖簧結構並確認是否連有陷阱。"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Archivist",
+          "hp_delta": 0,
+          "hp_after": 10,
+          "add_item": "Brass Astrolabe Key",
+          "note": "Decoded the star plaque and retrieved the Brass Astrolabe Key from the hollow moon-sphere.",
+          "note_zh": "解讀星象銘文並從中空月球儀中取出黃銅星盤鑰匙。"
+        }
+      ],
+      "outcome": "Climbing the slick brass rings, The Warden slips with a loud metallic clang and finds only sealed seams along the upper dome ribs, while The Lockpick's pick grazes an icy hair-trigger ward inside the vault door and pulls back just before snapping a pin. Down on the floor, however, The Archivist cracks the star plaque's cipher against the Star Chart and twists the low-hanging moon-sphere counter-clockwise. Its hemisphere clicks open, dropping the ornate Brass Astrolabe Key directly into The Archivist's waiting palm just as cold seawater spills ankle-deep across the flagstones.",
+      "outcome_zh": "守衛者攀上濕滑的黃銅圓環時腳下一滑，發出清脆的金屬撞擊聲，在穹頂肋骨間只摸到封死的接縫；與此同時，開鎖匠的探針在金庫鐵門內觸及一處冰冷的細微機關，趕在斷針前驚險抽手。然而在下方的底座前，典籍師對照星圖破解了星象銘文，逆時針轉動低懸的黃銅月球儀。半球應聲彈開，華麗的黃銅星盤鑰匙正好落入典籍師掌心——就在此刻，冰冷的海水已漫過石板，淹至眾人腳踝。",
+      "image_path": "scenes/scene_02.webp"
+    },
+    {
+      "scene": 3,
+      "title": "The Saltwater Ward",
+      "title_zh": "鹹水結界",
+      "location": "The Tidal Vault",
+      "location_zh": "潮汐金庫",
+      "narration": "The Brass Astrolabe Key turns with a heavy, resonant clunk, and the iron door swings open into the circular Tidal Vault as knee-deep seawater surges at your heels. At the center of the chamber, the leather-bound Sealed Logbook rests atop a slotted bronze lectern ringed by high-pressure brine nozzles and a rotating brass lunar dial. Through the cracked dome overhead, the darkening sea presses against the glass with an ominous groan—one wrong turn of the dial or clumsy touch on the lectern will trigger a freezing deluge. How do you bypass the pressure trap and secure the Sealed Logbook?",
+      "narration_zh": "黃銅星盤鑰匙伴隨沉重的喀噠聲轉動，鐵門向內敞開，露出圓形的潮汐金庫，而膝深的海水正緊追在你們腳後跟湧入。金庫中央，皮革裝訂的《封印日誌》靜靜躺在帶槽的青銅講台上，講台周圍環繞著高壓鹽水噴嘴與一面可轉動的黃銅月相轉盤。頭頂破裂的穹頂外，幽暗的海水正伴隨不祥的呻吟重壓著玻璃——轉盤稍有差池或貿然觸碰講台，便會引爆刺骨的激流。你們打算如何破解這道壓力陷阱並取得《封印日誌》？",
+      "image_prompt": "Painterly tabletop RPG illustration of a circular sunken stone and bronze vault chamber with ankle-deep dark seawater swirling across the floor. In the center stands an ornate bronze lectern holding a thick leather-bound sealed logbook, surrounded by brass high-pressure pipe nozzles and an intricate rotating lunar dial mechanism. Warm lantern light contrasts against cold blue-teal water and mist. Rich brushwork, dramatic lighting, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Jam the iron crowbar to hold the vault door open against the surge, then trace the brine pipes from the nozzles back to their feed and shutoff cock, and force the cock closed.",
+          "stat": "might",
+          "used_item": "Iron Crowbar",
+          "speech": "Knee-deep and rising — so I'm not touching that lectern or that dial until someone else understands it. Archivist, read the dial; Lockpick, keep your hand off the wheel and tell me what the nozzles feed.\n\nMe? I do the plain work: I wedge the iron door open with the crowbar so we keep a way out, then I follow the brine pipe back from those nozzles and find the cock that charges them. Kill the pressure at the source and the trap's just a lot of wet brass. Nobody steps past me without saying so out loud first.",
+          "zh": "「水到膝了，還在漲——所以那本講經台和那個轉盤我都不碰，等別人先看懂它。典籍師，你讀那個轉盤；開鎖匠，手別上輪子，告訴我那些噴嘴接著哪裡。\n\n我呢，我做粗活：用撬棍卡死鐵門，留一條出去的活路，然後順著鹵水管從噴嘴往回摸，找出給它們加壓的龍頭。把壓力在源頭掐掉，這陷阱就只是一堆濕銅器。誰要越過我往前，都先出聲講明白。」"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Use my Silver Chalk to mark the exact alignment notch on the bronze lunar dial, then carefully rotate the dial to the waning gibbous phase to disarm the saltwater pressure trap on the lectern.",
+          "stat": "mind",
+          "used_item": "Silver Chalk",
+          "speech": "Good thinking keeping that door wedged, Warden—and hands off the dial for just a moment! The star plaque's cipher gave me the exact lunar alignment for the tide-lock: waning gibbous. Any other setting will flood this vault. Lockpick, check the lectern's slots and nozzle linkages for any secondary tripwires while I chalk the exact alignment marks onto the bronze ring and rotate the lunar dial to waning gibbous to disarm the pressure trap.",
+          "zh": "用撬棍卡住門是個好主意，守衛者——而且先別碰那個轉盤！星象銘文牌的密碼給了我潮汐鎖精確的月相校準：虧凸月。任何其他刻度都會讓這座金庫淹沒。開鎖匠，你先檢查講台的凹槽和噴嘴連桿有沒有額外的絆線；同時我用銀粉筆在青銅環上標出精確的對準刻度，再把月相盤轉到虧凸月來解除高壓水陷阱。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Crouch at the lectern and trace the slotted ring and brine-nozzle linkages by touch and sight, checking for a hidden tripwire or secondary linkage before anyone touches the dial or logbook.",
+          "stat": "shadow",
+          "used_item": "Brass Lockpicks",
+          "speech": "One more warning from the door: a hair-trigger ward nearly took my pick's tip, so I've learned this vault bites. Nobody turns anything until I've looked. Archivist, wait on that dial a breath—chalk in hand, not yet turning. Warden, find your cock, but don't force it dry; brine under pressure wants to scream. I'll go over the lectern's slotted ring and read where the nozzle linkages run—cold, still, and looking for the tripwire before I let anybody touch the book.",
+          "zh": "再給一句門那邊的警告：一道髮絲般的機關差點叼走我撬針的尖，可見這地窖會咬人。在我看過之前，誰都別轉任何東西。典籍師，那轉盤先等一息——粉筆握好，別急著轉。守衛者，找你的水栓，但別乾著硬扳；帶壓的鹽水是要尖叫的。我去細看講臺上的槽環，摸清水嘴連桿的走法——手腳冰著、紋絲不動，先找髮絲索，再讓誰碰那本書。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 4,
+          "modifier": 3,
+          "total": 7,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Mark the alignment notch with Silver Chalk and set the bronze lunar dial to waning gibbous to disarm the saltwater pressure trap.",
+          "reason_zh": "以銀白粉筆標記對位刻痕，並將黃銅月相轉盤調至虧凸月以解除鹽水壓力陷阱。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 19,
+          "modifier": 3,
+          "total": 22,
+          "dc": 14,
+          "success": true,
+          "crit": null,
+          "reason": "Trace the lectern's slotted ring and brine-nozzle linkages with brass lockpicks to locate and isolate any secondary tripwire.",
+          "reason_zh": "以黃銅開鎖工具探查講台開槽圓環與鹽水噴嘴連桿，找出並隔離任何次級絆線。"
+        },
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 10,
+          "modifier": 3,
+          "total": 13,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Wedge the iron vault door open with the iron crowbar and wrench shut the main brine feed valve behind the nozzles.",
+          "reason_zh": "以鐵撬棍卡住金庫鐵門，並強行轉緊噴嘴後方的主鹽水進水閥。"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Lockpick",
+          "hp_delta": 0,
+          "hp_after": 11,
+          "add_item": "Sealed Logbook",
+          "note": "Disarmed the lectern's pressure linkage and lifted the Sealed Logbook free.",
+          "note_zh": "解除講台的壓力連桿並安全取下《封印日誌》。"
+        }
+      ],
+      "outcome": "With water swirling past their knees, The Archivist's silver chalk slips on the slick bronze dial, overshooting the waning gibbous notch with an ominous metallic click. Before the trap can fire, The Warden braces the iron vault door with the crowbar and cranks the corroded brine shutoff valve closed with a heavy groan, cutting pressure at the source. In the sudden quiet, The Lockpick slides a pick beneath the lectern's slotted ring, pins the secondary trip-linkage, and lifts the Sealed Logbook safely into dry hands just as the outer dome groans under the full weight of high tide.",
+      "outcome_zh": "海水在膝間打轉，典籍師的銀白粉筆在濕滑的黃銅轉盤上一滑，轉盤越過虧凸月刻度，發出不祥的金屬喀噠聲。所幸在陷阱觸發前，守衛者已用鐵撬棍抵住金庫鐵門，並使出渾身力氣轉緊鏽蝕的鹽水總閥，硬生生從源頭切斷了水壓。趁著這片刻死寂，開鎖匠將探針滑入講台開槽圓環下方，穩穩別住次級絆線連桿，安全取下《封印日誌》——就在同一瞬間，外層穹頂在滿潮的巨壓下發出了震耳欲聾的呻吟。",
+      "image_path": "scenes/scene_03.webp"
+    },
+    {
+      "scene": 4,
+      "title": "The Last Ascent",
+      "title_zh": "最後的攀登",
+      "location": "The Flooded Orrery Dome",
+      "location_zh": "淹沒的天體儀穹頂",
+      "narration": "With a thunderous crack, the outer tide-gate gives way behind you, sending a roaring wall of seawater surging into the Orrery Hall as the heavy skylight shutters begin ratcheting shut above. Chest-deep currents swirl around the groaning brass orrery, threatening to sweep you off your feet before you can reach the iron ladder clinging to the dome's curved ribs. High overhead, the narrowing gap of open sky is your only escape with the Sealed Logbook before the observatory seals beneath the sea. How do you fight the rising surge and break out through the skylight in time?",
+      "narration_zh": "伴隨一聲震耳欲聾的巨響，身後的外層青銅潮門徹底崩裂，咆哮的海水如高牆般湧入天體儀大廳，頭頂沉重的天窗百葉也隨之喀喀作響、開始閉合。及胸的急流在發出呻吟的黃銅天體儀周圍打轉，隨時可能將你們捲倒，阻斷通往穹頂弧肋旁那架鐵梯的去路。高處那道正在迅速收窄的天空縫隙，是你們帶著《封印日誌》在觀星台徹底沉入海底前唯一的生路。你們打算如何頂住暴漲的激流、及時衝出天窗？",
+      "image_prompt": "Painterly tabletop RPG illustration of three adventurers wading through chest-deep rushing seawater inside a grand sunken brass observatory dome as heavy skylight shutters begin closing overhead. Warm lantern light cuts through spray and mist, illuminating an iron maintenance ladder climbing the curved dome ribs toward a narrowing sliver of twilight sky. Rich amber and stormy sea-teal palette, dramatic dynamic lighting, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Fight the current to the iron ladder, climb it fast, and jam the iron crowbar into the ratcheting skylight shutter track to hold the opening wide enough for the party to escape.",
+          "stat": "might",
+          "used_item": "Iron Crowbar",
+          "speech": "Water's at my chest and it wants my feet — so nobody swims alone. Lockpick, keep that logbook above your head and stay on my shoulder; Archivist, hand over fist on the ladder behind us, don't stop to talk.\n\nI go up first and I don't stop at the top: those shutters are ratcheting closed, and I'll jam the iron crowbar into the shutter track to hold the sky open. Once it bites, climb past me — I'll be last one out.",
+          "zh": "「水到我胸口了，還想絞我的腳——所以誰都不許一個人游。開鎖匠，把冊子舉過頭，貼著我的肩；典籍師，跟著我們、手換手扒梯子，別停下來說話。\n\n我先上去，而且到了頂也不停：那些天窗正一格格合上，我把鐵撬棍卡進天窗的滑軌，把那片天撐開。等它咬住了，你們從我旁邊爬上去——我最後一個走。」"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Wade through the chest-deep current to the iron ladder, climb to the skylight mechanism, and insert the Brass Astrolabe Key into the shutter escapement release to halt the closing shutters.",
+          "stat": "mind",
+          "used_item": "Brass Astrolabe Key",
+          "speech": "Right behind you, Warden—keep that logbook high, Lockpick! Look at the skylight's shutter drive gear beside the iron ladder: it's an astrolabe escapement! If I slot the Brass Astrolabe Key into the manual release housing at the top of the ladder, we can arrest the shutter ratchet from the inside while your crowbar holds the track!",
+          "zh": "緊跟在你後面，守衛者——把日誌舉高，開鎖匠！看鐵梯旁邊天窗的百葉驅動齒輪，那是星盤擒縱機構！只要我把黃銅星盤鑰匙插進梯子頂端的手動釋放座，就能在你的撬棍卡住軌道時從內部制動百葉棘輪！"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Stow the logbook inside my coat above waterline, wade to the ladder by the orrery's low ring, climb below the Archivist, and hold picks ready to pin the shutter ratchet pawl if the key slips.",
+          "stat": "shadow",
+          "used_item": "Brass Lockpicks",
+          "speech": "Logbook's dry and staying that way—I'll carry it inside my coat, high and tight. Archivist, the key's a clever idea, but that escapement has already bitten once tonight, so I'll be right below you with a pick ready to pin the ratchet pawl if it slips. And hear this now, all of us: the astronomer left a note under the clasp—if the lower gate breached, take the skylight ladder. We're doing exactly what he told us to. Warden goes up, Archivist works the key, I keep the book and the escape honest.",
+          "zh": "書乾著，也會一路乾下去——我把它塞進外套裡，抱高抱緊。典籍師，用那把鑰匙是好主意，可那個擒縱機構今晚已經咬過一口了，所以我就貼在你底下，撬針備好，萬一滑脫就去卡住棘輪爪。還有，這會兒都聽好了：天文學家在扣環下留了一張字條——若下閘被沖破，就走天窗那道鐵梯。我們現在做的，正是他吩咐我們做的事。守衛者先上，典籍師去轉鑰匙，我看著這本書，也看著這條逃路。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 12,
+          "modifier": 3,
+          "total": 15,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Fight through the chest-deep surge, climb the iron ladder, and jam the iron crowbar into the ratcheting skylight shutter track.",
+          "reason_zh": "頂著及胸急流攀上鐵梯，將鐵撬棍死死卡入正在閉合的天窗百葉軌道。"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 12,
+          "modifier": 3,
+          "total": 15,
+          "dc": 12,
+          "success": true,
+          "crit": null,
+          "reason": "Ascend the dome ladder and slot the Brass Astrolabe Key into the skylight shutter escapement release to halt the ratchet.",
+          "reason_zh": "攀上穹頂鐵梯，將黃銅星盤鑰匙插入天窗百葉擒縱機構的釋放孔以煞停齒輪。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 14,
+          "modifier": 3,
+          "total": 17,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Keep the Sealed Logbook dry above the waterline, climb the slick ladder, and pin the shutter ratchet pawl with brass lockpicks.",
+          "reason_zh": "將《封印日誌》護在吃水線上方攀上濕滑鐵梯，並以黃銅開鎖工具別住天窗棘輪棘爪。"
+        }
+      ],
+      "state_changes": [],
+      "outcome": "Fighting through chest-deep saltwater, all three adventurers reach the dome ladder in unison. At the top, The Warden wedges the iron crowbar into the grinding shutter track just as The Archivist slots the Brass Astrolabe Key into the escapement release and The Lockpick pins the ratchet pawl dead in its teeth. With a final metallic shriek, the shutters lock wide enough for the party to haul themselves onto the sea-lashed roof—the Sealed Logbook dry beneath The Lockpick's coat as the sunken observatory vanishes beneath the rising tide.",
+      "outcome_zh": "三名冒險者頂著及胸的鹹水齊力衝抵穹頂鐵梯。抵達頂端時，守衛者將鐵撬棍死死卡入吱嘎作響的天窗軌道，同時典籍師把黃銅星盤鑰匙精準插入擒縱釋放孔，開鎖匠更以探針穩穩別住棘輪齒牙。伴隨最後一聲刺耳的金屬摩擦聲，百葉停在足夠通行的寬度，眾人接連翻上浪花拍打的屋頂——《封印日誌》在開鎖匠衣襟內安然無恙，而身後的沉沒觀星台則徹底沒入漲潮的深海之中。",
+      "image_path": "scenes/scene_04.webp"
+    }
+  ],
+  "ending": "victory"
+}

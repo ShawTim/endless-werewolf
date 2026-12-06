@@ -4,8 +4,8 @@
  *
  * Commands:
  *   endless-werewolf probe                                      check all providers in .env
- *   endless-werewolf run <classic-werewolf|one-night-werewolf|liars-dice> [options]        run 1 game with live event stream
- *   endless-werewolf tournament <classic-werewolf|one-night-werewolf|liars-dice> [options] rotated-seat multi-game benchmark
+ *   endless-werewolf run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [options]        run 1 game with live event stream
+ *   endless-werewolf tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice> [options] rotated-seat multi-game benchmark
  *   endless-werewolf inspect <events.jsonl> [--seat <id|gm>]    visibility-filtered Seat Inspector
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -23,6 +23,8 @@ import { exportReplay, needsChinese } from "../games/werewolf/src/replay-export.
 import type { PlayerProfile } from "../games/werewolf/src/rules.ts";
 import { ClassicWerewolf, type HuntOrder } from '../games/classic-werewolf/src/index.ts';
 import { LiarsDice, heuristicPolicy } from "../games/liars-dice/src/index.ts";
+import { TrpgAdventure, type AdventurerSpec } from "../games/trpg/src/index.ts";
+import { createCommandImageHook } from "../games/trpg/src/image-hook.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
@@ -34,8 +36,8 @@ const providerProfiles = existsSync(providersPath) ? readJson<Record<string, Pro
 function usage(): never {
   console.log(`Usage:
   npm run endless-werewolf -- probe
-  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--english-only | --inline-bilingual]
-  npm run endless-werewolf -- tournament <classic-werewolf|one-night-werewolf|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
+  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--english-only | --inline-bilingual] [--image-cmd <cmd>] [--scenes N]
+  npm run endless-werewolf -- tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
   npm run endless-werewolf -- inspect <events.jsonl> [--seat <id|gm>]`);
   process.exit(0);
 }
@@ -90,7 +92,30 @@ function resolveSpecs(seatCount: number, args: { seats?: string; mock?: boolean;
   return Array.from({ length: seatCount }, (_, i) => envNames[i % envNames.length]);
 }
 
-function makeGameFactory(gameName: string, config?: Partial<WerewolfConfig>, firstHuntOrder: HuntOrder = 'seat'): { seatDefs: { id: string; name: string; persona?: string }[]; create: (gameId: string) => Game<unknown>; isWerewolf: boolean } {
+interface TrpgCastRow {
+  id: string;
+  role: "gm" | "adventurer";
+  name: string;
+  name_zh: string;
+  persona: string;
+  maxHp?: number;
+  stats?: AdventurerSpec["stats"];
+  items?: string[];
+  secret?: string;
+}
+
+interface TrpgCliOpts {
+  imageCmd?: string;
+  maxScenes?: number;
+  quiet?: boolean;
+}
+
+function makeGameFactory(
+  gameName: string,
+  config?: Partial<WerewolfConfig>,
+  firstHuntOrder: HuntOrder = 'seat',
+  trpgOpts?: TrpgCliOpts,
+): { seatDefs: { id: string; name: string; persona?: string }[]; create: (gameId: string, gameDir?: string) => Game<unknown>; isWerewolf: boolean } {
   if (gameName === 'classic-werewolf') {
     const cast = readJson<{ id: string; name: string; name_zh: string; persona: string }[]>(join(ROOT, 'data/classic_cast.json'));
     const seatDefs = cast.map((c) => ({ id: c.id, name: c.name, persona: c.persona }));
@@ -106,6 +131,32 @@ function makeGameFactory(gameName: string, config?: Partial<WerewolfConfig>, fir
       isWerewolf: true,
     };
   }
+  if (gameName === "trpg") {
+    const cast = readJson<TrpgCastRow[]>(join(ROOT, "data/trpg_cast.json"));
+    const seatDefs = cast.map((c) => ({ id: c.id, name: c.name, persona: c.persona }));
+    const zhNames = Object.fromEntries(cast.map((c) => [c.name, c.name_zh]));
+    const adventurers: Partial<Record<string, Omit<AdventurerSpec, "name">>> = {};
+    for (const c of cast) {
+      if (c.role === "adventurer" && c.maxHp && c.stats && c.items && c.secret) {
+        adventurers[c.name] = { maxHp: c.maxHp, stats: c.stats, items: c.items, secret: c.secret };
+      }
+    }
+    return {
+      seatDefs,
+      create: (_gameId: string, gameDir?: string) => new TrpgAdventure({
+        maxScenes: trpgOpts?.maxScenes,
+        bilingual: config?.inlineBilingual,
+        zhNames,
+        adventurers,
+        onSceneImage: trpgOpts?.imageCmd && gameDir
+          ? createCommandImageHook(trpgOpts.imageCmd, gameDir, {
+              onError: trpgOpts.quiet ? undefined : (msg) => console.error(`[trpg image] ${msg}`),
+            })
+          : undefined,
+      }),
+      isWerewolf: false,
+    };
+  }
   if (gameName === "liars-dice") {
     const seatDefs = readJson<{ id: string; name: string; persona: string }[]>(join(ROOT, 'data/classic_cast.json')).slice(0, 4).map((c) => ({ id: c.id, name: c.name, persona: c.persona }));
     return {
@@ -114,7 +165,7 @@ function makeGameFactory(gameName: string, config?: Partial<WerewolfConfig>, fir
       isWerewolf: false,
     };
   }
-  throw new Error(`unknown game "${gameName}". Available: classic-werewolf, one-night-werewolf (alias: werewolf), liars-dice`);
+  throw new Error(`unknown game "${gameName}". Available: classic-werewolf, one-night-werewolf (alias: werewolf), trpg, liars-dice`);
 }
 
 async function cmdRun(gameName: string, rest: string[]) {
@@ -133,6 +184,8 @@ async function cmdRun(gameName: string, rest: string[]) {
       "inline-bilingual": { type: "boolean" },
       "no-draft-review": { type: "boolean" },
       "live-acts": { type: "string" },
+      "image-cmd": { type: "string" },
+      scenes: { type: "string" },
       "loose-replay": { type: "boolean", default: false },
       quiet: { type: "boolean", default: false },
     },
@@ -149,10 +202,31 @@ async function cmdRun(gameName: string, rest: string[]) {
   }
   if (args["event-only"]) config.idleWakeMs = null;
   if (args["no-draft-review"]) config.reviewDrafts = false;
-  if (!['werewolf','one-night-werewolf','classic-werewolf'].includes(gameName) && Object.keys(config).length) throw new Error('live discussion options require a Werewolf variant');
+  const werewolfOnlyKeys = Object.keys(config).filter((k) => k !== "inlineBilingual");
+  if (!['werewolf','one-night-werewolf','classic-werewolf'].includes(gameName) && werewolfOnlyKeys.length) {
+    throw new Error('live discussion options require a Werewolf variant');
+  }
+  if (config.inlineBilingual && !['werewolf','one-night-werewolf','classic-werewolf','trpg'].includes(gameName)) {
+    throw new Error('--inline-bilingual requires a Werewolf variant or trpg');
+  }
+  let maxScenes: number | undefined;
+  if (args.scenes !== undefined) {
+    if (gameName !== "trpg") throw new Error("--scenes requires trpg");
+    maxScenes = Number(args.scenes);
+    if (!Number.isSafeInteger(maxScenes) || maxScenes < 1 || maxScenes > 8) {
+      throw new Error("--scenes requires an integer from 1 to 8");
+    }
+  }
+  if (args["image-cmd"] !== undefined && gameName !== "trpg") {
+    throw new Error("--image-cmd requires trpg");
+  }
   const order = args['first-hunt-order'];
   if (order !== undefined && (gameName !== 'classic-werewolf' || (order !== 'seat' && order !== 'shuffled'))) throw new Error('--first-hunt-order requires classic-werewolf and seat or shuffled');
-  const factory = makeGameFactory(gameName, config, order);
+  const factory = makeGameFactory(gameName, config, order, {
+    imageCmd: args["image-cmd"],
+    maxScenes,
+    quiet: args.quiet,
+  });
   const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 2 ** 31);
   const replay = args.replay ? readCassette(resolve(args.replay)) : null;
   const specs = resolveSpecs(factory.seatDefs.length, { seats: args.seats, mock: args.mock, replay: args.replay });
@@ -168,7 +242,7 @@ async function cmdRun(gameName: string, rest: string[]) {
     const { player, model } = makePlayer(specs[i], s.name, seed, { mock: args.mock, record: record ?? undefined, replay: replay ?? undefined, loose: args["loose-replay"] });
     return { id: s.id, name: s.name, persona: s.persona, player, meta: { profile: specs[i], model } };
   });
-  const game = factory.create(gameId);
+  const game = factory.create(gameId, gameDir);
   const { record: rec } = await runGame(game, seats, {
     seed,
     onEvent: args.quiet ? undefined : (e) => {
@@ -185,6 +259,17 @@ async function cmdRun(gameName: string, rest: string[]) {
       writeFileSync(join(gameDir,'public_report.json'), JSON.stringify(rec.outcome.result,null,2));
       writeFileSync(join(gameDir,'manifest.json.tmp'), JSON.stringify({game_id:gameId,status:'completed',harness:{game:rec.game,seed,first_hunt_order:order ?? 'seat'},completed_at:rec.finishedAt},null,2));
       renameSync(join(gameDir,'manifest.json.tmp'),join(gameDir,'manifest.json'));
+    } else if (rec.game === "trpg") {
+      // Public TRPG chronicle has only aired scenes, actions, d20 rolls, state changes, and optional scene image paths. Never ship GM whispers/dossier.
+      const rep = rec.outcome.result as { scenes?: unknown[]; ending?: string } | undefined;
+      writeFileSync(join(gameDir, "trpg_report.json"), JSON.stringify(rec.outcome.result, null, 2));
+      writeFileSync(join(gameDir, "manifest.json.tmp"), JSON.stringify({
+        game_id: gameId,
+        status: "completed",
+        harness: { game: rec.game, seed, scenes: rep?.scenes?.length ?? 0, image_hook: Boolean(args["image-cmd"]) },
+        completed_at: rec.finishedAt,
+      }, null, 2));
+      renameSync(join(gameDir, "manifest.json.tmp"), join(gameDir, "manifest.json"));
     }
   }
   const calls = rec.seats.reduce((a, s) => a + s.stats.calls, 0);

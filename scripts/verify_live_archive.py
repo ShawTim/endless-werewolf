@@ -58,6 +58,7 @@ def published_paths() -> list[Path]:
         DOCS_ROOT / "reader.js",
         DOCS_ROOT / "reader.css",
         DOCS_ROOT / "classic_cast.json",
+        DOCS_ROOT / "trpg_cast.json",
         DOCS_ROOT / "3d.html",
         DOCS_ROOT / "app.min.js",
         DOCS_ROOT / "data" / "index.json",

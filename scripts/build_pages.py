@@ -9,14 +9,16 @@ from pathlib import Path
 
 if __package__:
     from .classic_report import validate_report
+    from .trpg_report import SAFE_IMAGE_RE as TRPG_SAFE_IMAGE_RE, validate_trpg_report
 else:
     from classic_report import validate_report
+    from trpg_report import SAFE_IMAGE_RE as TRPG_SAFE_IMAGE_RE, validate_trpg_report
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 DATA_GAMES = WORKSPACE / "data" / "games"
 DOCS = WORKSPACE / "docs"
 # Only these public viewer assets and FILES_TO_COPY may enter a standalone site.
-VIEWER_FILES = ("index.html", "home.css", "home.js", "2d.html", "reader.js", "reader.css", "3d.html", "app.min.js", "styles.min.css", "players.json", "classic_cast.json", "favicon.ico",
+VIEWER_FILES = ("index.html", "home.css", "home.js", "2d.html", "reader.js", "reader.css", "3d.html", "app.min.js", "styles.min.css", "players.json", "classic_cast.json", "trpg_cast.json", "favicon.ico",
                 "favicon-32.png", "apple-touch-icon.png", "og-image.jpg", "welcome-bg.webp",
                 "hero-tabletop.webp", "plate-classic.webp", "plate-onenight.webp", "card-back-foil.webp",
                 "tex-cottage.webp", "tex-grass.webp", "tex-roof.webp", "tex-stone.webp", "tex-wood.webp")
@@ -123,6 +125,40 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
                 raise ValueError(f'{target}: unexpected existing files; use a fresh site directory')
             shutil.copy2(report_file, target / 'public_report.json')
             summaries.append({'game_id': game_dir.name, 'game': kind, 'status': 'completed'})
+            continue
+        if kind == 'trpg':
+            report_file = game_dir / 'trpg_report.json'
+            if not report_file.is_file():
+                continue
+            rep = read_json(report_file)
+            validate_trpg_report(rep)
+            target = dest / game_dir.name
+            target.mkdir(parents=True, exist_ok=True)
+            if any(p.name not in {'trpg_report.json', 'scenes'} for p in target.iterdir()):
+                raise ValueError(f'{target}: unexpected existing files; use a fresh site directory')
+            shutil.copy2(report_file, target / 'trpg_report.json')
+            src_scenes = game_dir / 'scenes'
+            dst_scenes = target / 'scenes'
+            if dst_scenes.exists():
+                shutil.rmtree(dst_scenes)
+            if src_scenes.is_dir():
+                allowed_imgs = [
+                    p for p in sorted(src_scenes.iterdir())
+                    if p.is_file() and TRPG_SAFE_IMAGE_RE.fullmatch(f"scenes/{p.name}")
+                ]
+                if allowed_imgs:
+                    dst_scenes.mkdir(parents=True, exist_ok=True)
+                    for img in allowed_imgs:
+                        shutil.copy2(img, dst_scenes / img.name)
+            summaries.append({
+                'game_id': game_dir.name,
+                'game': kind,
+                'status': 'completed',
+                'ending': rep['ending'],
+                'scenes': len(rep['scenes']),
+                'adventure': rep['adventure']['title'],
+                'adventure_zh': rep['adventure']['title_zh'],
+            })
             continue
         if kind != 'werewolf':
             continue

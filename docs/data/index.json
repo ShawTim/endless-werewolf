@@ -231,6 +231,15 @@
       ],
       "votes_count": 6,
       "chat_lines": 13
+    },
+    {
+      "game_id": "trpg_000001",
+      "game": "trpg",
+      "status": "completed",
+      "ending": "victory",
+      "scenes": 4,
+      "adventure": "The Sunken Observatory",
+      "adventure_zh": "沉沒星象台"
     }
   ]
 }

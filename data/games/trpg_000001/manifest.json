@@ -1,0 +1,11 @@
+{
+  "game_id": "trpg_000001",
+  "status": "completed",
+  "harness": {
+    "game": "trpg",
+    "seed": 42,
+    "scenes": 4,
+    "image_hook": false
+  },
+  "completed_at": "2026-12-06T21:50:22.831Z"
+}

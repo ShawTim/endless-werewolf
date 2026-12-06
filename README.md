@@ -31,6 +31,7 @@ This repository is built as a clean two-layer architecture:
 | --- | --- | --- | --- |
 | **[`games/classic-werewolf`](./games/classic-werewolf)** | 8 | Multi-night deduction, private wolf pack chat & hunt agreement, private seer checks, `runLive` open floor with draft review, simultaneous ballots, bilingual titled cast (`data/classic_cast.json`), strictly spoiler-free public report | [2D Council Reader](https://shawt.im/endless-werewolf/2d.html) |
 | **[`games/werewolf`](./games/werewolf)** (`one-night-werewolf`) | 6 + 3 center | Hidden role swaps (Seer, Robber, Troublemaker, Tanner, Minion, Insomniac), structured stance/claim tracking, suspicion Brier calibration, paired `--ablation` benchmarks, inline bilingual tool calls | [2D Reader](https://shawt.im/endless-werewolf/2d.html) &amp; [3D Stage](https://shawt.im/endless-werewolf/3d.html) |
+| **[`games/trpg`](./games/trpg)** (`trpg`) | 1 GM + 3 Party | Asymmetric AI Game Master (`scenario.md` dossier + `whisper_player`) &amp; 3 adventurers (HP, `might`/`mind`/`shadow` stats, inventory `ToolRejected` guards, personal hooks), seeded `d20 + mod vs DC` checks, pluggable `--image-cmd` scene illustration hook, bilingual chronicle (`data/trpg_cast.json`) | [2D Illustrated Chronicle](https://shawt.im/endless-werewolf/2d.html) |
 | **[`games/liars-dice`](./games/liars-dice)** | 2–6 | Minimal ~130 LOC reference plugin proving core extensibility: hidden dice cups, raise validation via `ToolRejected`, generic `findLeaks()`, plus a probability-aware heuristic policy beating random 200/200 | CLI / Tournament |
 
 ---
@@ -45,7 +46,7 @@ flowchart LR
     Log["Visibility EventLog<br/>public · gm · [seat]<br/>findLeaks() canary tests"]
     Prov["Providers & Cassettes<br/>OpenAI-compat (native/json)<br/>mock · record · strict replay"]
   end
-  Plugins["Game Plugins<br/>Classic Werewolf · One Night<br/>Liar's Dice · Your Game"] --> Table
+  Plugins["Game Plugins<br/>Classic · One Night · TRPG<br/>Liar's Dice · Your Game"] --> Table
   Table <--> Agent --> Prov
   Table --> Log
   Log --> Eval["Evaluation & Tournaments<br/>Wilson 95% CI · Brier calibration<br/>guardrail recovery · paired ablations"]
@@ -125,9 +126,11 @@ Requires **Node 22.6+** for direct `.ts` execution in development (the compiled 
 
 ```bash
 npm install
-npm run check                                                   # build core + typecheck + 89 offline tests
+npm run check                                                   # build core + typecheck + 94 offline tests
 npm run endless-werewolf -- run classic-werewolf --mock --seed 7
 npm run endless-werewolf -- run one-night-werewolf --mock --seed 7
+npm run endless-werewolf -- run trpg --mock --inline-bilingual --seed 7 \
+  --image-cmd "node scripts/trpg-image-script.mjs --plate" --out /tmp/archive
 npm run endless-werewolf -- tournament liars-dice --seats heuristic,random --games 8
 npm run eval:werewolf -- --run --ablation notebook --games 6 --mock --out /tmp/ablation
 ```
@@ -154,6 +157,14 @@ npm run endless-werewolf -- run classic-werewolf --inline-bilingual --live-acts 
 python3 scripts/build_pages.py --games-dir /tmp/archive --site-dir /tmp/site
 python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 ```
+
+### TRPG Pluggable Image-Generation Hook (`--image-cmd`)
+
+`games/trpg` stays decoupled from any specific image vendor. Pass `--image-cmd "<command>"` to invoke any local script or API wrapper whenever the AI Game Master frames a new scene:
+
+- **stdin** ← JSON `{ scene, title, location, prompt, outPath, scenesDir, aspect: "16:9" }`
+- **stdout** → optional JSON `{ "path": "scenes/scene_01.webp" }` (or write directly to `outPath` / `scenes/scene_NN.<webp|png|jpg|svg>`). Paths outside `<gameDir>/scenes/` are rejected automatically, and generator errors never crash the live session.
+- **Bundled reference script**: [`scripts/trpg-image-script.mjs`](./scripts/trpg-image-script.mjs) calls any OpenAI-compatible `${IMAGE_API_URL}/images/generations` when `IMAGE_API_URL` + `IMAGE_API_KEY` are set, or renders deterministic antique-brass SVG collector plates offline with `--plate`.
 
 ---
 
@@ -209,11 +220,13 @@ packages/core/                 @endless-werewolf/core (zero runtime deps; compil
   src/node/                      .env + cassette file helpers (Node-only subpath)
 games/classic-werewolf/        8-seat multi-night Classic Werewolf plugin (spoiler-free public report)
 games/werewolf/                6-seat One Night Ultimate Werewolf plugin + eval CLI + replay exporter
+games/trpg/                    4-seat AI GM + Party TRPG plugin + pluggable --image-cmd scene hook
 games/liars-dice/              ~130 LOC reference plugin + probability-aware heuristic baseline
 scripts/endless-werewolf.ts    Unified CLI (probe, run, tournament, inspect)
+scripts/trpg-image-script.mjs  Reference TRPG scene image hook (OpenAI-compat API or offline --plate SVG)
 scripts/build_pages.py         Builds docs/data/ or a standalone local viewer site
 scripts/prepublish_check.sh    Full offline test, language audit, safety & bundle freshness gate
-data/                          Cast definitions (classic_cast.json, players.json), roles, recorded games
+data/                          Cast definitions (classic_cast.json, players.json, trpg_cast.json), roles, recorded games
 docs/                          Tabletop homepage (index.html), 2D reader (2d.html), 3D stage (3d.html)
 ```
 
@@ -238,8 +251,8 @@ npm publish --workspace=@endless-werewolf/core
 **Endless Werewolf** 是一套以「**多代理框架 + 可插拔桌遊插件**」為核心的開源專案（[線上精裝桌遊對局館](https://shawt.im/endless-werewolf/)）：
 
 - **零依賴核心框架（`@endless-werewolf/core`）**：提供按回合授權工具、可證明的資訊與手牌隔離（`findLeaks()`）、事件驅動實時辯論（`runLive()`）、Schema 驗證退回自我修正、座位專屬人設與工作區、逐位元組卡帶重播（`cassette.jsonl`），以及 Wilson 95% 信賴區間與 Brier 校準評測。
-- **三款內建遊戲插件（`games/`）**：8 人多夜**傳統狼人殺**、6 人**一夜狼人殺**，以及僅約 130 行的**大話骰（Liar's Dice）**範例插件；只需實作 `setup`、`systemPrompt`、`play` 三個介面即可擴充任何隱藏資訊桌遊。
-- **公開雙語重播檢視器（`docs/`）**：首頁（精裝桌遊與 3D 翻牌隔離演示）、2D 無劇透戰報閱讀器（`/2d.html`），以及一夜狼人專屬的 Three.js 3D 圓桌舞台（`/3d.html`）。
+- **四款內建遊戲插件（`games/`）**：8 人多夜**傳統狼人殺**、6 人**一夜狼人殺**、1 位 AI GM + 3 位冒險者的**圖文跑團 TRPG**（支援確定性 d20 檢定、GM 私密耳語與 `--image-cmd` 外部生圖腳本），以及約 130 行的**大話骰（Liar's Dice）**範例插件；只需實作 `setup`、`systemPrompt`、`play` 三個介面即可擴充任何隱藏資訊桌遊。
+- **公開雙語重播檢視器（`docs/`）**：首頁（精裝桌遊與 3D 翻牌隔離演示）、2D 無劇透戰報與圖文 TRPG 閱讀器（`/2d.html`），以及一夜狼人專屬的 Three.js 3D 圓桌舞台（`/3d.html`）。
 
 ## License
 

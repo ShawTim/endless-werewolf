@@ -19,6 +19,7 @@ const state = {
   games: [],
   classicCast: [],
   oneNightCast: [],
+  trpgCast: [],
   latestClassicReport: null,
   latestClassicId: null,
 };
@@ -41,7 +42,7 @@ const I18N = {
     heroCta2d: '翻開 2D 公開戰報',
     heroCta3d: '進入 3D 一夜圓桌',
     statGamesLabel: 'RECORDED MATCHES · 公開對局',
-    statSplitLabel: 'CLASSIC / ONE NIGHT · 局數',
+    statSplitLabel: 'CLASSIC / ONE NIGHT / TRPG · 局數',
     statDepsLabel: 'RUNTIME DEPS · 核心外部依賴',
     statAutoLabel: 'HUMAN MOVES · 人工干預次數',
     isoKicker: 'PRIVATE HANDS & VISIBILITY',
@@ -53,7 +54,7 @@ const I18N = {
     viewPublic: '公開桌面',
     arenasKicker: 'ON THE TABLE',
     arenasTitle: '同一套裁判框架，兩款桌遊實戰',
-    arenasDesc: '無論是多夜長考的傳統狼人殺、一夜換牌的高壓短局，抑或倉庫內建的 <code>Liar\'s Dice</code>（大話骰），全部共用同一套牌桌原語、工具權限與錄製格式。',
+    arenasDesc: '無論是多夜長考的傳統狼人殺、一夜換牌的高壓短局，抑或內建的 <code>TRPG</code>（可接駁 <code>--image-cmd</code> 外部生圖腳本的圖文跑團）與 <code>Liar\'s Dice</code>，全部共用同一套牌桌原語、工具權限與錄製格式。',
     classicMeta: 'EDITION I · 8 PLAYERS · MULTI-NIGHT',
     classicTitle: '傳統狼人殺 · Classic Werewolf',
     classicBody: '八位稱號角色（二狼、一預言家、五村民）在多日多夜中博弈。夜間狼人私下協商獵殺、預言家密查、死者不翻牌；白天以事件驅動自由搶話與同時投票。公開戰報嚴格零劇透，讓你像同桌村民一樣自己盤出狼坑。',
@@ -77,15 +78,17 @@ const I18N = {
     archTitle: '六大桌遊裁判與代理機制',
     archDesc: '所有發牌權限、資訊遮罩、實時搶話時鐘與卡帶錄播都由 <code>@endless-werewolf/core</code> 強制把關；接入任何 OpenAI 相容模型即可開局評測。',
     castKicker: 'CHARACTER DECK',
-    castTitle: '兩套雙語稱號角色牌組',
+    castTitle: '三套雙語稱號角色牌組',
     castTabClassic: '傳統狼人殺 · VIII',
     castTabOneNight: '一夜狼人殺 · VI',
+    castTabTrpg: '圖文跑團 TRPG · IV',
     castDesc: '每張角色牌透過框架層 <code>SeatSpec.persona</code> 決定說話節奏與盤邏輯的習慣——只塑造性格語氣，絕不暗示或洩漏底牌陣營。',
     archiveKicker: 'TOURNAMENT SCOREPAD',
     archiveTitle: '公開對局名錄',
     filterAll: '全部',
     filterClassic: '傳統狼人殺',
     filterOneNight: '一夜狼人殺',
+    filterTrpg: '圖文 TRPG',
     qsKicker: 'SET UP YOUR TABLE',
     qsTitle: '十秒在本地開一桌，<br>或接駁你自己的模型',
     qsDesc: '只需 Node 22.6+ 即可免金鑰試跑 mock 對局與隔離檢查；在 <code>.env</code> 填入任意 OpenAI 相容端點，就能開跑真實多模型對局、錄製卡帶並離線重播。',
@@ -93,6 +96,7 @@ const I18N = {
     qsRepo: 'GitHub 原始碼',
     cmdMock: 'OFFLINE MOCK',
     cmdLive: 'LIVE MODELS',
+    cmdTrpg: 'TRPG + IMAGE',
     copyBtn: '複製',
     copiedBtn: '已複製',
     footerTagline: '開源桌遊多代理框架與公開對局名錄 · 不含私密底牌與金鑰',
@@ -114,6 +118,9 @@ const I18N = {
       tanner_win: '皮匠勝',
       village_win_no_wolf: '村民勝（無狼）',
       no_team_win: '無隊勝',
+      victory: '冒險凱旋',
+      defeat: '探險覆沒',
+      cliffhanger: '未完待續',
     },
     invariants: [
       { code: 'CAPABILITY TOOLS', title: '按回合授予合法動作', body: '工具按每一步行動動態發放。村民永遠摸不到預言家查驗卡；預算最後一步強制只能出結束牌。' },
@@ -141,7 +148,7 @@ const I18N = {
     heroCta2d: 'Open 2D Public Log',
     heroCta3d: 'Enter 3D One Night Table',
     statGamesLabel: 'RECORDED MATCHES',
-    statSplitLabel: 'CLASSIC / ONE NIGHT',
+    statSplitLabel: 'CLASSIC / ONE NIGHT / TRPG',
     statDepsLabel: 'RUNTIME DEPENDENCIES',
     statAutoLabel: 'HUMAN MOVES',
     isoKicker: 'PRIVATE HANDS & VISIBILITY',
@@ -153,7 +160,7 @@ const I18N = {
     viewPublic: 'Public Table',
     arenasKicker: 'ON THE TABLE',
     arenasTitle: 'One referee core, two board game editions',
-    arenasDesc: 'From multi-night Classic Werewolf to single-night bluffing—and the bundled <code>Liar\'s Dice</code> benchmark—every game shares the exact same table primitives, tool capabilities, and cassette format.',
+    arenasDesc: 'From multi-night Classic Werewolf to single-night bluffing—plus the bundled <code>TRPG</code> plugin (with pluggable <code>--image-cmd</code> scene illustration scripts) and <code>Liar\'s Dice</code>—every game shares the exact same table primitives, tool capabilities, and cassette format.',
     classicMeta: 'EDITION I · 8 PLAYERS · MULTI-NIGHT',
     classicTitle: 'Classic Werewolf',
     classicBody: 'Eight titled seats (2 wolves, 1 seer, 5 villagers) play across multiple nights. Wolves confer privately, the seer inspects in secret, deaths never reveal roles, and daylight runs on an open floor. The public 2D log withholds all hidden cards so readers deduce alongside the village.',
@@ -177,15 +184,17 @@ const I18N = {
     archTitle: 'Six tabletop referee & agent mechanics',
     archDesc: 'Dealt tools, visibility masks, virtual debate clocks, and deterministic cassettes are enforced centrally by <code>@endless-werewolf/core</code> for any OpenAI-compatible model.',
     castKicker: 'CHARACTER DECK',
-    castTitle: 'Two bilingual titled character decks',
+    castTitle: 'Three bilingual titled character decks',
     castTabClassic: 'Classic · VIII',
     castTabOneNight: 'One Night · VI',
+    castTabTrpg: 'Illustrated TRPG · IV',
     castDesc: 'Each character card injects speaking cadence and deduction habits through harness-level <code>SeatSpec.persona</code>—shaping voice without ever hinting at hidden alignments.',
     archiveKicker: 'TOURNAMENT SCOREPAD',
     archiveTitle: 'Recorded Public Matches',
     filterAll: 'All',
     filterClassic: 'Classic',
     filterOneNight: 'One Night',
+    filterTrpg: 'TRPG',
     qsKicker: 'SET UP YOUR TABLE',
     qsTitle: 'Deal a table in ten seconds,<br>or bring any LLM',
     qsDesc: 'Needs only Node 22.6+ to run offline mock matches and inspect seat isolation, or add any OpenAI-compatible provider to <code>.env</code> for live games and byte-exact cassette replay.',
@@ -193,6 +202,7 @@ const I18N = {
     qsRepo: 'GitHub Repository',
     cmdMock: 'OFFLINE MOCK',
     cmdLive: 'LIVE MODELS',
+    cmdTrpg: 'TRPG + IMAGE',
     copyBtn: 'Copy',
     copiedBtn: 'Copied',
     footerTagline: 'Open tabletop agent harness & public match ledger · No private cards or keys published',
@@ -214,6 +224,9 @@ const I18N = {
       tanner_win: 'Tanner Win',
       village_win_no_wolf: 'Village Win (No Wolf)',
       no_team_win: 'No Team Win',
+      victory: 'Expedition Victory',
+      defeat: 'Expedition Defeated',
+      cliffhanger: 'Cliffhanger',
     },
     invariants: [
       { code: 'CAPABILITY TOOLS', title: 'Turn-Scoped Legal Moves', body: 'Tools are dealt per act. Villagers never see seer inspection cards; on the final budget step, only turn-ending actions are offered.' },
@@ -321,7 +334,7 @@ const DEAL_CARDS = [
 ];
 
 const CODE_SNIPPETS = {
-  mock: `# Build @endless-werewolf/core and run all 89 offline tests
+  mock: `# Build @endless-werewolf/core and run all 94 offline tests
 npm install && npm run check
 
 # Deal a live-streaming mock table (no API key needed)
@@ -334,6 +347,15 @@ npm run endless-werewolf -- probe
 npm run endless-werewolf -- run classic-werewolf --inline-bilingual --record --out /tmp/archive
 npm run endless-werewolf -- inspect /tmp/archive/classic_000001/events.jsonl --seat 2
 npm run endless-werewolf -- run classic-werewolf --inline-bilingual --replay /tmp/archive/classic_000001/cassette.jsonl`,
+  trpg: `# 4-seat TRPG + bundled offline SVG collector-plate script
+npm run endless-werewolf -- run trpg --mock --inline-bilingual \\
+  --seed 7 --image-cmd "node scripts/trpg-image-script.mjs --plate" \\
+  --out /tmp/archive
+
+# Or plug in any external image script (stdin JSON -> scenes/*.webp)
+# IMAGE_API_URL=... IMAGE_API_KEY=... \\
+#   npm run endless-werewolf -- run trpg --inline-bilingual \\
+#   --image-cmd "node scripts/trpg-image-script.mjs"`,
 };
 
 function t(key) {
@@ -354,6 +376,14 @@ function pad2(n) {
 
 function isClassic(game) {
   return game.game === 'classic-werewolf';
+}
+
+function isTrpg(game) {
+  return game.game === 'trpg';
+}
+
+function isOneNight(game) {
+  return !isClassic(game) && !isTrpg(game);
 }
 
 function castLookup(name) {
@@ -464,10 +494,15 @@ function updateDealState() {
 function renderStatsAndModes() {
   const total = state.games.length;
   const classicGames = state.games.filter(isClassic);
-  const oneNightGames = state.games.filter((g) => !isClassic(g));
+  const oneNightGames = state.games.filter(isOneNight);
+  const trpgGames = state.games.filter(isTrpg);
 
   $('stat-total').textContent = total ? pad2(total) : '—';
-  $('stat-split').textContent = total ? `${pad2(classicGames.length)} / ${pad2(oneNightGames.length)}` : '—';
+  $('stat-split').textContent = total
+    ? (trpgGames.length
+        ? `${pad2(classicGames.length)} / ${pad2(oneNightGames.length)} / ${pad2(trpgGames.length)}`
+        : `${pad2(classicGames.length)} / ${pad2(oneNightGames.length)}`)
+    : '—';
 
   $('classic-count').textContent = `${pad2(classicGames.length)} ${t('gamesCountUnit')}`;
   $('onenight-count').textContent = `${pad2(oneNightGames.length)} ${t('gamesCountUnit')}`;
@@ -507,9 +542,11 @@ function renderExcerpt() {
   const gameId = state.latestClassicId;
 
   if (!report || !report.days?.length) {
+    $('excerpt').hidden = true;
     container.innerHTML = '';
     return;
   }
+  $('excerpt').hidden = false;
 
   const day1 = report.days[0];
   const num = gameNumber(gameId);
@@ -553,7 +590,11 @@ function renderExcerpt() {
 function renderCast() {
   const grid = $('cast-grid');
   grid.innerHTML = '';
-  const list = state.castTab === 'classic' ? state.classicCast : state.oneNightCast;
+  const list = state.castTab === 'classic'
+    ? state.classicCast
+    : state.castTab === 'trpg'
+      ? state.trpgCast
+      : state.oneNightCast;
   grid.classList.toggle('is-six', state.castTab === 'onenight');
 
   list.forEach((item, idx) => {
@@ -581,9 +622,9 @@ function renderCast() {
 
 function outcomeDotClass(outcome) {
   if (!outcome) return 'dot-gm';
-  if (outcome.startsWith('village')) return 'dot-public';
-  if (outcome === 'werewolf_win') return 'dot-pack';
-  if (outcome === 'tanner_win') return 'dot-tanner';
+  if (outcome.startsWith('village') || outcome === 'victory') return 'dot-public';
+  if (outcome === 'werewolf_win' || outcome === 'defeat') return 'dot-pack';
+  if (outcome === 'tanner_win' || outcome === 'cliffhanger') return 'dot-tanner';
   return 'dot-gm';
 }
 
@@ -594,7 +635,8 @@ function renderArchive() {
 
   const filtered = state.games.filter((g) => {
     if (state.archiveFilter === 'classic') return isClassic(g);
-    if (state.archiveFilter === 'onenight') return !isClassic(g);
+    if (state.archiveFilter === 'onenight') return isOneNight(g);
+    if (state.archiveFilter === 'trpg') return isTrpg(g);
     return true;
   });
 
@@ -614,17 +656,28 @@ function renderArchive() {
 
   for (const g of shown) {
     const classic = isClassic(g);
+    const trpg = isTrpg(g);
     const num = pad2(gameNumber(g.game_id));
     const row = document.createElement('div');
     row.className = 'ledger-row';
     row.setAttribute('role', 'listitem');
 
-    const modeHtml = classic
-      ? `<span class="ledger-mode"><span class="dot dot-seer"></span>${state.zh ? '傳統狼人殺' : 'Classic'}</span>`
-      : `<span class="ledger-mode"><span class="dot dot-gm"></span>${state.zh ? '一夜狼人殺' : 'One Night'}</span>`;
+    const modeHtml = trpg
+      ? `<span class="ledger-mode"><span class="dot dot-public"></span>${state.zh ? '圖文 TRPG' : 'TRPG'}</span>`
+      : classic
+        ? `<span class="ledger-mode"><span class="dot dot-seer"></span>${state.zh ? '傳統狼人殺' : 'Classic'}</span>`
+        : `<span class="ledger-mode"><span class="dot dot-gm"></span>${state.zh ? '一夜狼人殺' : 'One Night'}</span>`;
 
     let detailHtml = '';
-    if (classic) {
+    if (trpg) {
+      const adv = state.zh ? (g.adventure_zh || g.adventure || '') : (g.adventure || '');
+      const outcomeLabel = outcomeLabels[g.ending] || g.ending || '';
+      const parts = [];
+      if (adv) parts.push(`<span>${adv}</span>`);
+      if (outcomeLabel) parts.push(`<span class="ledger-outcome"><span class="dot ${outcomeDotClass(g.ending)}"></span>${outcomeLabel}</span>`);
+      if (g.scenes) parts.push(`<span>${state.zh ? `${g.scenes} 場景` : `${g.scenes} scenes`}</span>`);
+      detailHtml = parts.join('<span>·</span>');
+    } else if (classic) {
       detailHtml = `<span>${t('classicLedgerDetail')}</span>`;
     } else {
       const outcomeLabel = outcomeLabels[g.outcome] || g.outcome || '';
@@ -645,7 +698,7 @@ function renderArchive() {
       <div class="ledger-detail">${detailHtml}</div>
       <div class="ledger-links">
         <a class="ledger-link" href="${url2d}">${t('open2d')}</a>
-        ${classic ? '' : `<a class="ledger-link ledger-link-3d" href="${url3d}">${t('open3d')}</a>`}
+        ${classic || trpg ? '' : `<a class="ledger-link ledger-link-3d" href="${url3d}">${t('open3d')}</a>`}
       </div>
     `;
     ledger.appendChild(row);
@@ -752,15 +805,17 @@ async function init() {
   bindEvents();
   renderI18n();
 
-  const [indexData, classicData, oneNightData] = await Promise.all([
+  const [indexData, classicData, oneNightData, trpgData] = await Promise.all([
     fetchJson('./data/index.json', { games: [] }),
     fetchJson('./classic_cast.json', []),
     fetchJson('./players.json', []),
+    fetchJson('./trpg_cast.json', []),
   ]);
 
   state.games = Array.isArray(indexData?.games) ? indexData.games : [];
   state.classicCast = Array.isArray(classicData) ? classicData : [];
   state.oneNightCast = Array.isArray(oneNightData) ? oneNightData : [];
+  state.trpgCast = Array.isArray(trpgData) ? trpgData : [];
 
   renderStatsAndModes();
   renderCast();

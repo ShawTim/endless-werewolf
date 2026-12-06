@@ -9,6 +9,7 @@ const state = {
   games: [],
   game: null,
   oneNight: false,
+  trpg: false,
   steps: [],
   roster: [],          // canonical names in seat order
   people: new Map(),   // canonical name -> { label, icon, hue, model }
@@ -20,12 +21,75 @@ const state = {
   generation: 0,
   rendered: 0,         // number of feed items currently in the DOM
   errorMode: null,
-  directories: {},     // players.json (One Night) / classic_cast.json (Classic): names, icons, personas
+  directories: {},     // players.json (One Night) / classic_cast.json (Classic) / trpg_cast.json (TRPG)
 };
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tr = (cn, en) => (state.zh ? cn : en);
 const isClassic = g => g?.game === 'classic-werewolf';
+const isTrpg = g => g?.game === 'trpg';
+const STAT_LABEL = {
+  might: ['武勇 MIGHT', 'MIGHT'],
+  mind: ['智識 MIND', 'MIND'],
+  shadow: ['匿蹤 SHADOW', 'SHADOW'],
+};
+const ITEM_ZH = {
+  'Brass Lantern': '黃銅提燈',
+  'Iron Crowbar': '鐵撬棍',
+  'Star Chart': '古星圖',
+  'Silver Chalk': '銀粉筆',
+  'Brass Lockpicks': '黃銅開鎖工具',
+  'Smoke Vial': '煙霧瓶',
+  'Brass Astrolabe Key': '黃銅星盤鑰匙',
+  'Sealed Logbook': '封印日誌',
+};
+const itemLabel = item => (state.zh ? (ITEM_ZH[item] ?? item) : item);
+
+// Bespoke 24x24 collector-tabletop monochrome SVG paths (no OS emoji dependencies)
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICON_PATHS = {
+  // TRPG cast
+  'The Chronicler': '<path d="M12 3c1.6 2 2 3.4 0 5-2-1.6-1.6-3 0-5Z"/><rect x="9" y="10" width="6" height="9" rx="1"/><path d="M7 19h10M9 13h6"/>',
+  'The Warden': '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="M12 7v10M8.5 11h7"/>',
+  'The Archivist': '<path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a3 3 0 0 1 3-3Z"/><path d="M8 4v16M11 9h5M11 13h5M11 16h3"/>',
+  'The Lockpick': '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M19.5 12v2.2"/>',
+  // Classic Werewolf cast
+  'The Inspector': '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m14.8 14.8 4.7 4.7M8.5 10.5h4"/>',
+  'The Innkeeper': '<path d="M6 7h9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7Z"/><path d="M15 9h2.5a2 2 0 0 1 0 4H15M5 7h11"/>',
+  'The Gambler': '<rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none"/>',
+  'The Teacher': '<path d="M3.5 6.5c3 0 5.5.8 8.5 2.5 3-1.7 5.5-2.5 8.5-2.5v11.5c-3 0-5.5.7-8.5 2-3-1.3-5.5-2-8.5-2V6.5Z"/><path d="M12 9v11"/>',
+  'The Reporter': '<path d="M18.5 4.5 9 14l-1.5 4.5L12 17l9.5-9.5-3-3Z"/><path d="M4 20h16"/>',
+  'The Musician': '<path d="M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/><path d="M9 17.5V7l10-2.5v11"/>',
+  'The Apothecary': '<path d="M19 5c-7 0-12 4.5-12 12 0 1.2.2 2 .2 2s.8.2 2 .2c7.5 0 12-5 12-12V5h-2.2Z"/><path d="M7.5 16.5 15 9"/>',
+  'The Engineer': '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.7 1.7M16.3 16.3 18 18M18 6l-1.7 1.7M7.7 16.3 6 18"/>',
+  // One Night Werewolf cast
+  'The Prosecutor': '<path d="M12 4v15M7 19h10M5 8h14"/><path d="M5 8 3 13h4L5 8Zm14 0-2 5h4l-2-5Z"/>',
+  'The Therapist': '<path d="M3 12s3.5-5.5 9-5.5S21 12 21 12s-3.5 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+  'The Chaos Agent': '<path d="M5 5h14v7a7 7 0 0 1-14 0V5Z"/><path d="M9 10h.01M15 10h.01M9 14.5c1.5 1.3 4.5 1.3 6 0"/>',
+  'The Gut Player': '<path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12L13 3Z"/>',
+  'The Statistician': '<path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8"/>',
+  'The Underdog': '<path d="M12 12c-3-4-7-1-4 2.5C5 14 5 18 9 17c1 3 5 3 6 0 4 1 4-3 1-2.5 3-3.5-1-6.5-4-2.5Z"/><path d="M12 15v5.5"/>',
+  // UI chrome symbols
+  'ui-dawn': '<path d="M12 4v2.5M5.5 7.5l1.8 1.8M18.5 7.5l-1.8 1.8M3 15h18M7 15a5 5 0 0 1 10 0M6 18.5h12"/>',
+  'ui-speech': '<path d="M5 6.5h14v9H9.5L6 19v-3.5H5v-9Z"/><path d="M8.5 10.5h7M8.5 13h4.5"/>',
+  'ui-ballot': '<path d="M5 11.5h14v7H5v-7Z"/><path d="M9 11.5V6h6v5.5M10 15h4"/>',
+  'ui-result': '<path d="M12 3.5 14.5 8.8 20.3 9.6 16.1 13.6 17.1 19.3 12 16.6 6.9 19.3 7.9 13.6 3.7 9.6 9.5 8.8 12 3.5Z"/>',
+  'ui-scene': '<path d="M12 3c1.6 2 2 3.4 0 5-2-1.6-1.6-3 0-5Z"/><rect x="9" y="10" width="6" height="9" rx="1"/><path d="M7 19h10"/>',
+  'ui-change': '<path d="M12 20s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 7.5a4.2 4.2 0 0 1 7 2.9C19 15.6 12 20 12 20Z"/>',
+  'ui-resolution': '<path d="M12 3 20 12l-8 9-8-9 8-9Z"/><circle cx="12" cy="12" r="2.2"/>',
+  'ui-item': '<path d="M6 8h12l1 11H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+};
+
+function svgIcon(key, className = 'ui-svg') {
+  const markup = ICON_PATHS[key];
+  if (!markup) return null;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = markup;
+  return svg;
+}
 
 const ROLE_ZH = {
   Werewolf: '狼人', Seer: '預言家', Robber: '強盜', Troublemaker: '搗蛋鬼',
@@ -75,12 +139,16 @@ function person(name) {
   return state.people.get(name) ?? { label: name, alt: '', icon: initials(name), hue: 210, model: '', title: '', persona: '', fullName: name };
 }
 const label = name => person(name).label;
+const shortLabel = name => (state.zh ? label(name) : label(name).replace(/^The\s+/i, ''));
 
 function avatar(name, size = 'md') {
   const p = person(name);
-  const node = el('span', `avatar avatar-${size}`, p.icon);
+  const node = el('span', `avatar avatar-${size}`);
   node.style.setProperty('--h', p.hue);
   node.setAttribute('aria-hidden', 'true');
+  const glyph = svgIcon(name, 'avatar-svg');
+  if (glyph) node.append(glyph);
+  else node.textContent = initials(p.label);
   return node;
 }
 
@@ -93,6 +161,9 @@ function resultInfo(outcome) {
     village_win_no_wolf: ['village', '村民陣營勝利', 'The village wins'],
     tanner_win: ['tanner', '皮匠獨贏', 'The Tanner wins'],
     no_team_win: ['none', '無隊伍勝出', 'Nobody wins'],
+    victory: ['village', '冒險凱旋', 'Expedition Victory'],
+    defeat: ['wolf', '探險覆沒', 'Expedition Defeated'],
+    cliffhanger: ['tanner', '未完待續', 'Cliffhanger'],
   };
   const [tone, cn, en] = map[outcome] ?? ['none', outcome, outcome];
   return { tone, text: tr(cn, en) };
@@ -209,8 +280,82 @@ function buildSteps(report, oneNight) {
   return out;
 }
 
+function buildTrpgSteps(report, base) {
+  const out = [];
+  const hpMap = new Map(report.party_start.map(m => [m.name, { hp: m.hp, maxHp: m.maxHp, items: [...m.items] }]));
+  const snapParty = () => Object.fromEntries([...hpMap].map(([k, v]) => [k, { hp: v.hp, maxHp: v.maxHp, items: [...v.items] }]));
+  const aliveNames = () => [report.gm, ...[...hpMap].filter(([, v]) => v.hp > 0).map(([k]) => k)];
+  let totalRolls = 0;
+
+  for (const sc of report.scenes) {
+    const ch = `s${sc.scene}`;
+    out.push({
+      kind: 'trpg-scene', scene: sc.scene, chapter: ch, actor: report.gm,
+      title: state.zh ? (sc.title_zh || sc.title) : sc.title,
+      location: state.zh ? (sc.location_zh || sc.location) : sc.location,
+      narration: state.zh ? (sc.narration_zh || sc.narration) : sc.narration,
+      imagePath: sc.image_path ? `${base}${sc.image_path}` : null,
+      imagePrompt: sc.image_prompt || '',
+      alive: aliveNames(), party: snapParty(),
+    });
+    for (const act of sc.actions || []) {
+      out.push({
+        kind: 'trpg-action', scene: sc.scene, chapter: ch, actor: act.speaker,
+        text: state.zh ? (act.zh || act.speech) : act.speech,
+        intent: act.intent, stat: act.stat, usedItem: act.used_item || null,
+        alive: aliveNames(), party: snapParty(),
+      });
+    }
+    for (const rl of sc.rolls || []) {
+      totalRolls += 1;
+      out.push({
+        kind: 'trpg-roll', scene: sc.scene, chapter: ch, actor: rl.player,
+        stat: rl.stat, d20: rl.d20, modifier: rl.modifier, total: rl.total,
+        dc: rl.dc, success: rl.success, crit: rl.crit ?? null,
+        reason: state.zh ? (rl.reason_zh || rl.reason) : rl.reason,
+        alive: aliveNames(), party: snapParty(),
+      });
+    }
+    for (const chg of sc.state_changes || []) {
+      const m = hpMap.get(chg.player);
+      if (m) {
+        m.hp = chg.hp_after;
+        if (chg.add_item && !m.items.includes(chg.add_item)) m.items.push(chg.add_item);
+        if (chg.remove_item) m.items = m.items.filter(x => x !== chg.remove_item);
+      }
+      out.push({
+        kind: 'trpg-change', scene: sc.scene, chapter: ch, actor: chg.player,
+        hpDelta: chg.hp_delta, hpAfter: chg.hp_after, maxHp: m?.maxHp ?? chg.hp_after,
+        addItem: chg.add_item || null, removeItem: chg.remove_item || null,
+        note: state.zh ? (chg.note_zh || chg.note) : chg.note,
+        alive: aliveNames(), party: snapParty(),
+      });
+    }
+    out.push({
+      kind: 'trpg-resolution', scene: sc.scene, chapter: ch, actor: report.gm,
+      outcome: state.zh ? (sc.outcome_zh || sc.outcome) : sc.outcome,
+      alive: aliveNames(), party: snapParty(),
+    });
+  }
+  const livingAdv = [...hpMap.values()].filter(v => v.hp > 0).length;
+  out.push({
+    kind: 'result', trpg: true, scene: report.scenes.length, chapter: 'end',
+    winner: report.ending, alive: aliveNames(), party: snapParty(),
+    stats: { scenes: report.scenes.length, rolls: totalRolls, survivors: livingAdv, total: report.party_start.length },
+  });
+  out.forEach((s, i) => {
+    s.dayLabel = s.kind === 'result' ? tr('結局', 'Finale') : tr(`場景 ${s.scene}`, `Scene ${s.scene}`);
+    s.i = i;
+  });
+  return out;
+}
+
 function chapterTitle(step) {
   if (step.kind === 'result') return tr('結局', 'Finale');
+  if (step.kind.startsWith('trpg-')) {
+    const t = step.title ? ` · ${step.title}` : '';
+    return tr(`場景 ${step.scene}${t}`, `Scene ${step.scene}${t}`);
+  }
   if (step.kind === 'ballot') return tr(`第 ${step.day} 日 · 投票`, `Day ${step.day} · Vote`);
   return state.oneNight ? tr('白天討論', 'Day discussion') : tr(`第 ${step.day} 日 · 討論`, `Day ${step.day} · Discussion`);
 }
@@ -219,6 +364,11 @@ function kindLabel(kind) {
   return ({
     dawn: tr('天亮', 'Dawn'), speech: tr('發言', 'Speech'),
     ballot: tr('票型', 'Ballot'), result: tr('結局', 'Finale'),
+    'trpg-scene': tr('場景插畫', 'Scene'),
+    'trpg-action': tr('冒險行動', 'Action'),
+    'trpg-roll': tr('d20 檢定', 'd20 Check'),
+    'trpg-change': tr('隊伍變動', 'Status'),
+    'trpg-resolution': tr('場景結算', 'Resolution'),
   })[kind] ?? '';
 }
 
@@ -230,14 +380,18 @@ function buildPeople(roster, { directory, models }) {
     const zhName = entry?.name_zh || '';
     const primary = state.zh ? (zhName || en) : en;
     const alt = state.zh ? (zhName ? en : '') : zhName;
+    const hue = entry?.hue !== undefined
+      ? entry.hue
+      : entry?.color !== undefined ? hueFromInt(entry.color) : PALETTE[i % PALETTE.length];
     state.people.set(name, {
       label: primary,
       alt,
       icon: entry?.icon || initials(primary),
-      hue: entry?.color !== undefined ? hueFromInt(entry.color) : PALETTE[i % PALETTE.length],
+      hue,
+      role: entry?.role || '',
       model: models?.[name] || '',
-      title: entry ? (state.zh ? entry.title_zh || '' : entry.title || '') : '',
-      altTitle: entry ? (state.zh ? entry.title || '' : entry.title_zh || '') : '',
+      title: entry ? (state.zh ? (entry.title_zh || entry.subtitle_zh || '') : (entry.title || entry.subtitle_en || '')) : '',
+      altTitle: entry ? (state.zh ? (entry.title || entry.subtitle_en || '') : (entry.title_zh || entry.subtitle_zh || '')) : '',
       fullName: entry ? (state.zh ? entry.full_name_zh || primary : entry.full_name || primary) : primary,
       persona: entry ? (state.zh ? entry.persona_zh || entry.persona || '' : entry.persona || '') : '',
     });
@@ -286,8 +440,9 @@ function feedItem(step) {
 
   if (step.kind === 'dawn') {
     const card = el('div', 'dawn-card');
-    const icon = el('span', 'dawn-icon', '☀');
+    const icon = el('span', 'dawn-icon');
     icon.setAttribute('aria-hidden', 'true');
+    icon.append(svgIcon('ui-dawn', 'dawn-svg'));
     const body = el('div', 'dawn-body');
     body.append(
       el('p', 'dawn-kicker', tr(`第 ${step.day} 日 · 天亮了`, `Day ${step.day} · Dawn`)),
@@ -374,29 +529,162 @@ function feedItem(step) {
     return li;
   }
 
+  if (step.kind === 'trpg-scene') {
+    const card = el('article', 'scene-plate');
+    if (step.imagePath) {
+      const frame = el('div', 'scene-art-frame');
+      const img = el('img', 'scene-art');
+      img.src = step.imagePath;
+      img.alt = `${step.title} — ${step.location}`;
+      img.loading = 'lazy';
+      frame.append(img);
+      card.append(frame);
+    }
+    const body = el('div', 'scene-body');
+    const meta = el('div', 'scene-meta');
+    meta.append(
+      el('span', 'card-kicker', tr(`場景 ${step.scene}`, `SCENE ${step.scene}`)),
+      el('span', 'scene-loc', step.location),
+    );
+    const gmModel = person(step.actor).model;
+    if (gmModel) meta.append(el('span', 'model-tag', `GM · ${gmModel}`));
+    body.append(meta, el('h3', 'scene-title', step.title));
+    const narr = el('p', 'scene-narration');
+    narr.append(richText(step.narration));
+    body.append(narr);
+    if (step.imagePrompt) {
+      const drawer = el('details', 'scene-prompt-drawer');
+      drawer.append(
+        el('summary', '', tr('生圖提示詞（--image-cmd）', 'Scene illustration prompt (--image-cmd)')),
+        el('p', 'scene-prompt-text', step.imagePrompt),
+      );
+      body.append(drawer);
+    }
+    card.append(body);
+    li.append(card);
+    return li;
+  }
+
+  if (step.kind === 'trpg-action') {
+    const p = person(step.actor);
+    li.classList.add('feed-speech');
+    li.style.setProperty('--h', p.hue);
+    const head = el('div', 'msg-head');
+    head.append(el('span', 'msg-name', p.label));
+    if (p.alt) head.append(el('span', 'msg-alt', p.alt));
+    if (p.model) head.append(el('span', 'model-tag', p.model));
+    head.append(el('span', 'msg-meta', tr(`場景 ${step.scene} · 行動`, `Scene ${step.scene} · Action`)));
+
+    const bubble = el('div', 'msg-bubble');
+    const textP = el('p', 'msg-text');
+    textP.append(richText(step.text));
+    bubble.append(textP);
+    if (!state.zh && step.intent) {
+      bubble.append(el('p', 'trpg-intent', `Action: ${step.intent}`));
+    }
+
+    const chips = el('div', 'msg-chips');
+    const [statZh, statEn] = STAT_LABEL[step.stat] ?? [step.stat, step.stat];
+    chips.append(el('span', 'chip chip-stat', tr(statZh, statEn)));
+    if (step.usedItem) {
+      const itemChip = el('span', 'chip chip-item');
+      itemChip.append(svgIcon('ui-item', 'chip-svg'), document.createTextNode(itemLabel(step.usedItem)));
+      chips.append(itemChip);
+    }
+
+    const body = el('div', 'msg-body');
+    body.append(head, bubble, chips);
+    li.append(avatar(step.actor), body);
+    return li;
+  }
+
+  if (step.kind === 'trpg-roll') {
+    const tone = step.crit === 'success' ? 'is-crit-ok' : step.crit === 'fail' ? 'is-crit-fail' : step.success ? 'is-ok' : 'is-fail';
+    const card = el('div', `roll-card ${tone}`);
+    const die = el('div', 'roll-die');
+    die.append(el('span', 'roll-die-label', 'd20'), el('strong', 'roll-die-num', String(step.d20)));
+    const info = el('div', 'roll-info');
+    const [statZh, statEn] = STAT_LABEL[step.stat] ?? [step.stat, step.stat];
+    const modStr = step.modifier >= 0 ? `+ ${step.modifier}` : `- ${Math.abs(step.modifier)}`;
+    const verdict = step.crit === 'success' ? tr('大成功 NAT 20', 'CRIT SUCCESS')
+      : step.crit === 'fail' ? tr('大失敗 NAT 1', 'CRIT FAIL')
+      : step.success ? tr('檢定成功', 'SUCCESS') : tr('檢定失敗', 'FAIL');
+    const top = el('div', 'roll-top');
+    top.append(
+      el('span', 'roll-who', `${label(step.actor)} · ${tr(statZh, statEn)}`),
+      el('span', `roll-badge ${tone}`, verdict),
+    );
+    const eq = el('p', 'roll-math', `d20(${step.d20}) ${modStr} = ${step.total}  vs  DC ${step.dc}`);
+    const reason = el('p', 'roll-reason', step.reason);
+    info.append(top, eq, reason);
+    card.append(die, info);
+    li.append(card);
+    return li;
+  }
+
+  if (step.kind === 'trpg-change') {
+    const card = el('div', 'change-card');
+    const head = el('div', 'change-head');
+    head.append(avatar(step.actor, 'sm'), el('strong', 'change-who', label(step.actor)));
+    if (step.hpDelta !== 0) {
+      const sign = step.hpDelta > 0 ? `+${step.hpDelta}` : String(step.hpDelta);
+      head.append(el('span', `chip ${step.hpDelta < 0 ? 'chip-dmg' : 'chip-heal'}`, `${sign} HP → ${step.hpAfter}/${step.maxHp}`));
+    }
+    if (step.addItem) {
+      const addChip = el('span', 'chip chip-item');
+      addChip.append(svgIcon('ui-item', 'chip-svg'), document.createTextNode(`+ ${itemLabel(step.addItem)}`));
+      head.append(addChip);
+    }
+    if (step.removeItem) head.append(el('span', 'chip chip-stale', `- ${itemLabel(step.removeItem)}`));
+    card.append(head, el('p', 'change-note', step.note));
+    li.append(card);
+    return li;
+  }
+
+  if (step.kind === 'trpg-resolution') {
+    const card = el('div', 'resolution-card');
+    card.append(
+      el('p', 'card-kicker', tr(`場景 ${step.scene} · 結算`, `Scene ${step.scene} · Resolution`)),
+      el('p', 'resolution-text', step.outcome),
+    );
+    li.append(card);
+    return li;
+  }
+
   // result
   const info = resultInfo(step.winner);
   const card = el('div', `result-card tone-${info.tone}`);
   card.append(
-    el('p', 'card-kicker', tr('對局結束', 'Game over')),
+    el('p', 'card-kicker', step.trpg ? tr('冒險落幕', 'Chronicle complete') : tr('對局結束', 'Game over')),
     el('p', 'result-title', info.text),
   );
   const stats = el('dl', 'result-stats');
-  const rows = [
-    [state.oneNight ? tr('輪次', 'Rounds') : tr('天數', 'Days'), String(step.stats.days)],
-    [tr('公開發言', 'Speeches'), String(step.stats.speeches)],
-    [tr('終局在場', 'Still seated'), `${step.stats.survivors}/${step.stats.total}`],
-  ];
+  const rows = step.trpg
+    ? [
+        [tr('場景數', 'Scenes'), String(step.stats.scenes)],
+        [tr('d20 檢定', 'd20 Rolls'), String(step.stats.rolls)],
+        [tr('生還冒險者', 'Surviving party'), `${step.stats.survivors}/${step.stats.total}`],
+      ]
+    : [
+        [state.oneNight ? tr('輪次', 'Rounds') : tr('天數', 'Days'), String(step.stats.days)],
+        [tr('公開發言', 'Speeches'), String(step.stats.speeches)],
+        [tr('終局在場', 'Still seated'), `${step.stats.survivors}/${step.stats.total}`],
+      ];
   for (const [k, v] of rows) {
     const box = el('div', 'stat');
     box.append(el('dt', '', k), el('dd', '', v));
     stats.append(box);
   }
   card.append(stats);
-  card.append(el('p', 'result-note', tr(
-    '戰報只收錄公開過程；私密身分與思考紀錄不會出現。',
-    'Only the public record is shown — private roles and reasoning stay hidden.'
-  )));
+  card.append(el('p', 'result-note', step.trpg
+    ? tr(
+        '戰報只收錄公開場景、擲骰與行動；GM 密檔與私密耳語不會公開。',
+        'Only public scenes, rolls and actions are shown — GM dossiers and private whispers stay hidden.'
+      )
+    : tr(
+        '戰報只收錄公開過程；私密身分與思考紀錄不會出現。',
+        'Only the public record is shown — private roles and reasoning stay hidden.'
+      )));
   const actions = el('div', 'result-actions');
   const again = el('button', 'btn btn-subtle', tr('從頭重看', 'Replay from start'));
   again.type = 'button';
@@ -472,7 +760,7 @@ function seatClasses(name, step) {
   const alive = new Set(step.alive);
   const cls = [];
   if (!alive.has(name)) cls.push('is-out');
-  if (step.kind === 'speech' && step.actor === name) cls.push('is-speaking');
+  if ((step.kind === 'speech' || step.kind === 'trpg-action' || step.kind === 'trpg-roll') && step.actor === name) cls.push('is-speaking');
   if (step.kind === 'speech' && step.target === name) cls.push('is-target');
   if (step.kind === 'dawn' && step.victim === name) cls.push('is-victim');
   if (step.kind === 'ballot' && step.expelled.includes(name)) cls.push('is-expelled');
@@ -486,9 +774,16 @@ function seatButton(name, step, compact) {
   btn.style.setProperty('--h', person(name).hue);
   btn.setAttribute('aria-pressed', String(state.filter === name));
   btn.append(avatar(name, compact ? 'sm' : 'md'));
-  const nameNode = el('span', 'seat-name', label(name));
+  const nameNode = el('span', 'seat-name', shortLabel(name));
   btn.append(nameNode);
-  if (!compact && person(name).model) btn.append(el('span', 'seat-model', person(name).model));
+  if (step.party && step.party[name]) {
+    const m = step.party[name];
+    btn.append(el('span', `seat-hp ${m.hp <= 0 ? 'is-zero' : m.hp <= Math.ceil(m.maxHp / 2) ? 'is-low' : ''}`, `HP ${m.hp}/${m.maxHp}`));
+  } else if (state.trpg && person(name).role === 'gm') {
+    btn.append(el('span', 'seat-hp seat-gm', 'GM'));
+  } else if (!compact && person(name).model) {
+    btn.append(el('span', 'seat-model', person(name).model));
+  }
   if (step.kind === 'ballot') {
     const n = Object.values(step.votes).filter(t => t === name).length;
     if (n) btn.append(el('span', 'seat-votes', String(n)));
@@ -566,25 +861,45 @@ function renderRing(step) {
   center.replaceChildren();
   const big = el('span', 'center-big');
   const small = el('span', 'center-small');
-  if (step.kind === 'speech') {
-    big.textContent = '✦';
-    small.textContent = label(step.actor);
+  if (step.kind === 'speech' || step.kind === 'trpg-action') {
+    big.append(svgIcon('ui-speech', 'center-svg'));
+    small.textContent = shortLabel(step.actor);
+  } else if (step.kind === 'trpg-scene') {
+    big.append(svgIcon('ui-scene', 'center-svg'));
+    small.textContent = tr(`場景 ${step.scene}`, `Scene ${step.scene}`);
+  } else if (step.kind === 'trpg-roll') {
+    big.classList.add('center-die');
+    big.textContent = String(step.d20);
+    small.textContent = step.success ? tr('檢定成功', 'PASS') : tr('檢定失敗', 'FAIL');
+  } else if (step.kind === 'trpg-change') {
+    if (step.hpDelta < 0) {
+      big.classList.add('center-die');
+      big.textContent = String(step.hpDelta);
+    } else {
+      big.append(svgIcon('ui-change', 'center-svg'));
+    }
+    small.textContent = shortLabel(step.actor);
+  } else if (step.kind === 'trpg-resolution') {
+    big.append(svgIcon('ui-resolution', 'center-svg'));
+    small.textContent = tr('結算', 'Resolved');
   } else if (step.kind === 'dawn') {
-    big.textContent = '☀';
+    big.append(svgIcon('ui-dawn', 'center-svg'));
     small.textContent = tr(`第 ${step.day} 日`, `Day ${step.day}`);
   } else if (step.kind === 'ballot') {
-    big.textContent = '❖';
+    big.append(svgIcon('ui-ballot', 'center-svg'));
     small.textContent = tr('投票', 'Vote');
   } else {
-    big.textContent = '★';
+    big.append(svgIcon('ui-result', 'center-svg'));
     small.textContent = resultInfo(step.winner).text;
   }
   center.append(big, small);
 
   $('alive-count').textContent = tr(`在場 ${step.alive.length}/${state.roster.length}`, `${step.alive.length}/${state.roster.length} seated`);
-  $('table-hint').textContent = step.kind === 'ballot'
-    ? tr('箭嘴＝誰投誰。點選玩家可只看其紀錄。', 'Arrows show who voted for whom. Tap a player to focus.')
-    : tr('點選玩家可只看其發言與投票。', 'Tap a player to focus on their speeches and votes.');
+  $('table-hint').textContent = state.trpg
+    ? tr('點選角色可只看其行動與檢定。', 'Tap a character to focus on their actions and checks.')
+    : step.kind === 'ballot'
+      ? tr('箭嘴＝誰投誰。點選玩家可只看其紀錄。', 'Arrows show who voted for whom. Tap a player to focus.')
+      : tr('點選玩家可只看其發言與投票。', 'Tap a player to focus on their speeches and votes.');
 }
 
 function renderStrip(step) {
@@ -730,7 +1045,9 @@ function togglePlay() {
 function populateArchive(selectedId) {
   const select = $('archive');
   select.replaceChildren(...state.games.map((g, i) => {
-    const kind = isClassic(g) ? tr('傳統狼人殺', 'Werewolf') : tr('一夜狼人殺', 'One Night');
+    const kind = isTrpg(g)
+      ? tr('圖文跑團 TRPG', 'Illustrated TRPG')
+      : isClassic(g) ? tr('傳統狼人殺', 'Werewolf') : tr('一夜狼人殺', 'One Night');
     const num = Number(String(g.game_id).replace(/\D/g, '')) || i + 1;
     return new Option(`${kind} · #${num}`, g.game_id);
   }));
@@ -777,13 +1094,18 @@ async function loadGame({ keep = false } = {}) {
 
   const base = `./data/games/${encodeURIComponent(game.game_id)}/`;
   try {
-    const oneNight = !isClassic(game);
+    const trpg = isTrpg(game);
+    const oneNight = !trpg && !isClassic(game);
     let report, notice = '', models = {};
-    const dirFile = oneNight ? './players.json' : './classic_cast.json';
+    const dirFile = trpg ? './trpg_cast.json' : oneNight ? './players.json' : './classic_cast.json';
     if (!(dirFile in state.directories)) {
       state.directories[dirFile] = await fetchJson(dirFile, { optional: true }).catch(() => null);
     }
-    if (oneNight) {
+    if (trpg) {
+      report = await fetchJson(`${base}trpg_report.json`);
+      models = report.models || {};
+      if (state.zh && report.scenes.some(s => !s.narration_zh)) notice = '本場部分場景只提供英文原文。';
+    } else if (oneNight) {
       ({ report, notice, models } = await loadOneNight(base));
     } else {
       report = await fetchJson(`${base}public_report.json`);
@@ -793,23 +1115,32 @@ async function loadGame({ keep = false } = {}) {
 
     state.game = game;
     state.oneNight = oneNight;
+    state.trpg = trpg;
     state.roster = report.players.slice();
     buildPeople(state.roster, { directory: state.directories[dirFile], models });
-    state.steps = buildSteps(report, oneNight);
+    state.steps = trpg ? buildTrpgSteps(report, base) : buildSteps(report, oneNight);
     state.index = Math.max(0, Math.min(keepIndex, state.steps.length - 1));
     state.filter = keepFilter && state.roster.includes(keepFilter) ? keepFilter : null;
     state.rendered = 0;
     $('feed').replaceChildren();
 
     const num = Number(String(game.game_id).replace(/\D/g, '')) || '';
-    $('mode-badge').textContent = oneNight ? tr('一夜狼人殺', 'One Night Werewolf') : tr('傳統狼人殺', 'Classic Werewolf');
-    $('mode-badge').dataset.mode = oneNight ? 'one-night' : 'classic';
-    $('size-badge').textContent = tr(`${state.roster.length} 位 AI 玩家`, `${state.roster.length} AI players`);
-    $('game-title').textContent = tr(`第 ${num} 局`, `Game ${num}`);
-    $('hero-note').textContent = tr(
-      '公開視角重播：逐則揭曉，不會預先透露結局。',
-      'Public-view replay, revealed one event at a time — no spoilers ahead.'
-    );
+    $('mode-badge').textContent = trpg
+      ? tr('圖文跑團 TRPG', 'Illustrated TRPG')
+      : oneNight ? tr('一夜狼人殺', 'One Night Werewolf') : tr('傳統狼人殺', 'Classic Werewolf');
+    $('mode-badge').dataset.mode = trpg ? 'trpg' : oneNight ? 'one-night' : 'classic';
+    $('size-badge').textContent = trpg
+      ? tr(`1 位 GM + ${state.roster.length - 1} 位冒險者`, `1 GM + ${state.roster.length - 1} Adventurers`)
+      : tr(`${state.roster.length} 位 AI 玩家`, `${state.roster.length} AI players`);
+    $('game-title').textContent = trpg
+      ? `${state.zh ? report.adventure.title_zh : report.adventure.title} · #${num}`
+      : tr(`第 ${num} 局`, `Game ${num}`);
+    $('hero-note').textContent = trpg
+      ? (state.zh ? report.adventure.premise_zh : report.adventure.premise)
+      : tr(
+          '公開視角重播：逐則揭曉，不會預先透露結局。',
+          'Public-view replay, revealed one event at a time — no spoilers ahead.'
+        );
 
     setStatus(notice || '', 'info');
     $('app').hidden = false;
