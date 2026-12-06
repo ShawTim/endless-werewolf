@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Tabletop RPG plugin (AI GM + adventurer party + d20 checks + pluggable image-cmd hook) built on @endless-werewolf/core.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "dependencies": {
-    "@endless-werewolf/core": "^0.1.0"
-  }
+    "@endless-werewolf/core": "0.1.0"
+  },
+  "license": "MIT"
 }
