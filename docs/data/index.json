@@ -233,6 +233,24 @@
       "chat_lines": 13
     },
     {
+      "game_id": "trpg_000003",
+      "game": "trpg",
+      "status": "completed",
+      "ending": "defeat",
+      "scenes": 4,
+      "adventure": "The Bell Beneath the Fog",
+      "adventure_zh": "霧下青銅鐘"
+    },
+    {
+      "game_id": "trpg_000002",
+      "game": "trpg",
+      "status": "completed",
+      "ending": "victory",
+      "scenes": 3,
+      "adventure": "The Chronometer of Ravencrest Viaduct",
+      "adventure_zh": "鴉峰高架橋的精密時計"
+    },
+    {
       "game_id": "trpg_000001",
       "game": "trpg",
       "status": "completed",

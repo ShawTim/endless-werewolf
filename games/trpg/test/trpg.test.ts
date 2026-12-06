@@ -222,15 +222,115 @@ it("runs deterministic scripted TRPG with inventory validation, private whispers
   }
 });
 
-it("passes generic findLeaks canary isolation with MockProvider", async () => {
-  const names = ["The Chronicler", "The Warden", "The Archivist", "The Lockpick"];
-  const seats: SeatSpec[] = names.map((name, i) => ({
-    id: `p${i}`,
-    name,
-    player: new LLMPlayer(new MockProvider(name, 42 + i, "mock")),
-  }));
-  const leakReport = await findLeaks(new TrpgAdventure({ maxScenes: 2, bilingual: true }), seats, 42);
-  assert.deepEqual(leakReport, { leaks: [], undelivered: [] });
+it("passes generic findLeaks canary isolation with MockProvider (default and improvise)", async () => {
+  const makeSeats = (baseSeed: number): SeatSpec[] =>
+    ["The Chronicler", "The Warden", "The Archivist", "The Lockpick"].map((name, i) => ({
+      id: `p${i}`,
+      name,
+      player: new LLMPlayer(new MockProvider(name, baseSeed + i, "mock")),
+    }));
+  assert.deepEqual(
+    await findLeaks(new TrpgAdventure({ maxScenes: 2, bilingual: true }), makeSeats(42), 42),
+    { leaks: [], undelivered: [] },
+  );
+  assert.deepEqual(
+    await findLeaks(new TrpgAdventure({ maxScenes: 2, bilingual: true, scenario: "improvise" }), makeSeats(99), 99),
+    { leaks: [], undelivered: [] },
+  );
+});
+
+it("improvise mode lets GM draft a bespoke scenario and isolates dossier + per-seat hooks", async () => {
+  const seats: SeatSpec[] = [
+    {
+      id: "p0",
+      name: "The Chronicler",
+      player: new ScriptedPlayer(({ tools }) => {
+        if (tools.some((x) => x.name === "design_scenario")) {
+          return {
+            tool: "design_scenario",
+            args: {
+              title: "The Midnight Viaduct",
+              title_zh: "午夜高架快車",
+              premise: "Three travelers board a halted clockwork train.",
+              premise_zh: "三位旅人登上受困高架橋的發條快車。",
+              gm_dossier: "TOP-SECRET-GM-VIADUCT-DOSSIER-777",
+              hook_1: "PRIVATE-HOOK-WARDEN-111",
+              hook_2: "PRIVATE-HOOK-ARCHIVIST-222",
+              hook_3: "PRIVATE-HOOK-LOCKPICK-333",
+              items_1: ["Signal Lantern", "Coupling Wrench"],
+              items_2: ["Railway Timetable", "Silver Chalk"],
+              items_3: ["Skeleton Keys", "Smoke Vial"],
+            },
+          };
+        }
+        if (tools.some((x) => x.name === "narrate_scene")) {
+          return {
+            tool: "narrate_scene",
+            args: {
+              title: "The Frozen Dining Car",
+              title_zh: "冰封餐車",
+              location: "Car 1",
+              location_zh: "第一節車廂",
+              narration: "Snow lashes the frost-rimed windows as the brass lamps swing.",
+              narration_zh: "大雪拍打結霜車窗，黃銅吊燈劇烈搖晃。",
+              image_prompt: "Clockwork alpine train dining car in a blizzard, no text",
+            },
+          };
+        }
+        return {
+          tool: "conclude_scene",
+          args: {
+            outcome: "The party secures the cipher case and restarts the engine.",
+            outcome_zh: "隊伍取回密函箱並重啟列車引擎。",
+            adventure_status: "victory",
+          },
+        };
+      }),
+    },
+    {
+      id: "p1",
+      name: "The Warden",
+      player: new ScriptedPlayer(() => ({
+        tool: "declare_action",
+        args: { intent: "Brace the bulkhead door", stat: "might", use_item: "Coupling Wrench", speech: "Hold steady.", zh: "站穩。" },
+      })),
+    },
+    {
+      id: "p2",
+      name: "The Archivist",
+      player: new ScriptedPlayer(() => ({
+        tool: "declare_action",
+        args: { intent: "Read the timetable markings", stat: "mind", use_item: "Railway Timetable", speech: "Check the valve.", zh: "看氣閥。" },
+      })),
+    },
+    {
+      id: "p3",
+      name: "The Lockpick",
+      player: new ScriptedPlayer(() => ({
+        tool: "declare_action",
+        args: { intent: "Test the mail car lock", stat: "shadow", use_item: "Skeleton Keys", speech: "Quiet now.", zh: "安靜。" },
+      })),
+    },
+  ];
+  const { record, table } = await runGame(new TrpgAdventure({ maxScenes: 2, bilingual: true, scenario: "improvise" }), seats, { seed: 55 });
+  const rep = record.outcome.result;
+  assert.equal(rep.adventure.title, "The Midnight Viaduct");
+  assert.equal(rep.adventure.title_zh, "午夜高架快車");
+  assert.deepEqual(rep.party_start[0].items, ["Signal Lantern", "Coupling Wrench"]);
+  assert.deepEqual(rep.party_start[1].items, ["Railway Timetable", "Silver Chalk"]);
+  assert.deepEqual(rep.party_start[2].items, ["Skeleton Keys", "Smoke Vial"]);
+
+  const t1 = JSON.stringify(table.seat("p1").player.transcript());
+  const t2 = JSON.stringify(table.seat("p2").player.transcript());
+  const t3 = JSON.stringify(table.seat("p3").player.transcript());
+  const pub = JSON.stringify(rep);
+  assert.match(t1, /PRIVATE-HOOK-WARDEN-111/);
+  assert.doesNotMatch(t1, /PRIVATE-HOOK-ARCHIVIST-222|PRIVATE-HOOK-LOCKPICK-333|TOP-SECRET-GM-VIADUCT-DOSSIER-777/);
+  assert.match(t2, /PRIVATE-HOOK-ARCHIVIST-222/);
+  assert.doesNotMatch(t2, /PRIVATE-HOOK-WARDEN-111|PRIVATE-HOOK-LOCKPICK-333|TOP-SECRET-GM-VIADUCT-DOSSIER-777/);
+  assert.match(t3, /PRIVATE-HOOK-LOCKPICK-333/);
+  assert.doesNotMatch(t3, /PRIVATE-HOOK-WARDEN-111|PRIVATE-HOOK-ARCHIVIST-222|TOP-SECRET-GM-VIADUCT-DOSSIER-777/);
+  assert.doesNotMatch(pub, /PRIVATE-HOOK-|TOP-SECRET-GM-VIADUCT-DOSSIER-777/);
 });
 
 it("createCommandImageHook runs plate script and rejects path traversal or failures safely", async () => {

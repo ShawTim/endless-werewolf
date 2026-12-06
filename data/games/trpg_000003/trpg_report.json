@@ -1,0 +1,471 @@
+{
+  "adventure": {
+    "title": "The Bell Beneath the Fog",
+    "title_zh": "霧下青銅鐘",
+    "premise": "A fog-shrouded lighthouse on Grey Man's Cliff has gone dark, and its keeper vanished minutes before a ghost fleet drifts toward the shoals. Three strangers arrive on the night tide with the last chance to wake the bronze bell.",
+    "premise_zh": "霧鎖的灰岩崖燈塔熄滅，守燈人在幽靈船隊逼近淺灘前幾分鐘失蹤。三名陌生人在夜潮中抵達，只有他們能重新敲響青銅鐘。"
+  },
+  "gm": "The Chronicler",
+  "players": [
+    "The Chronicler",
+    "The Warden",
+    "The Archivist",
+    "The Lockpick"
+  ],
+  "models": {
+    "The Chronicler": "deepseek-v4-flash",
+    "The Warden": "gemini-neon",
+    "The Archivist": "gemini-hydrogen",
+    "The Lockpick": "gemini-neon"
+  },
+  "party_start": [
+    {
+      "name": "The Warden",
+      "hp": 14,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Storm lantern (sputtering, 4 hrs oil)",
+        "Tarred rope, 30 ft",
+        "Sister's brass key"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 10,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Water-stained logbook (found)",
+        "Pot of iron-gall ink and pen",
+        "Cracked reading spectacles"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 11,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Ring of skeleton keys",
+        "Beeswax candle stub",
+        "Greased file and chalk"
+      ]
+    }
+  ],
+  "party_end": [
+    {
+      "name": "The Warden",
+      "hp": 10,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Storm lantern (sputtering, 4 hrs oil)",
+        "Tarred rope, 30 ft",
+        "Sister's brass key"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 10,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Water-stained logbook (found)",
+        "Pot of iron-gall ink and pen",
+        "Cracked reading spectacles"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 5,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Ring of skeleton keys",
+        "Beeswax candle stub",
+        "Greased file and chalk"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "title": "Scene 1: The Keeper's Cottage",
+      "title_zh": "第一幕：守燈人小屋",
+      "location": "Keeper's Cottage, Grey Man's Cliff",
+      "location_zh": "灰岩崖守燈人小屋",
+      "narration": "The skiff knocks against the landing and three of you climb into fog thick as wool, the dark lighthouse looming above like a broken tooth. The keeper's cottage door hangs open; inside, the hearth still breathes warm ash and a logbook lies face-down on the table, its last line sliced off mid-sentence. Above the mantel a tide-code calendar is pinned with one date torn away, and outside, gulls scream and batter the shutters in blind, fog-mad spirals. Somewhere beneath the floor, a bronze bell hums one long, wrong note — and out on the water, the fog begins to move in ranks.",
+      "narration_zh": "小艇撞上登岸石階，三人爬進濃稠如羊毛的霧裡，漆黑燈塔像斷牙般高懸在上方。守燈人的小屋門敞著；屋內壁爐仍吐著溫熱餘燼，一本航海日誌反扣在桌上，最後一行被截斷在半句話中。壁爐上方釘著潮汐密碼曆，其中一個日期被撕去；屋外海鷗尖叫，在霧中盲目盤旋、猛撞窗板。地板下方某處，青銅鐘嗡嗡作響，發出一個漫長而錯誤的音——而海面上，霧氣開始成列移動。",
+      "image_prompt": "Painterly tabletop board-game illustration: a stone lighthouse keeper's cottage on a fog-drowned clifftop at night, door hanging open spilling warm amber hearthlight onto wet flagstones, three silhouetted adventurers with lantern glow approaching, a sea of fog below moving in ominous ranked columns, seagulls wheeling wildly, cold blue-grey palette with warm orange accents, dramatic atmospheric mystery lighting, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Step inside first with the storm lantern raised, sweep the corners for threats, then shove aside any rug or heavy furniture over the humming floorboards to locate and force open a cellar hatch or loose planks.",
+          "stat": "might",
+          "used_item": "Storm lantern (sputtering, 4 hrs oil)",
+          "speech": "Stay behind me until I clear the room. The hearth is still warm, so whoever was here didn't leave long ago. You two check that logbook and the calendar—I'm going to see what's humming under these floorboards and make sure nothing's coming up through a cellar hatch.",
+          "zh": "等我確認屋裡安全再進來。爐火還有餘溫，原本在這裡的人剛走沒多久。你們兩個去看看那本航海日誌和日曆——我來查查地板底下嗡嗡作響的是什麼，順便確認有沒有地窖活門。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Inspect the face-down logbook on the table and the tide-code calendar above the mantel using my cracked reading spectacles to decipher the cut-off entry, handwriting, and the missing date.",
+          "stat": "mind",
+          "used_item": "Cracked reading spectacles",
+          "speech": "Careful with those floorboards, Warden—if the bell is already resonating beneath us, prying something open blindly might trigger a counterweight or floodgate. I'll examine the table's logbook and that mutilated tide-code calendar to determine when the keeper vanished and what date was torn away.",
+          "zh": "小心那些地板，守衛者——如果銅鐘已經在我們腳下共鳴，貿然撬開東西可能會觸動配重或水閘。我來檢查桌上的日誌和壁爐上方殘缺的潮汐曆，推斷守燈人是何時失蹤的，以及被撕掉的是哪一天。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Inspect the open cottage door latch for tampering, then kneel beside the Warden to check the cellar hatch and floorboards for tripwires or hidden catches, quietly picking any lock with my skeleton keys.",
+          "stat": "shadow",
+          "used_item": "Ring of skeleton keys",
+          "speech": "Easy with the heavy boots, Warden—forcing a cellar hatch in a keeper's cottage is a fine way to meet a tripwire. Let me check the door latch and the hatch seams first. If it's locked, I'd rather coax it open quietly than wake whatever's humming down there... and I'd like to know if this place has a back exit before the fog finishes knocking.",
+          "zh": "守衛者，先收起你硬闖的脾氣——在守燈人的小屋裡隨便撬開地窖活門，可是會撞上絆索的。讓我先檢查門鎖和活門縫隙。要是上了鎖，我寧可安靜地把它撥開，免得驚動底下那陣嗡鳴聲……而且在濃霧徹底敲上門之前，我得先摸清楚這屋子有沒有後路可退。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 20,
+          "modifier": 3,
+          "total": 23,
+          "dc": 12,
+          "success": true,
+          "crit": "success",
+          "reason": "Decipher the keeper's tide-code cipher and the cut-off final logbook entry",
+          "reason_zh": "以潮汐密碼解讀被截斷的日誌最後一行"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 2,
+          "modifier": 3,
+          "total": 5,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Search door latch, hatch seams and floorboards for tripwires and hidden catches",
+          "reason_zh": "檢查門閂、艙口縫隙與地板是否有絆線與暗扣"
+        },
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 8,
+          "modifier": 3,
+          "total": 11,
+          "dc": 11,
+          "success": true,
+          "crit": null,
+          "reason": "Hold the shrieking, fog-mad gulls off the shutters and force the cellar hatch open",
+          "reason_zh": "擋住撲窗的霧狂海鷗並撬開地窖艙口"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Lockpick",
+          "hp_delta": -2,
+          "hp_after": 9,
+          "note": "Hinged counterweight slams the hatch lid on your fingers; bruising damage.",
+          "note_zh": "鉸接配重將艙口蓋猛然壓在你手指上，造成挫傷。"
+        }
+      ],
+      "outcome": "The Archivist cracks the tide-cipher: the keeper's last entry begs, \"it is not my voice any longer, the bell keeps me. Strike E-flat below middle C and I will answer.\" The Lockpick's probing trips a hinged counterweight — the hatch lid slams his fingers — but reveals a finer keeper's seal: a ring of nine tiny nails, each notched with a name. The Warden shoulders the gulls back and wrenches the hatch open; cold tidal air breathes up, and with it, one long bronze note that vibrates in your teeth.",
+      "outcome_zh": "典籍師破解潮汐密碼：守燈人最後一行寫著「那已不再是我的聲音，鐘留住了我。敲響中央C下方的降E，我會回應。」開鎖匠探查時觸動鉸接配重，艙蓋猛然壓傷他的手指，卻露出一枚更精巧的守燈人封印：九枚小釘圍成的環，每枚都刻著一個名字。守衛者頂開海鷗、撬起艙蓋；冰冷潮氣湧上，隨之而來一聲悠長的青銅鳴響，震得眾人牙齒發麻。",
+      "image_path": "scenes/scene_01.webp"
+    },
+    {
+      "scene": 2,
+      "title": "Scene 2: The Bell Chamber",
+      "title_zh": "第二幕：鐘室",
+      "location": "The Bell Chamber",
+      "location_zh": "鐘室",
+      "narration": "The cellar stair opens not into a cellar but a spiral of cold iron that coils upward through absolute dark, and the three of you climb by one sputtering lantern toward the humming. Above, the bell chamber breathes fog through its loopholes: a bronze bell six feet wide, mute and rim-scarred, its clapper unhung and lying in the corner while resonance pipes crack along the walls like frozen veins. Fused into the bell's seam is a keeper's leather glove, fingers still spread — and the bell's low thrum runs up the stair and settles in your bones, waiting for a strike.",
+      "narration_zh": "地窖的階梯並非通往窖室，而是一道冷鐵螺旋，穿過漆黑直上，三人僅靠一盞將熄的提燈攀向那嗡鳴聲。上方鐘室透過窗孔喘著霧：一座六尺寬的青銅鐘啞然懸著，鐘口滿是刮痕，鐘舌未掛、躺在角落，共鳴管像凍結的血脈沿牆裂開。鐘縫裡熔著一隻守燈人的皮手套，五指仍張著——而那低沉震顫沿階而上，沉入眾人的骨頭，彷彿正等著一擊。",
+      "image_prompt": "Painterly tabletop board-game illustration: a lighthouse bell chamber at night, a huge six-foot bronze bell on a scuffed wooden frame, a scorched leather glove fused into its lip, cracked resonance pipes along the walls, an iron spiral stair rising into darkness, one sputtering lantern casting amber shadows of three adventurers, blue mist seeping between planks, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Tie the tarred rope securely around the heavy unhung clapper in the corner, loop it over the bell's overhead timber yoke, and haul the clapper back into striking position so the party can swing it with control.",
+          "stat": "might",
+          "used_item": "Tarred rope, 30 ft",
+          "speech": "Keep your hands off that glove until we know what fused it there. If we're going to strike E-flat below middle C, we need that clapper back where it belongs—or slung where we can control the blow. Archivist, figure out which pipe or rim-mark gives us the right pitch. Lockpick, mind those bruised fingers and check the bell's mountings. I'm rigging my rope to haul this iron clapper up.",
+          "zh": "在弄清楚那隻手套怎麼熔進鐘縫裡之前，先別碰它。如果我們要敲出中央C以下的降E音，就得把角落那個鐘舌掛回去，或者吊起來好控制力道。典籍師，你去弄清楚哪根共鳴管或鐘緣記號能發出正確的音高。開鎖匠，顧好你受傷的手指，幫忙檢查一下鐘架的固定件。我來用繩子把這根沉重的鐵鐘舌拉上去。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Examine the bronze bell's rim-scars, founding inscriptions, tuning marks, and the fused leather glove through my cracked reading spectacles to locate the exact E-flat strike point and deduce how the glove was fused.",
+          "stat": "mind",
+          "used_item": "Cracked reading spectacles",
+          "speech": "Hold the swing until I mark the exact strike point, Warden—and Lockpick, look at the resonance pipes along the wall; if they're cracked, the bell's overtones will sour unless we know which pipe corresponds to E-flat below middle C. I'll examine the bell's rim inscriptions, tuning marks, and the fused glove without touching it directly to pinpoint where to strike and what bound the keeper.",
+          "zh": "先穩住鐘錘別急著敲，守衛者——開鎖匠，留意牆邊那些共鳴管；要是管子裂了，除非我們找出對應中央C以下降E調的那一根，否則鐘聲的泛音會走調。我用眼鏡仔細檢視鐘緣的刻痕、調音記號，以及那隻熔進縫隙的手套，但不會直接碰它，好找出準確的敲擊點並推斷守燈人是怎麼被困住的。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Quietly inspect the bell's overhead yoke mountings and cracked resonance pipes for traps, jammed dampers, or seals, using my greased file and chalk to test the clapper pin and mark intact pipes.",
+          "stat": "shadow",
+          "used_item": "Greased file and chalk",
+          "speech": "Bruised, not broken, Warden—though I'll thank you not to drop six feet of bronze on my good hand. I'll check the overhead mountings and those cracked resonance pipes along the wall. If there's a jammed damper or a second trap wired to the yoke, I'd rather find it with a file and chalk than with my knuckles. And while I'm up there, I'll see if those loopholes offer a way out if this bell wakes the wrong crowd.",
+          "zh": "只是瘀青，還沒斷呢，守衛者——不過請你別把這口六呎寬的銅鐘砸在我完好的那隻手上。我去檢查上方的吊掛機件和牆邊那些裂開的共鳴管。要是鐘架上連著卡死的阻尼器或第二道機關，我寧可用銼刀和粉筆找出來，也不想再用指關節硬碰硬。順便我也看看那些射擊孔，要是這口鐘吵醒了不該惹的東西，至少我們還有退路。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 13,
+          "modifier": 3,
+          "total": 16,
+          "dc": 14,
+          "success": true,
+          "crit": null,
+          "reason": "Rig rope and haul the heavy clapper into the bell's overhead yoke",
+          "reason_zh": "以繩索將沉重鐘舌吊入鐘頂橫樑"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 17,
+          "modifier": 3,
+          "total": 20,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Read rim inscriptions, tuning marks and the fused glove to locate the E-flat strike point",
+          "reason_zh": "辨讀鐘口銘文、調音刻記與熔合手套，定位降E擊點"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 3,
+          "modifier": 3,
+          "total": 6,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Inspect yoke mountings and resonance pipes for traps, jammed dampers or seals",
+          "reason_zh": "檢查鐘架橫樑與共鳴管是否有陷阱、卡死的制音器或封印"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Lockpick",
+          "hp_delta": -2,
+          "hp_after": 7,
+          "add_item": "null",
+          "note": "The yoke shudders loose and the clapper grazes your shoulder as it swings.",
+          "note_zh": "鐘架震鬆，鐘舌擦過你的肩膀擺盪而過。"
+        },
+        {
+          "player": "The Lockpick",
+          "hp_delta": 0,
+          "hp_after": 7,
+          "remove_item": "null",
+          "note": "Clearing the spurious entry.",
+          "note_zh": "清除誤記項目。"
+        }
+      ],
+      "outcome": "The Warden hauls the clapper up in a groaning arc and lashes it into the yoke — the bell can be struck now, deliberately. The Archivist finds the E-flat tuning mark beneath a glove that was not burned but grown through by bronze, and nine names cut into the rim, the ninth re-cut in a hand disturbingly like his own. The Lockpick's file slips; the yoke shudders and the swinging clapper grazes him, but in that flash he sees the truth: a damper ring wired to the yoke, held by a wax slug softened by the hearth's warmth, already half-open. Something in this tower wants a note struck tonight.",
+      "outcome_zh": "守衛者將鐘舌以繩吊起，嘎吱作響地擺入橫樑並牢牢縛住——鐘如今可被從容敲響。典籍師在鐘口找到降E的調音刻記，就在那隻並非燒熔、而是被青銅自內緩緩吞沒的手套之下；鐘緣刻著九個名字，第九個被劃去、由一隻與他筆跡驚人相似的手重刻。開鎖匠的銼刀一滑，鐘架震顫，擺盪的鐘舌擦傷了他；但那一瞬他看清了真相：橫樑上繫著一枚制音環，被壁爐餘溫軟化的蠟塞固定，已然半開。這座塔裡有什麼東西，今夜渴望一聲敲響。",
+      "image_path": "scenes/scene_02.webp"
+    },
+    {
+      "scene": 3,
+      "title": "Scene 3: The Shoals",
+      "title_zh": "第三幕：淺灘",
+      "location": "The Shoals beneath Grey Man's Cliff",
+      "location_zh": "灰岩崖下淺灘",
+      "narration": "A loophole stair takes you down the cliff's outside face to the wet black teeth of the shoals, where fog lies flat as milk and the sea has gone unnaturally still. Out of it drifts the ghost fleet — the supply ship Mercy and her sisters, sails hanging in rags, hulls dim with pale blue light — while on the rocks below stand drowned sailors in streaming sailcloth, facing the lighthouse, waiting. One of them turns its head and speaks in a voice like water over stones: \"The keeper owes us nine. Where is our keeper?\"",
+      "narration_zh": "一道窗孔石階沿崖壁外側向下，通往淺灘濕黑如齒的礁岩，霧平鋪如乳，海面異常寂靜。霧中漂來幽靈船隊——補給船「慈悲號」與她的姊妹船，帆破如襤褸，船身透著幽藍微光——而下方礁石上站著披掛濕透帆布的水手亡魂，全都面向燈塔，靜靜等待。其中一個轉過頭，以水過卵石般的聲音說道：「守燈人欠我們九條命。我們的守燈人在哪裡？」",
+      "image_prompt": "Painterly tabletop board-game illustration: a windswept black rock shoreline at night under heavy fog, a tall lighthouse looming behind with a dark lantern room, a spectral fleet of tall-masted ghost ships drifting through mist toward jagged shoals, drowned sailors in tattered sailcloth standing on wet rocks with pale blue glow, three adventurers on wet stone steps, cold teal and bone-white palette, mournful eerie mood, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Step down onto the narrow rock landing between the drowned sailors and the cliff stair, planting my boots firmly to block their advance while holding up Sister's brass key to challenge the speaker and hold the line.",
+          "stat": "might",
+          "used_item": "Sister's brass key",
+          "speech": "Stay up on the stair, both of you—Lockpick, you're already bleeding, so don't crowd the water's edge. I'll take the point. You want the keeper? She isn't here, and you're not climbing these rocks to take her place. I carry her brass key and I stand in her stead tonight. Tell us what nine you're owed, and stay back from the stair.",
+          "zh": "你們兩個留在階梯上——開鎖匠，你已經受傷了，別靠近水邊。我來擋在前面。你們要找守燈人？她不在這裡，你們也別想爬上礁石抓人頂替。我帶著她的黃銅鑰匙，今晚由我代她站在此處。說清楚你們被欠了哪九個，然後離階梯遠一點。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Consult the water-stained logbook aloud from the safety of the cliff stair to cross-examine the drowned speaker about the nine-name debt, the Mercy's wreck, and the keeper's pact.",
+          "stat": "mind",
+          "used_item": "Water-stained logbook (found)",
+          "speech": "Hold the line, Warden—do not trade blows with the tide! They're bound by a ledger of nine names, the same debt notched on the hatch and cut into the bell's rim. Speak to them, drowned mariners of the Mercy: we hold the keeper's logbook and know the true tally. Name the nine you claim, and tell us whether the keeper's own hand or another's bound the bell to this shoal!",
+          "zh": "守住陣線，守衛者——別跟潮水硬拚！他們受制於一份九個名字的帳冊，跟刻在活板門和鐘緣上的債一模一樣。回答我們吧，慈悲號的溺水船員們：我們手上有守燈人的日誌，也知曉真正的帳目。說出你們索討的九個名字，告訴我們究竟是守燈人親手還是另有他人，將銅鐘與這片暗礁綁在了一起！"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Slip quietly along the shadowed cliff ledge flanking the drowned sailors to inspect them for Lighthouse Trust seals, tokens, or physical tethers to the shoals, while chalking safe footholds for a quick retreat.",
+          "stat": "shadow",
+          "used_item": "Greased file and chalk",
+          "speech": "Don't worry, Warden, I've no intention of shaking hands with the tide—my fingers have had enough excitement tonight. While you hold the stair and the Archivist reads them their own ledger, I'm going to slip along the upper ledge. Dead men still carry pockets, seals, or chains, and I'd like to see what's really anchoring them to these rocks—plus mark us a dry way back up if the fog decides to climb.",
+          "zh": "放心吧，守衛者，我可沒打算跟潮水握手——我這雙手今晚受的罪已經夠多了。趁你守住階梯、典籍師幫他們對帳的時候，我沿著上方的岩架悄悄摸過去看看。死人身上照樣會藏著口袋、印章或鎖鏈，我想瞧瞧究竟是什麼把他們拴在這片暗礁上的——順便用粉筆標出一條乾爽的退路，免得待會兒濃霧順著台階爬上來。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 18,
+          "modifier": 3,
+          "total": 21,
+          "dc": 12,
+          "success": true,
+          "crit": null,
+          "reason": "Hold the rock landing against the drowned sailors' advance",
+          "reason_zh": "在礁岩登岸處擋住溺亡水手的進逼"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 18,
+          "modifier": 3,
+          "total": 21,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Cross-examine the drowned speaker with the logbook against the nine-name debt",
+          "reason_zh": "以日誌比對九名欠債，盤詰溺亡者的發言者"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 5,
+          "modifier": 3,
+          "total": 8,
+          "dc": 12,
+          "success": false,
+          "crit": null,
+          "reason": "Slip along the shadowed ledge and inspect the drowned for seals or tethers",
+          "reason_zh": "沿陰影岩台潛行，檢查亡魂身上的封印或繫鏈"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Lockpick",
+          "hp_delta": -2,
+          "hp_after": 5,
+          "note": "Cold water and a drowned grip wrench your bad ankle on the ledge.",
+          "note_zh": "陰冷海水與亡魂的握力扯傷你在岩台上的腳踝。"
+        }
+      ],
+      "outcome": "The chamber shifts with a metallic groan, opening the way deeper into the observatory.",
+      "outcome_zh": "廳堂伴隨金屬低鳴緩緩移開，通往星象台深處的道路就此敞開。",
+      "image_path": "scenes/scene_03.webp"
+    },
+    {
+      "scene": 4,
+      "title": "Scene 4: The Lantern Room",
+      "title_zh": "第四幕：燈室",
+      "location": "The Lantern Room, Grey Man's Light",
+      "location_zh": "灰人燈塔．燈室",
+      "narration": "The chain guides you up a final iron stair into the lantern room, where the great faceted lens stands dry and unlit and nine brass name-plates are inlaid in the floor, one conspicuously polished by a thumb. The bell waits behind it, clapper hung and ready, and the taut chain climbs through the boards and ends in a bronze coupling ring bolted beside the lens housing. Below the cliff, the drowned have begun to climb the stair, and the fog has brought their patience with it.",
+      "narration_zh": "鐵鍊引你們登上最後一道鐵梯，進入燈室：巨大的多面透鏡乾燥未燃，地板上嵌著九塊黃銅名牌，其中一塊被拇指摩挲得格外光亮。鐘在鏡後靜候，鐘舌已掛妥待擊；那條緊繃的鐵鍊自地板縫中穿出，末端扣在透鏡座旁的青銅接環上。崖下，溺亡者已開始攀登石階，而霧把牠們的耐性也一併帶了上來。",
+      "image_prompt": "Painterly tabletop board-game illustration: a circular lantern room atop a stone lighthouse, enormous faceted lens of stacked green glass, a bare bronze bell with rope-hung clapper behind it, nine brass name-plates inlaid in the floor, sea-fog pressing at the glazing, a taut humming chain climbing through a hatch in the floorboards, one sputtering storm lantern, cold teal and amber palette, tense and solemn, no text.",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Grip the tarred rope rigged to the bell's clapper, brace my boots against the floor, and haul back to deliver a clean, controlled strike directly onto the E-flat tuning mark.",
+          "stat": "might",
+          "used_item": "Tarred rope, 30 ft",
+          "speech": "They're on the stair, so we're out of time for guessing. Lockpick, you're hurt—stay clear of the stairwell and see what that bronze coupling ring releases. Archivist, read that polished name-plate and tell me if we're lighting the lens or breaking a chain. I'm taking the rope and striking the E-flat mark now. The keeper said she'd answer—let's hear her.",
+          "zh": "他們已經爬上階梯了，沒時間再猜了。開鎖匠，你受了傷——離樓梯口遠一點，去看看那個青銅連接環能解開什麼。典籍師，看看那塊被磨亮的名牌，告訴我我們該點亮透鏡還是弄斷鐵鍊。我現在就拉動繩索，敲響降E音記號。守燈人說過她會回應——那就讓她開口吧。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Inspect the polished ninth brass name-plate in the floor and use my pot of iron-gall ink and pen to amend or strike through the ninth salvager's bond inscription just as the E-flat note rings out.",
+          "stat": "mind",
+          "used_item": "Pot of iron-gall ink and pen",
+          "speech": "Wait one breath before you strike, Warden—the nine names aren't the drowned crew, they're the Mercy's salvagers who signed a Trust bond of silence, and the ninth name on the rim is mine! That's why the bell swallowed Elsbeth's hand when she bore my debt. Let me strike out or amend the ninth brass plate with iron-gall ink before the E-flat note seals the covenant, so the bell releases her and calls the fleet off instead of claiming another soul!",
+          "zh": "敲下去之前先等一息，守衛者——那九個名字不是溺斃的船員，而是當年洗劫慈悲號、簽下燈塔信託緘默契據的打撈者，而鐘緣上的第九個名字正是我！艾爾絲貝絲替我背負了這筆債，銅鐘才吞沒了她的手。趁降E調鐘聲響起、契據徹底封死之前，讓我用沒食子酸墨水改寫或劃除第九塊銅銘牌，好讓鐘聲釋放她並引開幽靈船隊，而不是再索取一條性命！"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Kneel beside the lens housing and use my skeleton keys to deftly pick and ease the locking pin on the bronze coupling ring, timing the release of the resonance anchor chain cleanly with the E-flat strike.",
+          "stat": "shadow",
+          "used_item": "Ring of skeleton keys",
+          "speech": "Funny—the Lighthouse Trust has a nasty habit of writing people's names onto their ledgers without asking. Do your ink-work, Archivist, and hold your swing a heartbeat, Warden. That chain is the resonance anchor; snap it sloppy and the whole tower goes sour. I'm going to coax the locking pin out of this bronze coupling ring so it slips free clean the instant E-flat rings true. And if it doesn't... well, I've got my eye on the lens gallery.",
+          "zh": "真巧——燈塔信託可真有把別人的名字隨便寫進帳冊裡的壞習慣。典籍師，快動你的墨水筆；守衛者，先穩住一拍再敲。這條鐵鍊是共鳴錨索，要是粗暴弄斷，整座塔的音準都會變調。我來把這個青銅耦合環的鎖銷安靜撥開，讓它在降E調響起的那一瞬間乾脆地脫扣。要是沒成……好吧，我已經盯好透鏡迴廊的退路了。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 5,
+          "modifier": 3,
+          "total": 8,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Haul the rope and deliver a clean controlled strike on the E-flat tuning mark",
+          "reason_zh": "猛拉繩索，將鐘舌準確擊中降E調音刻記"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 3,
+          "modifier": 3,
+          "total": 6,
+          "dc": 14,
+          "success": false,
+          "crit": null,
+          "reason": "Amend the ninth brass plate with iron-gall ink before the note seals the covenant",
+          "reason_zh": "在鐘聲定契前以鐵膽墨水改寫第九塊銅牌"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 1,
+          "modifier": 3,
+          "total": 4,
+          "dc": 14,
+          "success": false,
+          "crit": "fail",
+          "reason": "Pick the locking pin so the resonance anchor releases cleanly with the strike",
+          "reason_zh": "挑開鎖銷，使共鳴錨鏈與鐘聲同時乾淨鬆脫"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Warden",
+          "hp_delta": -4,
+          "hp_after": 10,
+          "note": "The rope snaps back and the clapper's edge catches you across the ribs.",
+          "note_zh": "繩索回彈，鐘舌邊緣橫掃你的肋骨。"
+        }
+      ],
+      "outcome": "Everything goes wrong at once. The Warden hauls short; the rope snaps taut and springs back, the clapper's edge taking him across the ribs. The Archivist's ink beads and rolls off a plate of bell-metal, cold as the bell's seam, its ninth name still re-cutting itself. The Lockpick's pick jams in fresh warm wax — the chain behind it has gone still, waiting to be pulled, not released. The bell groans and swings on its own, striking a low sour half-note that is not E-flat. The fog answers. Drowned sailors climb unhurried through the lantern-room hatch, their cold hands gentle, which is worse.",
+      "outcome_zh": "一切同時崩壞。守衛者猛拉失準，繩索回彈，鐘舌邊緣掃過他的肋骨。典籍師的墨水在銅牌上凝珠滾落；那牌底是寒如鐘縫的鐘銅，第九個名字正自行重刻。開鎖匠的挑針卡在溫熱新蠟中——鍊子靜止，等的不是鬆脫，而是被拉扯。鐘自行擺盪，敲出一記酸澀半音，那不是降E。霧應聲而至，溺亡水手從燈室活門從容爬入，冰冷的手卻溫柔得教人膽寒。",
+      "image_path": "scenes/scene_04.webp"
+    }
+  ],
+  "ending": "defeat"
+}

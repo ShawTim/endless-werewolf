@@ -23,7 +23,7 @@ import { exportReplay, needsChinese } from "../games/werewolf/src/replay-export.
 import type { PlayerProfile } from "../games/werewolf/src/rules.ts";
 import { ClassicWerewolf, type HuntOrder } from '../games/classic-werewolf/src/index.ts';
 import { LiarsDice, heuristicPolicy } from "../games/liars-dice/src/index.ts";
-import { TrpgAdventure, type AdventurerSpec } from "../games/trpg/src/index.ts";
+import { TrpgAdventure, type AdventurerSpec, type TrpgScenario } from "../games/trpg/src/index.ts";
 import { createCommandImageHook } from "../games/trpg/src/image-hook.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,7 +36,7 @@ const providerProfiles = existsSync(providersPath) ? readJson<Record<string, Pro
 function usage(): never {
   console.log(`Usage:
   npm run endless-werewolf -- probe
-  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--english-only | --inline-bilingual] [--image-cmd <cmd>] [--scenes N]
+  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--english-only | --inline-bilingual] [--image-cmd <cmd>] [--scenes N] [--scenario default|improvise|<file.json>] [--theme <prompt>]
   npm run endless-werewolf -- tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
   npm run endless-werewolf -- inspect <events.jsonl> [--seat <id|gm>]`);
   process.exit(0);
@@ -107,6 +107,8 @@ interface TrpgCastRow {
 interface TrpgCliOpts {
   imageCmd?: string;
   maxScenes?: number;
+  scenario?: "default" | "improvise" | TrpgScenario;
+  theme?: string;
   quiet?: boolean;
 }
 
@@ -148,6 +150,8 @@ function makeGameFactory(
         bilingual: config?.inlineBilingual,
         zhNames,
         adventurers,
+        scenario: trpgOpts?.scenario,
+        theme: trpgOpts?.theme,
         onSceneImage: trpgOpts?.imageCmd && gameDir
           ? createCommandImageHook(trpgOpts.imageCmd, gameDir, {
               onError: trpgOpts.quiet ? undefined : (msg) => console.error(`[trpg image] ${msg}`),
@@ -186,6 +190,8 @@ async function cmdRun(gameName: string, rest: string[]) {
       "live-acts": { type: "string" },
       "image-cmd": { type: "string" },
       scenes: { type: "string" },
+      scenario: { type: "string" },
+      theme: { type: "string" },
       "loose-replay": { type: "boolean", default: false },
       quiet: { type: "boolean", default: false },
     },
@@ -220,11 +226,26 @@ async function cmdRun(gameName: string, rest: string[]) {
   if (args["image-cmd"] !== undefined && gameName !== "trpg") {
     throw new Error("--image-cmd requires trpg");
   }
+  let scenarioOpt: "default" | "improvise" | TrpgScenario | undefined;
+  if (args.scenario !== undefined) {
+    if (gameName !== "trpg") throw new Error("--scenario requires trpg");
+    if (args.scenario === "default" || args.scenario === "improvise") scenarioOpt = args.scenario;
+    else {
+      const scenarioPath = resolve(args.scenario);
+      if (!existsSync(scenarioPath)) throw new Error(`scenario file not found: ${scenarioPath}`);
+      scenarioOpt = readJson<TrpgScenario>(scenarioPath);
+    }
+  }
+  if (args.theme !== undefined && gameName !== "trpg") {
+    throw new Error("--theme requires trpg");
+  }
   const order = args['first-hunt-order'];
   if (order !== undefined && (gameName !== 'classic-werewolf' || (order !== 'seat' && order !== 'shuffled'))) throw new Error('--first-hunt-order requires classic-werewolf and seat or shuffled');
   const factory = makeGameFactory(gameName, config, order, {
     imageCmd: args["image-cmd"],
     maxScenes,
+    scenario: scenarioOpt,
+    theme: args.theme,
     quiet: args.quiet,
   });
   const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 2 ** 31);

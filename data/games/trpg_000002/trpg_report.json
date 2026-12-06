@@ -1,0 +1,388 @@
+{
+  "adventure": {
+    "title": "The Chronometer of Ravencrest Viaduct",
+    "title_zh": "鴉峰高架橋的精密時計",
+    "premise": "Blizzard winds howl across the stone arches of Ravencrest Viaduct, where the snowbound clockwork express halted at midnight. Envoy Vance has vanished from his locked private sleeper car, leaving behind a ticking brass cipher-box and a snow-dusted window latch.",
+    "premise_zh": "暴風雪在鴉峰高架橋的石拱間呼嘯，大雪受困的發條特快車於午夜驟停。特使萬斯從上鎖的私人臥舖車廂中憑空消失，只留下一個滴答作響的黃銅密碼盒與沾滿雪花的窗閂。"
+  },
+  "gm": "The Chronicler",
+  "players": [
+    "The Chronicler",
+    "The Warden",
+    "The Archivist",
+    "The Lockpick"
+  ],
+  "models": {
+    "The Chronicler": "gemini-hydrogen",
+    "The Warden": "deepseek-v4-flash",
+    "The Archivist": "gemini-neon",
+    "The Lockpick": "deepseek-v4-flash"
+  },
+  "party_start": [
+    {
+      "name": "The Warden",
+      "hp": 14,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Heavy Railway Lantern",
+        "Iron Coupling Wrench"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 10,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Brass Magnifying Loupe",
+        "Encrypted Horology Ledger"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 11,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Spring-Steel Lockpicks",
+        "Grappling Hook & Silk Cord"
+      ]
+    }
+  ],
+  "party_end": [
+    {
+      "name": "The Warden",
+      "hp": 11,
+      "maxHp": 14,
+      "stats": {
+        "might": 3,
+        "mind": 0,
+        "shadow": 1
+      },
+      "items": [
+        "Heavy Railway Lantern",
+        "Iron Coupling Wrench",
+        "Aether Mainspring"
+      ]
+    },
+    {
+      "name": "The Archivist",
+      "hp": 8,
+      "maxHp": 10,
+      "stats": {
+        "might": -1,
+        "mind": 3,
+        "shadow": 1
+      },
+      "items": [
+        "Brass Magnifying Loupe",
+        "Encrypted Horology Ledger"
+      ]
+    },
+    {
+      "name": "The Lockpick",
+      "hp": 7,
+      "maxHp": 11,
+      "stats": {
+        "might": 0,
+        "mind": 1,
+        "shadow": 3
+      },
+      "items": [
+        "Spring-Steel Lockpicks",
+        "Grappling Hook & Silk Cord"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "title": "The Locked Compartment",
+      "title_zh": "反鎖的臥舖車廂",
+      "location": "Sleeper Car 4, Ravencrest Viaduct",
+      "location_zh": "鴉峰高架橋，第四號臥舖車廂",
+      "narration": "Sleeting gale rattles the frosted panes of Sleeper Car 4 as the halted express groans above the chasm. Inside the velvet-lined cabin, Envoy Vance's velvet cloak lies draped over a mahogany desk beside a ticking brass cipher-box and an uncapped crystal inkwell. Frost creeps across a slightly ajar window latch, while the heavy corridor door behind you stands bolted from the inside.",
+      "narration_zh": "雨夾雪的狂風拍打著第四號臥舖車廂結霜的窗玻璃，受困的發條特快車在深淵上方發出低沉呻吟。天鵝絨內襯的車廂內，萬斯特使的絲絨披風搭在桃花心木書桌上，一旁放著滴答作響的黃銅密碼盒與敞開的水晶墨水瓶。寒霜正沿著微開的窗閂蔓延，而你們身後沉重的走廊車門竟從內部緊緊拴住。",
+      "image_prompt": "Painterly tabletop RPG illustration of a luxurious snowbound Victorian clockwork train sleeper compartment at night, velvet upholstery, mahogany desk with a ticking brass cipher box and crystal inkwell, frosted window slightly ajar with blizzard snow outside, moody lantern light, rich textures, no text",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Raise the lantern and search the sleeper car: check under the bunk and behind the curtain, test the ajar window latch for fresh marks, and note the ticking cipher-box without touching it.",
+          "stat": "mind",
+          "used_item": "Heavy Railway Lantern",
+          "speech": "Hold together. Door's bolted from inside, window's ajar, and Vance is gone — that leaves a short list of ways out. I'll check the bunk and the window frame for fresh marks before anyone lays hands on that ticking box. Watch your feet, listen for the ticking to change.",
+          "zh": "大家穩住。門從裡面上了閂，窗卻半開，而萬斯不見了——能走的路沒幾條。我先照床鋪與窗框，看有沒有新留下的痕跡，在那只滴答作響的匣子被誰碰過之前，誰都別動手。腳下留神，聽那滴答聲有沒有變。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Use the Brass Magnifying Loupe to inspect the cipher-box's exterior inscriptions, dials, and gear-patterns without touching it, and check around the uncapped inkwell for notes or fresh ink.",
+          "stat": "mind",
+          "used_item": "Brass Magnifying Loupe",
+          "speech": "Sound caution, Warden. Don't force anything—precision brasswork punishes impatience. While you check the window, I'll examine the cipher-box's exterior markings and gearwork through my loupe without disturbing the mechanism, and see if the uncapped inkwell left anything on the desk.",
+          "zh": "說得謹慎，守衛者。別硬來——精密的黃銅機關最忌諱心急。你檢查窗戶的同時，我會用放大鏡仔細檢視密碼盒外部的銘文與齒輪結構，絕不驚動機關，順便看看桌上那瓶沒蓋好的墨水旁是否留有字跡。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Quietly check Vance's cloak pockets and the floor seams under the desk for fallen contents or a hidden hatch/pressure plate, keeping an eye on the corridor bolt.",
+          "stat": "shadow",
+          "used_item": "Spring-Steel Lockpicks",
+          "speech": "«Mind the inkwell — spilled ink hides a scrap of paper like snow hides a tripwire.» While you two court that box, I'll do what I'm paid for: pockets and pressure plates. Vance's cloak is a coat with holes in it, and I want to know what fell out. Warden, tell me if that latch was ajar from outside or in — that's the whole question of who left. Archivist, if the ticking changes pitch at your loupe, say so plain. And everyone keep one hand near a way out — nothing in this car stays shut forever, including doors we bolted ourselves.",
+          "zh": "「留神那墨水瓶——灑出來的墨水藏紙片，就像雪藏絆線。」你們兩個去伺候那只箱子，我做我拿錢該做的事：口袋和壓力板。范斯的斗篷不過是件有洞的衣裳，我想知道掉了什麼出來。守衛者，告訴我那窗閂是從外側還是內側鬆開的——這就是「誰離開」的全部答案。典籍師，若滴答聲在你鏡下變了調，就直說。各位，手都離一條出路近些——這車廂裡沒有東西能永遠鎖著，包括我們自己閂上的門。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "mind",
+          "d20": 6,
+          "modifier": 0,
+          "total": 6,
+          "dc": 11,
+          "success": false,
+          "crit": null,
+          "reason": "Inspect the ajar window latch, bunk, and corridor door bolt for signs of forced entry or staging.",
+          "reason_zh": "檢查微開的窗閂、臥舖與走廊門栓，尋找強行闖入或偽造現場的痕跡。"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 1,
+          "modifier": 3,
+          "total": 4,
+          "dc": 13,
+          "success": false,
+          "crit": "fail",
+          "reason": "Examine the brass cipher-box gears and the uncapped inkwell through the magnifying loupe.",
+          "reason_zh": "透過放大鏡檢視黃銅密碼盒的齒輪構造與敞開的水晶墨水瓶。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 9,
+          "modifier": 3,
+          "total": 12,
+          "dc": 12,
+          "success": true,
+          "crit": null,
+          "reason": "Search Vance's cloak pockets and check the desk seams for traps or hidden compartments.",
+          "reason_zh": "搜查萬斯披風的口袋並檢查書桌縫隙是否有機關或暗格。"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Archivist",
+          "hp_delta": -2,
+          "hp_after": 8,
+          "note": "Pricked by a spring-loaded poison needle hidden in the crystal inkwell rim while leaning close with the loupe.",
+          "note_zh": "湊近用放大鏡檢視時，遭水晶墨水瓶邊緣隱藏的彈簧毒針刺傷。"
+        }
+      ],
+      "outcome": "The Warden's lantern light reveals no clear tracks on the frosted sill before a sharp click snaps across the cabin: leaning close over the inkwell, The Archivist triggers a hair-thin spring needle and takes 2 poison damage, though the cipher-box's ticking escapement clearly points toward the front locomotive. Meanwhile, The Lockpick's nimble fingers lift a silk thread trick from the bolted door and pull a locomotive catwalk pass from Vance's cloak—proving the envoy staged his own disappearance and headed forward into the blizzard.",
+      "outcome_zh": "守衛者的提燈尚未在結霜的窗台照出明確足跡，車廂內便響起一聲清脆機括聲：典籍師俯身檢視墨水瓶時觸發了細如髮絲的彈簧毒針，受到2點毒素傷害，但密碼盒的擒縱輪顯然指向前方的火車頭。與此同時，開鎖匠靈巧地識破了門栓上的絲線機關，並從萬斯的披風內襯摸出一張通往火車頭核心層走道的通行證——證明特使自導自演了失蹤，正頂著暴風雪朝車頭前進。",
+      "image_path": "scenes/scene_01.webp"
+    },
+    {
+      "scene": 2,
+      "title": "The Wind-Lashed Catwalk",
+      "title_zh": "狂風肆虐的車側走道",
+      "location": "Observation Lounge & Undercarriage Catwalk",
+      "location_zh": "觀景車廂與車底走道",
+      "narration": "Passing through the shattered Observation Lounge, you step out onto an ice-crusted iron catwalk clinging to the train's flank above the roaring abyss of Ravencrest Viaduct. Gale-force gusts whip stinging snow across the narrow railing, where a discarded conductor's heavy wool coat lies snagged on a frozen coupling beside a locked maintenance bulkhead. Ahead, rhythmic metallic clangs echo from the Clockwork Locomotive Core against the howling wind.",
+      "narration_zh": "穿過玻璃碎裂的觀景車廂後，你們踏上緊貼車身外側、結滿厚冰的鐵製走道，腳下便是鴉峰高架橋咆哮的深淵。狂風捲著刺骨雪片抽打著狹窄扶手，一件被遺棄的列車長厚呢大衣掛在結霜的連桿旁，緊鄰著一扇上鎖的維修艙門。前方發條火車頭核心層傳來規律的金屬撞擊聲，在呼嘯風聲中格外清晰。",
+      "image_prompt": "Painterly tabletop RPG illustration of adventurers crossing a narrow snow-crusted iron catwalk along the side of a steampunk clockwork train suspended over a snowy alpine stone viaduct chasm at night, howling blizzard, discarded conductor coat on railing, warm lantern light against icy blue shadows, no text",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Lead forward along the ice-crusted catwalk toward the locomotive, hugging the windward rail with lantern raised; pause at the snagged wool coat and frozen coupling to read which way Vance climbed, dropped or torn.",
+          "stat": "might",
+          "used_item": "Heavy Railway Lantern",
+          "speech": "Archivist, keep that hand wrapped and stay behind me — poison makes the knees weak, and this wind doesn't forgive a stumble. No tracks on the sill, but the box's ticking and the Lockpick's silk thread both point one way: forward. So we go forward. The coat on that coupling will tell us whether Vance dropped it going up or coming back. Lantern forward, one hand on the rail, don't crowd the edge.",
+          "zh": "典籍師，把手裹好，走在我後面——中了毒腿會軟，這風可不饒人一跤。窗台沒有清楚腳印，但匣子的滴答聲和開鎖匠挑出的絲線都指一個方向：往前。那我們就往前。掛在車鉤上的那件大衣會告訴我們，萬斯是往上爬時掉的，還是回來時落的。燈往前照，一手扶欄杆，別擠到邊上去。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Brace behind the Warden, cross-reference the rhythmic clangs from the locomotive core and the locked maintenance bulkhead's markings against my Encrypted Horology Ledger to deduce Vance's tampering and locate a bypass.",
+          "stat": "mind",
+          "used_item": "Encrypted Horology Ledger",
+          "speech": "I'll manage, Warden—the sting is dulling, and my head is clear enough. That escapement back in the cabin was tuned to the locomotive's midnight timetable, and listen to those clangs ahead: that's no loose rail, that's someone tampering with the drive-train's timing. While you check the coat, I'll compare the bulkhead's markings and that rhythm against my ledger to see what Vance is resetting—and whether there's a safer way through that hatch.",
+          "zh": "我撐得住，守衛者——刺痛正在減輕，腦袋還算清醒。剛才車廂裡的擒縱輪對準了機車的午夜時刻表，而且聽聽前方的金屬敲擊聲：那不是鐵軌鬆動，而是有人在動手腳、調整傳動系統的節拍。你檢查大衣的時候，我來拿手冊比對艙門上的標記和那陣節奏，看看萬斯正在重設什麼，以及這道維修艙門有沒有更安全的方式能打開。"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Check the bulkhead's hinges and hinge pins for a bypass first, then pick the maintenance bulkhead lock with the spring-steel picks, braced against the wind.",
+          "stat": "shadow",
+          "used_item": "Spring-Steel Lockpicks",
+          "speech": "«A locked bulkhead and a man who rigged his own door — of course he came through here.» But first, something you should hear from me rather than from the brake-shoes: rail-crew word has it these brakes are rigged to fail at one o'clock. I can't swear to it — but if that clockwork ahead is being retimed, a stranded train becomes a runaway, and the viaduct has a very long drop. So we don't linger, we don't split up. Archivist, keep tapping that ledger — I want to know what one o'clock means in that mechanism. Meantime, this hatch. Hinges before picks; a man in a hurry forgets the hinge side.",
+          "zh": "「一道上了鎖的隔艙門，一個自己把門閂上的人——他當然走過這裡。」但有件事，我寧可我來說，不願你從閘瓦那兒聽來：鐵路工之間有話，這煞車被動了手腳，一點鐘會失靈。我不敢發誓——但若前方那套鐘錶機構正被重新調時，困住的列車就成了脫韁的車，而這高架橋有著很長的下墜。所以不久留、不分頭。典籍師，繼續翻帳冊——我想在一點鐘到來前，知道那機構裡一點鐘是什麼意思。眼下，這道艙門：先看鉸鏈再看鎖，趕路的人總忘了鉸鏈那頭。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 5,
+          "modifier": 3,
+          "total": 8,
+          "dc": 12,
+          "success": false,
+          "crit": null,
+          "reason": "Advance across the ice-crusted catwalk against gale-force winds and inspect the snagged conductor's coat on the coupling.",
+          "reason_zh": "頂著狂風跨越結冰的車側走道，並檢視掛在連桿上的列車長大衣。"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 19,
+          "modifier": 3,
+          "total": 22,
+          "dc": 12,
+          "success": true,
+          "crit": null,
+          "reason": "Cross-reference the rhythmic metallic clangs and bulkhead markings with the Encrypted Horology Ledger.",
+          "reason_zh": "將傳來的規律金屬撞擊聲與艙門標記對照加密鐘錶學手冊。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 1,
+          "modifier": 3,
+          "total": 4,
+          "dc": 13,
+          "success": false,
+          "crit": "fail",
+          "reason": "Brace against the wind on the icy catwalk to bypass or pick the locked maintenance bulkhead.",
+          "reason_zh": "在結冰走道上頂著強風拆解或撬開上鎖的維修艙門。"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Warden",
+          "hp_delta": -3,
+          "hp_after": 11,
+          "note": "Slipped on black ice in a sudden crosswind on the catwalk, slamming shoulder against the iron railing.",
+          "note_zh": "在走道上遭遇突如其來的側風與黑冰滑倒，肩膀重重撞上鐵扶手。"
+        },
+        {
+          "player": "The Lockpick",
+          "hp_delta": -2,
+          "hp_after": 9,
+          "add_item": "Locomotive Maintenance Key",
+          "note": "Frostbitten fingers slipped on the frozen bulkhead latch, bruising knuckles, though grabbing the snagged coat yielded a brass maintenance key.",
+          "note_zh": "凍僵的手指在結冰艙門閂上打滑挫傷指節，但抓住掛著的大衣時摸出了一把黃銅維修鑰匙。"
+        }
+      ],
+      "outcome": "A savage crosswind slams The Warden against the ice-slicked iron railing for 3 damage, while The Lockpick's numbed fingers slip on the frozen bulkhead latch for 2 frost-and-bruise damage before snatching a brass maintenance key from the snagged conductor's coat. Above the gale, The Archivist deciphers the metallic clangs against the horology ledger—confirming that someone is wedging open the Aether Mainspring housing inside the locomotive core—and unlocks the bulkhead with the recovered key so the battered party can press inside.",
+      "outcome_zh": "猛烈的側風將守衛者狠狠甩向結冰的鐵扶手，造成3點傷害；開鎖匠凍僵的手指在結霜的艙門閂上打滑，受到2點凍挫傷，卻在抓住掛著的列車長大衣時摸出了一把黃銅維修鑰匙。在狂風怒吼中，典籍師對照鐘錶學手冊辨識出金屬撞擊聲正是有人在火車頭核心層撬開以太主發條外殼，隨即用尋獲的鑰匙打開艙門，讓負傷的一行人得以闖入內部。",
+      "image_path": "scenes/scene_02.webp"
+    },
+    {
+      "scene": 3,
+      "title": "The Runaway Mainspring",
+      "title_zh": "失控的以太主發條",
+      "location": "Clockwork Locomotive Core",
+      "location_zh": "發條火車頭核心層",
+      "narration": "Inside the sweltering Clockwork Locomotive Core, towering brass flywheels thunder beneath hissing copper steam pipes, bathing the chamber in amber furnace glow. At the central housing, Envoy Vance—clad in grease-stained woolens—wrenches free a pulsing sapphire-lit cylinder, the Aether Mainspring, as a pressure gauge screams past red toward 1:00 AM. Spotting you through the steam, Vance kicks open a floor hatch leading down to the viaduct's undercarriage gondola while pressurized valves shriek on the verge of bursting.",
+      "narration_zh": "悶熱的發條火車頭核心層內，巨大的黃銅飛輪在嘶嘶作響的銅製蒸氣管下轟鳴，爐火將整座艙室映照得一片琥珀通紅。中央機殼旁，身著沾滿油污毛衣的萬斯特使正猛力撬出一具閃耀藍寶石微光的圓筒——以太主發條，一旁的壓力錶指針尖嘯著衝過紅線逼近凌晨一點。透過蒸氣瞥見你們的身影，萬斯一腳踢開通往高架橋底懸吊纜車的地板艙蓋，四周高壓氣閥則在爆裂邊緣發出刺耳尖鳴。",
+      "image_prompt": "Painterly tabletop RPG illustration of a cavernous Victorian steampunk clockwork locomotive engine room with giant spinning brass gears, glowing amber furnace light, hissing steam pipes, a treacherous diplomat holding a glowing blue cylindrical Aether Mainspring near an open floor hatch, dramatic tension, rich textures, no text",
+      "actions": [
+        {
+          "speaker": "The Warden",
+          "intent": "Charge the sweltering core, jam the Iron Coupling Wrench through the floor hatch hinge, then grab Vance's wrench-arm and haul him back from the housing alive.",
+          "stat": "might",
+          "used_item": "Iron Coupling Wrench",
+          "speech": "Vance! Put the spring down and step back from that hatch — I'm paid to bring you in breathing, and I'd rather do it easy. Lockpick, that hatch is yours the moment he's clear; Archivist, talk to me about that gauge before it bursts. Nobody dies in this carriage, Vance. You least of all.",
+          "zh": "萬斯！把彈簧放下，從那艙口退開——我受僱是把活著的你帶回去，我寧願省事。開鎖匠，他一讓開那艙口就交給你了；典籍師，那壓力錶在看到爆之前跟我說清楚。這節車廂裡誰都不許死，萬斯，你最不行。"
+        },
+        {
+          "speaker": "The Archivist",
+          "intent": "Consult the Encrypted Horology Ledger to bleed the shrieking steam relief valves in the proper sequence and re-couple the pneumatic brake regulator before the 1:00 AM trigger.",
+          "stat": "mind",
+          "used_item": "Encrypted Horology Ledger",
+          "speech": "He's decoupled the pneumatic brake regulator to fail at one o'clock, Warden—and that's my mentor's stolen escapement design, isn't it, 'Pendulum'? You're not wrecking this train to cover your escape! Hold him off the hatch; I'll use my ledger's pressure tables to vent the relief valves in sequence and re-engage the brake regulator before the gauge blows!",
+          "zh": "守衛者，他把氣壓煞車調節器拆開，設定在一點整失效——而且那是偷走我導師藍圖的擒縱設計，沒錯吧，「鐘擺」？休想毀掉這列火車來掩護你逃跑！攔住他別讓他進艙門，我照手冊裡的壓力表依序開啟洩壓閥，在壓力錶爆裂前重新接上煞車調節器！"
+        },
+        {
+          "speaker": "The Lockpick",
+          "intent": "Slap the floor hatch shut before Vance can drop through, jam the maintenance key in its lock from above so it stays sealed, then go for his coat pocket.",
+          "stat": "shadow",
+          "used_item": "Locomotive Maintenance Key",
+          "speech": "«Hatch stays shut. Nobody's going down a ladder into the dark while a gauge screams — that's how you lose a man and a train in the same minute.» Warden, hold his wrench-arm high; a man with a spring in his fist doesn't care what he breaks. Archivist, bleed those valves — you get the brakes, I keep the floor. And Vance: drop the cylinder or keep it, but either way we're having a short, honest talk about your pockets. My client was very specific about the seal, and my client was right about the brakes — so forgive me for trusting them over you.",
+          "zh": "「艙門留著關上。壓力錶在尖叫的時候，沒人該爬下梯子進黑裡去——那是同一分鐘裡丟掉一個人加一列車的辦法。」守衛者，把他的手抓住舉高；手握彈簧的人不在乎砸壞什麼。典籍師，放那些閥門的氣——你管煞車，我守地板。至於范斯：圓筒要丟要留隨你，但你我得有一場簡短誠實的談話，談你口袋裡的東西。我的委託人在圖章上說得很明確，煞車這件事他也說對了——所以原諒我信他而不信你。"
+        }
+      ],
+      "rolls": [
+        {
+          "player": "The Warden",
+          "stat": "might",
+          "d20": 14,
+          "modifier": 3,
+          "total": 17,
+          "dc": 13,
+          "success": true,
+          "crit": null,
+          "reason": "Charge through the steam, jam the floor hatch hinge with the Iron Coupling Wrench, and grapple Vance alive.",
+          "reason_zh": "衝過蒸氣用鐵製連桿扳手卡住地板艙蓋鉸鏈，並生擒萬斯。"
+        },
+        {
+          "player": "The Archivist",
+          "stat": "mind",
+          "d20": 16,
+          "modifier": 3,
+          "total": 19,
+          "dc": 14,
+          "success": true,
+          "crit": null,
+          "reason": "Use the Encrypted Horology Ledger to sequence the steam relief valves and re-engage the pneumatic brake regulator.",
+          "reason_zh": "依據加密鐘錶學手冊依序排空洩壓閥並重新接合氣動煞車調節器。"
+        },
+        {
+          "player": "The Lockpick",
+          "stat": "shadow",
+          "d20": 4,
+          "modifier": 3,
+          "total": 7,
+          "dc": 13,
+          "success": false,
+          "crit": null,
+          "reason": "Slam the floor hatch shut, jam the maintenance key in the lock, and pickpocket Vance's coat pocket.",
+          "reason_zh": "甩上地板艙蓋並用維修鑰匙卡死鎖孔，同時摸走萬斯大衣口袋裡的物品。"
+        }
+      ],
+      "state_changes": [
+        {
+          "player": "The Warden",
+          "hp_delta": 0,
+          "hp_after": 11,
+          "add_item": "Aether Mainspring",
+          "note": "Wrestled the glowing Aether Mainspring out of Vance's grasp while pinning him alive.",
+          "note_zh": "在生擒萬斯的同時，從他手中奪下閃耀微光的以太主發條。"
+        },
+        {
+          "player": "The Lockpick",
+          "hp_delta": -2,
+          "hp_after": 7,
+          "remove_item": "Locomotive Maintenance Key",
+          "note": "Scalded by a sudden steam burst while lunging for Vance's pocket as the maintenance key snapped in the hatch lock.",
+          "note_zh": "撲向萬斯口袋時遭突發蒸氣噴濺燙傷，維修鑰匙也斷在艙蓋鎖孔裡。"
+        }
+      ],
+      "outcome": "Charging through blinding steam, The Warden jams the coupling wrench through the hatch hinge, wrenches the glowing Aether Mainspring from Vance's grasp, and pins the treacherous envoy alive. Simultaneously, The Archivist vents the shrieking valves in flawless sequence to re-engage the pneumatic brake regulator just before 1:00 AM, though The Lockpick takes 2 scalding steam damage while snapping the maintenance key in the hatch lock. With the mainspring secured, the brakes saved, and Vance apprehended before he can drop the gondola, the mystery of Ravencrest Viaduct ends in triumph.",
+      "outcome_zh": "守衛者衝破濃密蒸氣，用連桿扳手卡住艙蓋鉸鏈，從萬斯手中奪下閃耀的以太主發條並將這名背叛的特使生擒。同一時間，典籍師依序精準排空尖嘯的洩壓閥，趕在凌晨一點前重新接合氣動煞車調節器；開鎖匠則在把維修鑰匙折斷於艙蓋鎖孔時遭突發蒸氣燙傷，受到2點傷害。隨著以太主發條奪回、列車煞車化險為夷，且萬斯在降下懸吊纜車前落網，鴉峰高架橋的謎案迎來了圓滿勝利。",
+      "image_path": "scenes/scene_03.webp"
+    }
+  ],
+  "ending": "victory"
+}

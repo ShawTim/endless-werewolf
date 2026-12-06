@@ -353,7 +353,8 @@ function buildTrpgSteps(report, base) {
 function chapterTitle(step) {
   if (step.kind === 'result') return tr('結局', 'Finale');
   if (step.kind.startsWith('trpg-')) {
-    const t = step.title ? ` · ${step.title}` : '';
+    const clean = (step.title || '').replace(/^(?:Scene\s+\d+|第[一二三四五六七八\d]+幕)\s*[:：·—-]\s*/i, '');
+    const t = clean ? ` · ${clean}` : '';
     return tr(`場景 ${step.scene}${t}`, `Scene ${step.scene}${t}`);
   }
   if (step.kind === 'ballot') return tr(`第 ${step.day} 日 · 投票`, `Day ${step.day} · Vote`);

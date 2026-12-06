@@ -158,9 +158,13 @@ python3 scripts/build_pages.py --games-dir /tmp/archive --site-dir /tmp/site
 python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 ```
 
-### TRPG Pluggable Image-Generation Hook (`--image-cmd`)
+### TRPG Scenarios (`--scenario`) & Pluggable Image Hook (`--image-cmd`)
 
-`games/trpg` stays decoupled from any specific image vendor. Pass `--image-cmd "<command>"` to invoke any local script or API wrapper whenever the AI Game Master frames a new scene:
+- **Three scenario modes**:
+  - `--scenario default` — built-in *The Sunken Observatory* dossier & hooks
+  - `--scenario improvise [--theme "..."]` — in a private `prep` phase before Scene 1, the AI GM invents a brand-new original mystery, GM-only secret dossier, and seat-private personal hooks + gear (verified zero-leak via `findLeaks()`)
+  - `--scenario ./my-scenario.json` — plug in any custom scenario JSON (`title`, `title_zh`, `premise`, `premise_zh`, `gm_dossier`, optional `hooks` & `items`)
+- **Pluggable image-generation hook (`--image-cmd`)**: `games/trpg` stays decoupled from any specific image vendor. Pass `--image-cmd "<command>"` to invoke any local script or API wrapper whenever the AI Game Master frames a new scene:
 
 - **stdin** ← JSON `{ scene, title, location, prompt, outPath, scenesDir, aspect: "16:9" }`
 - **stdout** → optional JSON `{ "path": "scenes/scene_01.webp" }` (or write directly to `outPath` / `scenes/scene_NN.<webp|png|jpg|svg>`). Paths outside `<gameDir>/scenes/` are rejected automatically, and generator errors never crash the live session.

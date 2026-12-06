@@ -80,11 +80,25 @@ export interface TrpgReport {
   ending: Ending;
 }
 
+export interface TrpgScenario {
+  title: string;
+  title_zh: string;
+  premise: string;
+  premise_zh: string;
+  gm_dossier: string;
+  /** Optional per-adventurer private hook overrides keyed by seat name (e.g. "The Warden"). */
+  hooks?: Partial<Record<string, string>>;
+  /** Optional per-adventurer starting item overrides keyed by seat name. */
+  items?: Partial<Record<string, string[]>>;
+}
+
 export interface TrpgOptions {
   maxScenes?: number;
   bilingual?: boolean;
   zhNames?: Record<string, string>;
   adventurers?: Partial<Record<string, Omit<AdventurerSpec, "name">>>;
+  scenario?: "default" | "improvise" | TrpgScenario;
+  theme?: string;
   onSceneImage?: SceneImageHook;
 }
 
@@ -95,13 +109,25 @@ export const ADVENTURE = {
   premise_zh: "三位冒險者趁漲潮封頂前潛入半淹的潮汐星象台，尋找失蹤天文學家藏匿的封印星象日誌。",
 };
 
-export const RULES = `Tabletop RPG (The Sunken Observatory): Seat 1 is the Game Master (GM) who frames each scene, calls deterministic d20 skill checks (might, mind, or shadow vs DC 5-20), whispers private discoveries to individual players, adjusts HP/items, and concludes scenes. The other seats are adventurers with HP, three stat modifiers (might, mind, shadow), inventory items, and private personal hooks. Every dice roll is rolled by the table rules engine, never invented. Adventurers can only use items currently in their inventory. If all adventurers drop to 0 HP the expedition fails.`;
+export const RULES = `Tabletop RPG: Seat 1 is the Game Master (GM) who frames each scene, calls deterministic d20 skill checks (might, mind, or shadow vs DC 5-20), whispers private discoveries to individual players, adjusts HP/items, and concludes scenes. The other seats are adventurers with HP, three stat modifiers (might, mind, shadow), inventory items, and private personal hooks. Every dice roll is rolled by the table rules engine, never invented. Adventurers can only use items currently in their inventory. If all adventurers drop to 0 HP the expedition fails.`;
 
 const GM_SECRET_DOSSIER = `GM PRIVATE DOSSIER (never read verbatim to players; reveal through play and whispers):
 - Location 1: The Flooded Entry Stair. A loose bronze gear jams the tide-gate (might DC 13 to pry, or shadow DC 12 to pick the clutch).
 - Location 2: The Orrery Hall. The chief astronomer hid the Brass Astrolabe Key inside the hollow brass moon-sphere (mind DC 13 to decode the star plaque; whispering the exact lunar phase "waning gibbous" to the checker).
 - Location 3: The Tidal Vault. A saltwater pressure trap guards the Sealed Logbook (shadow DC 14 to disarm, or mind DC 13 to set the lunar dial to waning gibbous; failing costs 3-5 HP from a freezing surge).
 - Climax: Escaping with the Sealed Logbook before the skylight slams shut counts as "victory".`;
+
+export const DEFAULT_SCENARIO: TrpgScenario = {
+  ...ADVENTURE,
+  gm_dossier: GM_SECRET_DOSSIER,
+};
+
+const IMPROVISE_SEEDS = [
+  "A snowbound alpine clockwork express train halted on a stone viaduct at midnight after its diplomat courier vanishes from a locked sleeper car.",
+  "A crumbling subterranean amber-and-glass archive beneath a desert citadel where a stolen treaty seal is ticking toward incineration.",
+  "A fog-shrouded cliffside lighthouse powered by an ancient resonant bell whose keeper disappeared moments before a ghost fleet approaches the shoals.",
+  "A sunken Venetian glassworks masquerade where the master alchemist's ledger was swapped inside a flooded canal vault before dawn.",
+];
 
 const DEFAULT_SPECS: Omit<AdventurerSpec, "name">[] = [
   { maxHp: 14, stats: { might: 3, mind: 0, shadow: 1 }, items: ["Brass Lantern", "Iron Crowbar"], secret: "You guarded the missing astronomer and know a brass key is hidden inside the dome." },
@@ -143,10 +169,32 @@ export class TrpgAdventure implements Game<TrpgReport> {
   private gmId = "";
   private partyIds: string[] = [];
   private party = new Map<string, PartyMemberState>();
+  private activeAdventure = { ...ADVENTURE };
   private readonly options: TrpgOptions;
 
   constructor(options: TrpgOptions = {}) {
     this.options = options;
+  }
+
+  private isImprovised(): boolean {
+    return this.options.scenario === "improvise";
+  }
+
+  private resolvedScenario(): TrpgScenario {
+    const sc = this.options.scenario;
+    if (sc && typeof sc === "object") return sc;
+    return DEFAULT_SCENARIO;
+  }
+
+  private formatCharacterCard(name: string, member: PartyMemberState, secret?: string): string {
+    const lines = [
+      `Character: ${name}`,
+      `HP: ${member.hp}/${member.maxHp}`,
+      `Stats: might ${member.stats.might >= 0 ? "+" : ""}${member.stats.might}, mind ${member.stats.mind >= 0 ? "+" : ""}${member.stats.mind}, shadow ${member.stats.shadow >= 0 ? "+" : ""}${member.stats.shadow}`,
+      `Inventory: ${member.items.join(", ")}`,
+    ];
+    if (secret) lines.push(`Private Hook (keep secret unless you choose to reveal it): ${secret}`);
+    return lines.join("\n");
   }
 
   private zhNameGuide(): string {
@@ -163,29 +211,51 @@ export class TrpgAdventure implements Game<TrpgReport> {
     this.gmId = table.ids[0];
     this.partyIds = table.ids.slice(1);
     this.party.clear();
-
     table.workspace(this.gmId).mount("rules.md", RULES);
-    table.workspace(this.gmId).mount("scenario.md", GM_SECRET_DOSSIER);
-    table.tell(this.gmId, `You are the Game Master (${table.name(this.gmId)}). ${GM_SECRET_DOSSIER}`);
+
+    if (this.isImprovised()) {
+      this.activeAdventure = { ...ADVENTURE };
+      this.partyIds.forEach((id, idx) => {
+        const name = table.name(id);
+        const spec = this.options.adventurers?.[name] ?? DEFAULT_SPECS[idx % DEFAULT_SPECS.length];
+        const member: PartyMemberState = {
+          name,
+          hp: spec.maxHp,
+          maxHp: spec.maxHp,
+          stats: { ...spec.stats },
+          items: [...spec.items],
+        };
+        this.party.set(id, member);
+        table.workspace(id).mount("rules.md", RULES);
+      });
+      table.tell(this.gmId, `You are the Game Master (${table.name(this.gmId)}). In the opening prep step you will invent an original tabletop mystery scenario, secret dossier, and seat-private personal hooks for the party.`);
+      return;
+    }
+
+    const sc = this.resolvedScenario();
+    this.activeAdventure = {
+      title: sc.title,
+      title_zh: sc.title_zh,
+      premise: sc.premise,
+      premise_zh: sc.premise_zh,
+    };
+    table.workspace(this.gmId).mount("scenario.md", sc.gm_dossier);
+    table.tell(this.gmId, `You are the Game Master (${table.name(this.gmId)}). ${sc.gm_dossier}`);
 
     this.partyIds.forEach((id, idx) => {
       const name = table.name(id);
       const spec = this.options.adventurers?.[name] ?? DEFAULT_SPECS[idx % DEFAULT_SPECS.length];
+      const overrideItems = sc.items?.[name];
       const member: PartyMemberState = {
         name,
         hp: spec.maxHp,
         maxHp: spec.maxHp,
         stats: { ...spec.stats },
-        items: [...spec.items],
+        items: overrideItems?.length ? [...overrideItems] : [...spec.items],
       };
       this.party.set(id, member);
-      const card = [
-        `Character: ${name}`,
-        `HP: ${member.hp}/${member.maxHp}`,
-        `Stats: might ${member.stats.might >= 0 ? "+" : ""}${member.stats.might}, mind ${member.stats.mind >= 0 ? "+" : ""}${member.stats.mind}, shadow ${member.stats.shadow >= 0 ? "+" : ""}${member.stats.shadow}`,
-        `Inventory: ${member.items.join(", ")}`,
-        `Private Hook (keep secret unless you choose to reveal it): ${spec.secret}`,
-      ].join("\n");
+      const secret = sc.hooks?.[name] ?? spec.secret;
+      const card = this.formatCharacterCard(name, member, secret);
       table.workspace(id).mount("rules.md", RULES);
       table.workspace(id).mount("character.md", card);
       table.tell(id, card);
@@ -197,10 +267,11 @@ export class TrpgAdventure implements Game<TrpgReport> {
     const bilingualNote = this.options.bilingual
       ? ` Provide paired English and written Traditional Chinese for public narration/dialogue in the same tool call; only English is relayed to other seats.${this.zhNameGuide()}`
       : " Use concise, vivid English for public narration and dialogue.";
+    const settingNote = this.isImprovised() ? "an original tabletop RPG mystery" : `"${this.activeAdventure.title}"`;
     if (isGm) {
-      return `You are ${seat.name}, the Game Master for "${ADVENTURE.title}". ${RULES} Frame scenes crisply, call fair d20 checks via roll_check (never invent dice numbers), whisper private discoveries to specific players when earned, and advance the mystery toward a decisive conclusion.${bilingualNote}`;
+      return `You are ${seat.name}, the Game Master for ${settingNote}. ${RULES} Frame scenes crisply, call fair d20 checks via roll_check (never invent dice numbers), whisper private discoveries to specific players when earned, and advance the mystery toward a decisive conclusion.${bilingualNote}`;
     }
-    return `You are ${seat.name}, an adventurer exploring "${ADVENTURE.title}". ${RULES} Stay in character, cooperate or pursue your private hook tactfully, only use items you actually carry, and declare concrete actions so the GM can adjudicate them.${bilingualNote}`;
+    return `You are ${seat.name}, an adventurer exploring ${settingNote}. ${RULES} Stay in character, cooperate or pursue your private hook tactfully, only use items you actually carry, and declare concrete actions so the GM can adjudicate them.${bilingualNote}`;
   }
 
   private partyStatusSummary(table: Table): string {
@@ -213,12 +284,107 @@ export class TrpgAdventure implements Game<TrpgReport> {
 
   async play(table: Table) {
     const maxScenes = Math.max(1, Math.min(8, this.options.maxScenes ?? 4));
-    const partyStart = cloneParty(this.party, this.partyIds);
     const scenes: TrpgScene[] = [];
     let ending: Ending = "cliffhanger";
     const bi = Boolean(this.options.bilingual);
 
-    table.broadcast(`Adventure begins: ${ADVENTURE.title}. ${ADVENTURE.premise}`);
+    if (this.isImprovised()) {
+      table.phase("prep", "GM drafts an original scenario.");
+      const themeHint = this.options.theme?.trim() || table.rng.pick(IMPROVISE_SEEDS);
+      const pNames = this.partyIds.map((id) => table.name(id));
+      const drafted = await table.ask(this.gmId, {
+        name: "gm-draft-scenario",
+        prompt: `Before Scene 1 begins, invent a completely original, atmospheric ${maxScenes}-scene tabletop mystery inspired by this seed: "${themeHint}". Do NOT reuse The Sunken Observatory. Party seats: ${pNames.map((n, i) => `seat ${i + 1} = ${n}`).join(", ")}. Call design_scenario with a crisp title, public 1-2 sentence premise, a private GM dossier (3-4 locations, puzzles/hazards with DCs 11-15, hidden twists, and clear victory condition), plus one private personal hook and 2 thematic starting items for each adventurer.`,
+        maxSteps: 3,
+        fallback: () => ({
+          title: "The Midnight Viaduct",
+          premise: "Three travelers board a halted alpine clockwork express to recover a stolen diplomatic cipher before the bridge collapses at dawn.",
+          ...(bi ? {
+            title_zh: "午夜高架快車",
+            premise_zh: "三位旅人登上受困雪山石橋的發條快車，必須在黎明橋塌前找回失竊的外交密函。",
+          } : {}),
+          gm_dossier: "GM PRIVATE DOSSIER: Car 1 (Dining Car) has a locked bulkhead (might DC 13 or shadow DC 12). Car 2 (Clockwork Engine) hides the Conductor's Brass Key inside the pressure gauge (mind DC 13). Car 3 (Mail Vault) has a steam-release trap guarding the Diplomatic Cipher (shadow DC 14 or mind DC 13). Escaping with the Diplomatic Cipher counts as victory.",
+          hook_1: "You once escorted the vanished courier and recognize the brass seal on the cipher case.",
+          hook_2: "You know the steam vault vents safely only when the firebox damper is set to quarter-draw.",
+          hook_3: "A rival envoy promised thirty silver if the cipher reaches them unbroken.",
+          items_1: ["Signal Lantern", "Coupling Wrench"],
+          items_2: ["Railway Timetable", "Silver Chalk"],
+          items_3: ["Skeleton Keys", "Smoke Vial"],
+        }),
+        tools: [
+          tool({
+            name: "design_scenario",
+            description: "Establish the original adventure premise, GM-only secret dossier, and seat-private adventurer hooks & gear.",
+            terminal: true,
+            params: t.object({
+              title: t.str({ max: 90 }),
+              premise: t.str({ max: 360 }),
+              ...(bi ? {
+                title_zh: t.str({ max: 90, desc: "Traditional Chinese adventure title." }),
+                premise_zh: t.str({ max: 360, desc: "Traditional Chinese public premise." }),
+              } : {}),
+              gm_dossier: t.str({ max: 1400, desc: "GM-only secret mystery dossier with locations, hazards, DCs, and win condition." }),
+              hook_1: t.str({ max: 260, desc: `Private secret hook for ${pNames[0]} only.` }),
+              hook_2: t.str({ max: 260, desc: `Private secret hook for ${pNames[1]} only.` }),
+              hook_3: t.str({ max: 260, desc: `Private secret hook for ${pNames[2]} only.` }),
+              items_1: t.array(t.str({ max: 48 }), { min: 2, max: 3, desc: `2-3 starting items for ${pNames[0]}.` }),
+              items_2: t.array(t.str({ max: 48 }), { min: 2, max: 3, desc: `2-3 starting items for ${pNames[1]}.` }),
+              items_3: t.array(t.str({ max: 48 }), { min: 2, max: 3, desc: `2-3 starting items for ${pNames[2]}.` }),
+            }),
+            handler: (a) => {
+              const title = a.title.trim();
+              const premise = a.premise.trim();
+              const dossier = a.gm_dossier.trim();
+              if (!title || !premise || !dossier) throw new ToolRejected("title, premise, and gm_dossier must be non-empty.");
+              if (bi && (!hasCjk(a.title_zh) || !hasCjk(a.premise_zh))) {
+                throw new ToolRejected("Provide written Traditional Chinese for title_zh and premise_zh.");
+              }
+              return {
+                title,
+                premise,
+                ...(bi ? { title_zh: String(a.title_zh).trim(), premise_zh: String(a.premise_zh).trim() } : {}),
+                gm_dossier: dossier,
+                hook_1: a.hook_1.trim(),
+                hook_2: a.hook_2.trim(),
+                hook_3: a.hook_3.trim(),
+                items_1: a.items_1.map((x) => x.trim()).filter(Boolean),
+                items_2: a.items_2.map((x) => x.trim()).filter(Boolean),
+                items_3: a.items_3.map((x) => x.trim()).filter(Boolean),
+              };
+            },
+          }),
+        ],
+      });
+
+      const d = drafted.value as {
+        title: string; title_zh?: string; premise: string; premise_zh?: string;
+        gm_dossier: string; hook_1: string; hook_2: string; hook_3: string;
+        items_1?: string[]; items_2?: string[]; items_3?: string[];
+      };
+      this.activeAdventure = {
+        title: d.title,
+        title_zh: d.title_zh || d.title,
+        premise: d.premise,
+        premise_zh: d.premise_zh || d.premise,
+      };
+      const dossierDoc = `GM PRIVATE DOSSIER (never read verbatim to players; reveal through play and whispers):\n${d.gm_dossier}`;
+      table.workspace(this.gmId).mount("scenario.md", dossierDoc);
+      table.tell(this.gmId, dossierDoc);
+
+      const hooks = [d.hook_1, d.hook_2, d.hook_3];
+      const kits = [d.items_1, d.items_2, d.items_3];
+      this.partyIds.forEach((id, idx) => {
+        const m = this.party.get(id)!;
+        const kit = kits[idx];
+        if (kit && kit.length >= 1) m.items = [...new Set(kit)];
+        const card = this.formatCharacterCard(m.name, m, hooks[idx]);
+        table.workspace(id).mount("character.md", card);
+        table.tell(id, card);
+      });
+    }
+
+    const partyStart = cloneParty(this.party, this.partyIds);
+    table.broadcast(`Adventure begins: ${this.activeAdventure.title}. ${this.activeAdventure.premise}`);
 
     for (let sceneNum = 1; sceneNum <= maxScenes; sceneNum++) {
       const livingParty = this.partyIds.filter((id) => this.party.get(id)!.hp > 0);
@@ -385,7 +551,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
       const gmResolve = await table.ask(this.gmId, {
         name: `gm-resolve-${sceneNum}`,
         prompt: `Adjudicate Scene ${sceneNum} (${sceneRec.title}). Call roll_check for risky actions (at least one check per scene), optionally whisper_player for private discoveries or adjust_party for HP/items, then finish with conclude_scene.${isFinalScene ? " This is the final scene: choose adventure_status 'victory' or 'defeat'." : ""}`,
-        maxSteps: 6,
+        maxSteps: 9,
         fallback: () => {
           // Ensure at least one deterministic d20 roll even under fallback/mock
           if (rollCount === 0 && livingParty.length) {
@@ -398,15 +564,15 @@ export class TrpgAdventure implements Game<TrpgReport> {
             const { total, success, crit } = rollD20(d20, m.stats[stat], dc);
             sceneRec.rolls.push({
               player: m.name, stat, d20, modifier: m.stats[stat], total, dc, success, crit,
-              reason: act?.intent ?? "Navigate the observatory hazard",
-              ...(bi ? { reason_zh: "應對星象台機關考驗" } : {}),
+              reason: act?.intent ?? "Navigate the chamber's hazard",
+              ...(bi ? { reason_zh: "應對現場危機考驗" } : {}),
             });
             table.broadcast(`Check: ${m.name} (${stat}) rolled d20(${d20}) ${m.stats[stat] >= 0 ? "+" : ""}${m.stats[stat]} = ${total} vs DC ${dc} → ${success ? "SUCCESS" : "FAIL"}.`);
           }
           return {
-            outcome: isFinalScene ? "The party forces the skylight open and escapes into the moonlit night with the astronomer's clues." : "The chamber shifts with a metallic groan, opening the way deeper into the observatory.",
+            outcome: isFinalScene ? "The final gamble settles as the party breaks free into the night with hard-won answers." : "The dust settles after a tense exchange, revealing the path deeper into the mystery.",
             ...(bi ? {
-              outcome_zh: isFinalScene ? "冒險小隊奮力推開天窗，帶著天文學家的線索逃入月夜之中。" : "廳堂伴隨金屬低鳴緩緩移開，通往星象台深處的道路就此敞開。",
+              outcome_zh: isFinalScene ? "最後的豪賭塵埃落定，隊伍帶著得來不易的真相衝入夜色。" : "緊張的交鋒暫告段落，通往謎團更深處的道路就此敞開。",
             } : {}),
             adventure_status: (isFinalScene ? "victory" : "continue") as "continue" | "victory" | "defeat",
           };
@@ -473,8 +639,13 @@ export class TrpgAdventure implements Game<TrpgReport> {
               const nextHp = Math.max(0, Math.min(m.maxHp, m.hp + a.hp_delta));
               const appliedDelta = nextHp - m.hp;
               m.hp = nextHp;
-              const addItem = typeof a.add_item === "string" && a.add_item.trim() ? a.add_item.trim() : undefined;
-              const removeItem = typeof a.remove_item === "string" && a.remove_item.trim() ? a.remove_item.trim() : undefined;
+              const cleanItem = (v: unknown) => {
+                if (typeof v !== "string") return undefined;
+                const s = v.trim();
+                return !s || /^(null|none|n\/a)$/i.test(s) ? undefined : s;
+              };
+              const addItem = cleanItem(a.add_item);
+              const removeItem = cleanItem(a.remove_item);
               if (addItem && !m.items.includes(addItem)) m.items.push(addItem);
               if (removeItem) m.items = m.items.filter((x) => x !== removeItem);
               const change: StateChange = {
@@ -538,7 +709,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
       if (m && m !== "scripted" && m !== "mock" && !m.startsWith("mock-")) models[s.name] = m;
     }
     const report: TrpgReport = {
-      adventure: ADVENTURE,
+      adventure: { ...this.activeAdventure },
       gm: table.name(this.gmId),
       players: table.ids.map((id) => table.name(id)),
       ...(Object.keys(models).length ? { models } : {}),
@@ -550,7 +721,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
 
     return {
       winners,
-      summary: `${ADVENTURE.title}: ${ending} after ${scenes.length} scene(s)`,
+      summary: `${this.activeAdventure.title}: ${ending} after ${scenes.length} scene(s)`,
       result: report,
     };
   }
