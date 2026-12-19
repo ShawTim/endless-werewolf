@@ -21,6 +21,13 @@ try {
   const entries = listing.trim().split('\n');
   assert.ok(entries.every(p => /^package\/(?:package\.json|README\.md|LICENSE|examples\/(?:read-brief|starter-board)\.mjs|dist\/(?:node\/)?[\w-]+\.(?:js|d\.ts)(?:\.map)?)$/.test(p)), 'unexpected file in public tarball');
   assert.ok(entries.includes('package/LICENSE'), 'missing license in public tarball');
+  const sources = (await run('git', ['ls-files', 'packages/core/src'], {cwd:root})).stdout.trim().split('\n');
+  const allowed = new Set(sources.flatMap(path => ['.js', '.js.map', '.d.ts', '.d.ts.map'].map(ext =>
+    path.replace('packages/core/src/', 'package/dist/').replace(/\.ts$/, ext))));
+  for (const path of entries.filter(p => p.startsWith('package/dist/'))) {
+    assert.ok(allowed.delete(path), 'unexpected or stale build artifact: ' + path);
+  }
+  assert.equal(allowed.size, 0, 'missing build artifacts: ' + [...allowed].join(', '));
   writeFileSync(join(cwd, 'package.json'), JSON.stringify({private:true,type:'module'}));
   await run('npm', ['install','--offline','--ignore-scripts','--no-audit','--no-fund',`./${archive}`], {cwd});
   writeFileSync(join(cwd,'consumer.mts'), `import { SeatWorkspace, type Provider } from '@endless-werewolf/core';
@@ -55,6 +62,8 @@ export type Backend = Provider;`);
   const result = await run(process.execPath,['consumer.mjs'],{cwd,env,timeout:120000});
   assert.match(result.stdout,/read_file: ok[\s\S]*submit: ok[\s\S]*Sign-off verified/);
   console.log(result.stdout.trim());
+  // Export the exact tarball installed and tested above, not a second build.
+  if (process.env.EW_PACK_DIR) copyFileSync(join(cwd,archive), join(process.env.EW_PACK_DIR,archive));
 } finally {
   if (server) server.close();
   rmSync(cwd,{force:true,recursive:true});

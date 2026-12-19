@@ -4,7 +4,7 @@ import {
   HumanPlayer, LLMPlayer, MockProvider, OpenAICompatProvider, ProviderError, RecordingProvider, RemotePlayer,
   ReplayDivergence, ReplayProvider, Rng, ScriptedPlayer, Table, ToolRejected, brierScore, buildProvider,
   discoverEnvProfiles, evaluateRecords, findLeaks, formatEvent, injectorPolicy, parseSeatSpecs, randomPlayer,
-  reliabilityBySeat, runGame, runLive, runPairedAblation, runTournament, t, tool, validate, wilsonInterval,
+  hashHex, reliabilityBySeat, runGame, runLive, runPairedAblation, runTournament, t, tool, validate, wilsonInterval,
   type CassetteEntry, type ChatMessage, type Completion, type Game, type GameEvent, type Provider, type SeatSpec, type ToolSchema,
 } from "../src/index.ts";
 
@@ -391,6 +391,26 @@ describe("live discussion", () => {
 });
 
 describe("record / replay", () => {
+  it('prevents two seats from sharing a private session', () => {
+    const seats = mockSeats(2);
+    seats[1].player = seats[0].player;
+    assert.throws(() => new Table({ seats, seed: 1 }), /own player instance/);
+  });
+
+  it('checks legal parameter ranges and tool choice while retaining old tapes', async () => {
+    const tape: CassetteEntry[] = [];
+    const recorder = new RecordingProvider(new MockProvider('A', 1), e => tape.push(e));
+    const bid = (limit: number): ToolSchema => ({ type: 'function', function: {
+      name: 'bid', description: 'offer', parameters: t.object({ coins: t.int(0, limit) }).json,
+    }});
+    const messages: ChatMessage[] = [{role:'user', content:'Choose'}];
+    const result = await recorder.complete(messages, [bid(3)], 'required');
+    await assert.rejects(new ReplayProvider('A', tape).complete(messages, [bid(4)], 'required'), ReplayDivergence);
+    await assert.rejects(new ReplayProvider('A', tape).complete(messages, [bid(3)], 'auto'), ReplayDivergence);
+    assert.deepEqual(await new ReplayProvider('A', tape).complete(messages, [bid(3)], 'required'),result);
+    const digest = hashHex(JSON.stringify({m:messages,t:['bid']}));
+    assert.deepEqual(await new ReplayProvider('A', [{...tape[0],digest}]).complete(messages, [bid(3)]),result);
+  });
   it("replays a toy game identically", async () => {
     const tape: CassetteEntry[] = [];
     const seats = mockSeats(3).map((s) => ({ ...s, player: new LLMPlayer(new RecordingProvider(new MockProvider(s.name, 9), (e) => tape.push(e))) }));

@@ -2,15 +2,18 @@
 
 A zero-runtime-dependency AI agent harness. Use `LLMPlayer` directly to run a tool loop, or add `Table` for multiple participants, private observations and event-driven discussion. The compiled package targets Node 18+ and browsers; filesystem helpers are isolated under `@endless-werewolf/core/node`. No game or viewer is required.
 
-## Install from npm
+## Install the preview
 
-Once the first public release is published, install the library in your own project. No clone, workspace CLI or TypeScript build is needed:
+**v0.1.0 · Public Preview.** Use the GitHub release asset in a new project. This is a normal npm tarball, not a claim of registry availability. No source build, game assets or API keys are needed for the first example.
 
-```bash
-npm install @endless-werewolf/core
+```sh
+npm install https://github.com/ShawTim/endless-werewolf/releases/download/v0.1.0/endless-werewolf-core-0.1.0.tgz
+node node_modules/@endless-werewolf/core/examples/starter-board.mjs
 ```
 
-## Run the included example
+The example runs a simultaneous choice, replays the result and forks an alternative. Import from `@endless-werewolf/core` in ESM. Use TypeScript 5.4+ for the included declaration files. The 0.x API and serialized formats may change. [Security and privacy guidance](https://github.com/ShawTim/endless-werewolf/blob/v0.1.0/SECURITY.md).
+
+## Run a tool loop with a model
 
 ```bash
 cp node_modules/@endless-werewolf/core/examples/read-brief.mjs ./review.mjs
@@ -47,7 +50,7 @@ fork.advance(choices); // try the fallback strategy instead of the original move
 
 ### Communication and observation
 
-- `table.askAll` takes every inbox before dispatch. Ordinary tool handlers can still have side effects; use `BoardAdapter` for atomic game-state resolution.
+- Use one player instance per seat. `table.askAll` takes every inbox before dispatch. Ordinary tool handlers can still have side effects; use `BoardAdapter` for atomic game-state resolution.
 - `table.createChannel({ name, members, phases, maxMessagesPerSeat, maxChars })` returns a host handle with `send(from, text)` and `close()`. Bind the sender in the granted tool, not in player-supplied arguments. Membership is fixed; only peers receive the quoted text. Closing a channel stops new messages, not access to already delivered ones.
 - `runLive(table, { ...options, fixedThinkMs: 2000 })` fixes the virtual delay while preserving measured model latency.
 - `spectatorEvent(event)` projects public phase, speech, announcement and outcome text or returns `null`. It drops raw metadata, tool traces, private messages and GM decisions. Do not put secrets into public text. Render text as text, not HTML.
@@ -109,7 +112,7 @@ A checkpoint stores working context, full transcript, summary, counters, workspa
 - **Agent loop with guardrails:** typed tool schemas (`t.object`, `t.oneOf`, …), schema-validated arguments, rejected calls fed back for self-correction (`ToolRejected`), terminal-only tools on the final step, context compaction, and marked fallbacks.
 - **Isolation regression tests:** visibility-scoped `EventLog` + generic canary leak test `findLeaks(game, seats)`.
 - **Personas as a harness feature:** give a seat `persona` and `runGame` appends it to that seat's system prompt (before the table protocol), so every game gets characters without writing prompt code. Personas shape voice and temperament, never hidden information; they stay with the seat when tournaments rotate models.
-- **Deterministic replay:** `RecordingProvider` + strict `ReplayProvider` (`ReplayDivergence` aborts on drift).
+- **Provider replay:** use a unique provider label per seat. Strict `ReplayProvider` checks serialized messages, tool schemas and tool choice for new `v2:` requests; legacy frames check only messages and ordered tool names. Digests detect drift, not tampering. Replay does not freeze the environment, reproduce arbitrary network failures, or suppress external tool effects.
 - **Evaluation:** `wilsonInterval`, `brierScore` (with 5-bin calibration), `reliabilityBySeat`, `evaluateRecords`.
 
 See the repository root README for full documentation, Werewolf and Liar's Dice examples, and the Three.js 3D trace visualizer.

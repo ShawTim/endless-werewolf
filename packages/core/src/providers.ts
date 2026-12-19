@@ -70,7 +70,13 @@ export class ReplayDivergence extends Error {
 
 export const zeroUsage = (): Usage => ({ promptTokens: 0, completionTokens: 0, cachedTokens: 0 });
 
-export function requestDigest(messages: ChatMessage[], tools: ToolSchema[]): string {
+/** Drift detection, not authentication. Include the legal argument space and
+ * terminal tool policy, not just the names of the available actions. */
+export function requestDigest(messages: ChatMessage[], tools: ToolSchema[], choice: ToolChoice = 'auto'): string {
+  return 'v2:' + hashHex(JSON.stringify({ messages, tools, choice }));
+}
+
+function legacyDigest(messages: ChatMessage[], tools: ToolSchema[]): string {
   return hashHex(JSON.stringify({ m: messages, t: tools.map((x) => x.function.name) }));
 }
 
@@ -353,7 +359,7 @@ export class RecordingProvider implements Provider {
   }
 
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
-    const digest = requestDigest(messages, tools);
+    const digest = requestDigest(messages, tools, toolChoice);
     let completion: Completion;
     try {
       completion = await this.inner.complete(messages, tools, toolChoice);
@@ -413,8 +419,9 @@ export class ReplayProvider implements Provider {
     return structuredClone(entry.result);
   }
 
-  async complete(messages: ChatMessage[], tools: ToolSchema[]): Promise<Completion> {
-    const entry = this.take(requestDigest(messages, tools));
+  async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = 'auto'): Promise<Completion> {
+    const legacy = this.entries[this.index]?.digest.match(/^[a-f0-9]{14}$/);
+    const entry = this.take(legacy ? legacyDigest(messages, tools) : requestDigest(messages, tools, toolChoice));
     if (entry.kind === 'overflow') throw new ProviderError(entry.error);
     if (entry.kind === 'compaction') throw new ReplayDivergence(`${this.label}: expected completion`);
     return structuredClone(entry.completion);

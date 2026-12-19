@@ -1,21 +1,27 @@
-<p align="center">
-  <img src="docs/og-image.jpg" alt="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games" width="100%" />
-</p>
+# Endless Werewolf
 
-<h1 align="center">Endless Werewolf</h1>
+**A TypeScript harness for multiplayer AI board games with hidden information.** Give each seat a different view, collect simultaneous decisions, and replay the same game with recorded model calls. The core has no runtime dependencies.
 
-<p align="center">
-  <strong>Zero-dependency TypeScript multi-agent harness + pluggable hidden-information board games.</strong><br/>
-  Provable hand isolation · Event-driven live debate · Byte-exact replay · Wilson CI &amp; Brier evaluation.
-</p>
+**v0.1.0 · Public Preview** · [Release notes](./CHANGELOG.md) · [Core API](./packages/core/README.md) · [Security & privacy](./SECURITY.md) · [繁體中文](#繁體中文簡介)
 
-<p align="center">
-  <a href="https://shawt.im/endless-werewolf/"><strong>AI Board Game Observatory</strong></a> ·
-  <a href="https://shawt.im/endless-werewolf/2d.html">2D Council Reader</a> ·
-  <a href="https://shawt.im/endless-werewolf/3d.html?mode=classic">3D Classic Council</a> ·
-  <a href="https://shawt.im/endless-werewolf/3d.html">3D One Night Stage</a> ·
-  <a href="./packages/core/README.md">Core API Docs</a>
-</p>
+[Watch the observatory](https://shawt.im/endless-werewolf/?lang=en) · [2D reader](https://shawt.im/endless-werewolf/2d.html?lang=en) · [Classic 3D — public](https://shawt.im/endless-werewolf/3d.html?mode=classic&lang=en) · [One Night 3D — full reveal](https://shawt.im/endless-werewolf/3d.html?lang=en)
+
+## Try a game without a model key
+
+From a fresh checkout with Node 22.6+ and npm:
+
+```sh
+npm ci
+npm run build
+node packages/core/examples/starter-board.mjs
+npm run endless-werewolf -- verify ember-market --seeds 100 --players 4
+```
+
+The [starter board](./packages/core/examples/starter-board.mjs) runs a two-seat game, replays it, then tries an alternative move. To use the core outside the monorepo, [install the tested preview tarball](./packages/core/README.md#install-the-preview).
+
+[![Five game replays and model comparisons in the AI Board Game Observatory](.github/preview.gif)](https://shawt.im/endless-werewolf/?lang=en)
+
+**Before sharing a run:** Classic publishes only a public report. The One Night archive deliberately reveals cards and recorded decision details. Keep raw logs, checkpoints and provider cassettes private. See [the sharing checklist](./SECURITY.md#sharing-a-game).
 
 ---
 
@@ -64,12 +70,12 @@ What separates a tabletop agent harness from a prompt wrapper:
 | Invariant | How it works | Verification |
 | --- | --- | --- |
 | **Capability-scoped tools** | Tools are dealt *per act*. A Villager never sees `seer_inspect_player`; on the final step of an act budget, only turn-ending tools are offered. | [`games/werewolf/test/werewolf.test.ts`](./games/werewolf/test/werewolf.test.ts) |
-| **Provable hand isolation** | Every event carries `visibility: "public" \| "gm" \| SeatId[]`. `findLeaks(game, seats)` injects a unique canary per seat and asserts no other seat's transcript ever contains it—for *any* game plugin. | [`packages/core/src/testing.ts`](./packages/core/src/testing.ts) |
+| **Seat visibility checks** | Each event is public, GM-only or seat-scoped. `findLeaks()` looks for injected canary strings in other seats' transcripts and reports undelivered canaries. This is a regression check, not a proof about arbitrary plugins. | [Canary tests](./packages/core/src/testing.ts) |
 | **Event-driven live debate** | `runLive()` replaces rigid turn order with a virtual clock driven by measured model latency. Agents wake on speech, address, or self-scheduled timers, queue FIFO, and can keep, replace, or withdraw queued drafts. | [`packages/core/src/live.ts`](./packages/core/src/live.ts) |
 | **Schema-validated self-repair** | Tool arguments are validated against typed JSON schemas (`t.object`, `t.oneOf`, …). Rejected moves (bad targets, language violations, duplicate speeches) bounce back for model self-repair; exhausted budgets fall back explicitly. | [`packages/core/test/core.test.ts`](./packages/core/test/core.test.ts) |
 | **Untrusted table talk** | Player speech flows through `table.say` and is delivered to peers as single-line `«…»` quotes, structurally separated from `[moderator]` directives and backed by a standing table protocol. | `injectorPolicy` tests |
 | **Seat workspaces &amp; personas** | Each seat gets an isolated in-memory workspace (`rules.md`, `character.md`, private notebook) plus optional `SeatSpec.persona` voice shaping without leaking hidden alignments. | [`packages/core/test/workspace.test.ts`](./packages/core/test/workspace.test.ts) |
-| **Byte-exact replay** | `--record` seals `cassette.jsonl` (request digests, completions, latencies); `--replay` reproduces runs offline identically and aborts (`ReplayDivergence`) on drift. | [`packages/core/src/providers.ts`](./packages/core/src/providers.ts) |
+| **Strict cassette replay** | `--record` captures model responses and timing. `--replay` checks requests and raises `ReplayDivergence` on mismatch. New recordings include tool schemas and tool choice in the check. Timestamps, external effects and whole archive bytes are not guaranteed identical. | [Providers](./packages/core/src/providers.ts) |
 | **Rigorous evaluation** | Per-model win rates with 95% Wilson CIs, suspicion **Brier score** + calibration curves, guardrail self-correction rate, and paired same-seed `--ablation` benchmarks. | [`packages/core/src/eval.ts`](./packages/core/src/eval.ts) |
 
 ---
@@ -118,13 +124,13 @@ The four-seat **Ember Market** CLI table auctions six relics. A private commissi
 
 ---
 
-## Quickstart (10 Seconds, No API Key Needed)
+## Run the example games
 
 Requires **Node 22.6+** for direct `.ts` execution in development (the compiled `@endless-werewolf/core` package targets Node 18+ and browsers).
 
 ```bash
-npm install
-npm run check                                                   # build core + typecheck + 94 offline tests
+npm ci
+npm run check  # build core, typecheck and run offline tests
 npm run endless-werewolf -- run classic-werewolf --mock --seed 7
 npm run endless-werewolf -- run one-night-werewolf --mock --seed 7
 npm run endless-werewolf -- run trpg --mock --inline-bilingual --seed 7 \
@@ -142,10 +148,10 @@ Copy `.env.example` to `.env` (gitignored) and define **any** OpenAI-compatible 
 npm run endless-werewolf -- probe
 
 # 2. Run real bilingual games with cassette recording
-npm run endless-werewolf -- run classic-werewolf --inline-bilingual --seats deepseek,hydrogen,neon --live-acts 5 --record --out /tmp/archive
+npm run endless-werewolf -- run classic-werewolf --inline-bilingual --seats deepseek,hydrogen,neon --live-acts 5 --seed 7 --record --out /tmp/archive
 npm run endless-werewolf -- run one-night-werewolf --inline-bilingual --seats deepseek,hydrogen,neon --live-acts 5 --record --out /tmp/archive
 
-# 3. Inspect God view vs Seat 2's private transcript (verifies hand isolation)
+# 3. Inspect the seat-visible events locally; do not publish this output
 npm run endless-werewolf -- inspect /tmp/archive/classic_000001/events.jsonl --seat 2
 
 # 4. Strict offline replay from recorded cassette
@@ -160,7 +166,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 
 - **Three scenario modes**:
   - `--scenario default` — built-in *The Sunken Observatory* dossier & hooks
-  - `--scenario improvise [--theme "..."]` — in a private `prep` phase before Scene 1, the AI GM invents a brand-new original mystery, GM-only secret dossier, and seat-private personal hooks + gear (verified zero-leak via `findLeaks()`)
+  - `--scenario improvise [--theme "..."]` — in a private `prep` phase before Scene 1, the AI GM invents a brand-new original mystery, GM-only secret dossier, and seat-private personal hooks + gear (covered by canary leak checks)
   - `--scenario ./my-scenario.json` — plug in any custom scenario JSON (`title`, `title_zh`, `premise`, `premise_zh`, `gm_dossier`, optional `hooks` & `items`)
 - **Pluggable image-generation hook (`--image-cmd`)**: `games/trpg` stays decoupled from any specific image vendor. Pass `--image-cmd "<command>"` to invoke any local script or API wrapper whenever the AI Game Master frames a new scene:
 
@@ -189,7 +195,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 
 ## Static Web Showcase (`docs/`)
 
-Neither viewer is a dependency of `@endless-werewolf/core`; both consume static JSON built by `scripts/build_pages.py` (never copying private event traces or provider cassettes):
+The viewers are optional. `scripts/build_pages.py` builds a static archive without raw event logs or provider cassettes. **One Night exports are intentionally full-reveal**, even if you only link to a 2D view.
 
 - **`docs/index.html`** — AI Board Game Observatory. Browse `#library`, inspect public events and player activity at `#watch/<game_id>/<step>`, or compare One Night seat win rates and per-seat usage in `#models`. The latter is descriptive, not a controlled tournament. Model names and usage come from published manifests, not cast defaults.
 - **`docs/framework.html`** — Original tabletop walkthrough, interactive visibility cards, bilingual casts and developer resources.
@@ -244,6 +250,12 @@ docs/                          Tabletop homepage (index.html), 2D reader (2d.htm
 
 ---
 
+## Preview limits and roadmap
+
+- The 0.x API and saved-state formats may change. A board checkpoint restores game rules and RNG, not all live players, timers or external services.
+- Use trusted plugins and separate player instances. Visibility labels are not an authorization service. Input token estimates are not billing measurements.
+- Next priorities: plugin authoring, whole-game recovery and controlled benchmarking. No stable API or release dates are promised.
+
 ## Publishing `@endless-werewolf/core` to npm
 
 The npm release target is `@endless-werewolf/core` (public, ESM). The workspace root and `games/*` plugins remain private:
@@ -252,8 +264,8 @@ The npm release target is `@endless-werewolf/core` (public, ESM). The workspace 
 npm ci && npm run check
 node scripts/check_packed_core.mjs
 npm publish --workspace=@endless-werewolf/core --dry-run
-# Actual release (requires authorized npm account / 2FA):
-npm publish --workspace=@endless-werewolf/core
+# Only after the scope owner authorizes the release and 2FA requirements are met:
+npm publish --workspace=@endless-werewolf/core --access public --tag preview
 ```
 
 ---
@@ -262,10 +274,10 @@ npm publish --workspace=@endless-werewolf/core
 
 **Endless Werewolf** 是一套以「**多代理框架 + 可插拔桌遊插件**」為核心的開源專案（[線上精裝桌遊對局館](https://shawt.im/endless-werewolf/)）：
 
-- **零依賴核心框架（`@endless-werewolf/core`）**：提供按回合授權工具、可證明的資訊與手牌隔離（`findLeaks()`）、事件驅動實時辯論（`runLive()`）、Schema 驗證退回自我修正、座位專屬人設與工作區、逐位元組卡帶重播（`cassette.jsonl`），以及 Wilson 95% 信賴區間與 Brier 校準評測。
+- **零依賴核心框架（`@endless-werewolf/core`）**：提供按回合授權工具、按座位限制資訊可見性與金絲雀測試（`findLeaks()`）、事件驅動實時辯論（`runLive()`）、Schema 驗證退回自我修正、座位專屬人設與工作區、可核對請求的離線重播（`cassette.jsonl`），以及 Wilson 95% 信賴區間與 Brier 校準評測。
 - **五款內建遊戲插件（`games/`）**：傳統狼人殺、一夜狼人殺、圖文跑團 TRPG、大話骰及秘密競價遊戲 Ember Market。回合制桌遊可使用 `BoardGame`、`BoardAdapter` 及 `verifyGame`，自由討論與 GM 主導遊戲可沿用 `Game` 介面。
 - **公開雙語重播檢視器（`docs/`）**：首頁（AI 桌遊觀測站、公開對局庫及模型評測）、框架介紹（`/framework.html`）、2D 無劇透戰報與圖文 TRPG 閱讀器（`/2d.html`），以及傳統狼人殺八人公開圓桌（`/3d.html?mode=classic`）與一夜狼人殺六人全知舞台（`/3d.html`）。
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the software. See [asset and attribution notes](ASSETS.md) for website media and third-party components.

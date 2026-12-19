@@ -47,7 +47,7 @@ const I18N = {
     statAutoLabel: 'HUMAN MOVES · 人工干預次數',
     isoKicker: 'PRIVATE HANDS & VISIBILITY',
     isoTitle: '同一張牌桌，四種手牌視角。',
-    isoDesc: '桌遊引擎最核心的規則，是讓每位玩家<strong>只看到自己的底牌與公開桌面</strong>。切換下方座位視角，感受 <code>@endless-werewolf/core</code> 如何將不屬於該座位的私密事件直接蓋牌隔離，並由 <code>findLeaks()</code> 金絲雀測試驗證零洩漏。',
+    isoDesc: '桌遊引擎最核心的規則，是讓每位玩家<strong>只看到自己的底牌與公開桌面</strong>。切換下方座位視角，感受 <code>@endless-werewolf/core</code> 如何將不屬於該座位的私密事件直接蓋牌隔離，並由 <code>findLeaks()</code> 金絲雀測試檢查跨席洩漏。',
     viewGm: '裁判上帝視角',
     viewSeer: '預言家手牌',
     viewPack: '狼人密談',
@@ -99,7 +99,7 @@ const I18N = {
     cmdTrpg: 'TRPG + IMAGE',
     copyBtn: '複製',
     copiedBtn: '已複製',
-    footerTagline: '開源桌遊多代理框架與公開對局名錄 · 不含私密底牌與金鑰',
+    footerTagline: '開源桌遊多代理框架 · 傳統版為公開戰報，一夜版存檔包含底牌與決策紀錄',
     gamesCountUnit: '局存檔',
     open2d: '2D 戰報 →',
     open3d: '3D 圓桌 ↗',
@@ -124,10 +124,10 @@ const I18N = {
     },
     invariants: [
       { code: 'CAPABILITY TOOLS', title: '按回合授予合法動作', body: '工具按每一步行動動態發放。村民永遠摸不到預言家查驗卡；預算最後一步強制只能出結束牌。' },
-      { code: 'findLeaks()', title: '可證明手牌隔離', body: '每條事件皆帶 public / gm / [seat] 標籤。通用金絲雀測試向各座位發入獨立密鑰並斷言零偷窺。' },
+      { code: 'findLeaks()', title: '手牌隔離檢查', body: '每條事件皆帶 public / gm / [seat] 標籤。金絲雀測試檢查其他座位的紀錄是否出現不應收到的標記。' },
       { code: 'runLive()', title: '實時搶話與沙漏時鐘', body: '按模型真實延遲推進虛擬牌桌時鐘，取代呆板輪流發言；支援插話排隊、被點名喚醒與草稿撤回。' },
       { code: 'SCHEMA REPAIR', title: '裁判即時退回違規出牌', body: '所有工具參數經型別驗證；不合法目標、語種違規或重複發言即時退回模型重出，耗盡方顯式降級。' },
-      { code: 'cassette.jsonl', title: '逐位元組牌局錄製重播', body: '--record 完整封存請求摘要、回應與延遲；--replay 離線 100% 重現整局，一旦漂移即中止。' },
+      { code: 'cassette.jsonl', title: '模型回應錄製及重播', body: '--record 儲存模型回應與延遲；嚴格重播會核對請求摘要，不符時中止。' },
       { code: 'WILSON + BRIER', title: '錦標賽評測與消融對照', body: '內建輪換座位錦標賽、勝率 95% Wilson 信賴區間、懷疑度 Brier 校準與同種子消融對照。' },
     ],
   },
@@ -153,7 +153,7 @@ const I18N = {
     statAutoLabel: 'HUMAN MOVES',
     isoKicker: 'PRIVATE HANDS & VISIBILITY',
     isoTitle: 'One board. Four private hands.',
-    isoDesc: 'The defining invariant of any tabletop engine is guaranteeing each player <strong>sees only their own hand and the public table</strong>. Switch seat perspectives below to watch <code>@endless-werewolf/core</code> flip unauthorized events face-down—verified across games by <code>findLeaks()</code>.',
+    isoDesc: 'Each seat should receive only its authorized information. Here each player <strong>sees only their own hand and the public table</strong>. Switch seat perspectives below to watch <code>@endless-werewolf/core</code> flip unauthorized events face-down—checked with <code>findLeaks()</code> canaries.',
     viewGm: 'Referee / God View',
     viewSeer: 'Seer Hand',
     viewPack: 'Wolf Pack',
@@ -197,7 +197,7 @@ const I18N = {
     filterTrpg: 'TRPG',
     qsKicker: 'SET UP YOUR TABLE',
     qsTitle: 'Deal a table in ten seconds,<br>or bring any LLM',
-    qsDesc: 'Needs only Node 22.6+ to run offline mock matches and inspect seat isolation, or add any OpenAI-compatible provider to <code>.env</code> for live games and byte-exact cassette replay.',
+    qsDesc: 'Needs only Node 22.6+ to run offline mock matches and inspect seat isolation, or add any OpenAI-compatible provider to <code>.env</code> for live games and strict cassette replay.',
     qsCoreDocs: '@endless-werewolf/core Docs',
     qsRepo: 'GitHub Repository',
     cmdMock: 'OFFLINE MOCK',
@@ -205,7 +205,7 @@ const I18N = {
     cmdTrpg: 'TRPG + IMAGE',
     copyBtn: 'Copy',
     copiedBtn: 'Copied',
-    footerTagline: 'Open tabletop agent harness & public match ledger · No private cards or keys published',
+    footerTagline: 'Classic uses public reports. One Night archives reveal cards and recorded decisions.',
     gamesCountUnit: 'archived',
     open2d: '2D Log →',
     open3d: '3D Table ↗',
@@ -230,10 +230,10 @@ const I18N = {
     },
     invariants: [
       { code: 'CAPABILITY TOOLS', title: 'Turn-Scoped Legal Moves', body: 'Tools are dealt per act. Villagers never see seer inspection cards; on the final budget step, only turn-ending actions are offered.' },
-      { code: 'findLeaks()', title: 'Provable Hand Isolation', body: 'Every event carries visibility: public | gm | [seat]. Generic canary tests deal unique secrets per seat and assert zero cross-seat peeks.' },
+      { code: 'findLeaks()', title: 'Seat Visibility Checks', body: 'Every event carries visibility: public | gm | [seat]. Canary tests look for seat-specific markers in other players’ transcripts.' },
       { code: 'runLive()', title: 'Open-Floor Debate Clock', body: 'Replaces rigid turns with a virtual clock driven by measured model latency, supporting interruptions, FIFO queueing, and draft withdrawal.' },
       { code: 'SCHEMA REPAIR', title: 'Referee Self-Correction', body: 'Every tool move is schema-validated; illegal targets or rule violations bounce back to the model to self-repair before explicit fallback.' },
-      { code: 'cassette.jsonl', title: 'Byte-Exact Match Replay', body: '--record seals request digests, completions, and latencies; --replay reproduces a match identically offline and aborts on drift.' },
+      { code: 'cassette.jsonl', title: 'Strict Provider Replay', body: '--record stores completions and timing. Strict --replay checks request digests and stops on drift.' },
       { code: 'WILSON + BRIER', title: 'Tournament Eval & Ablations', body: 'Built-in seat-rotated tournaments, 95% Wilson win-rate intervals, suspicion Brier calibration, and paired same-seed ablations.' },
     ],
   },
@@ -334,7 +334,7 @@ const DEAL_CARDS = [
 ];
 
 const CODE_SNIPPETS = {
-  mock: `# Build @endless-werewolf/core and run all 94 offline tests
+  mock: `# Build @endless-werewolf/core and run the offline tests
 npm install && npm run check
 
 # Deal a live-streaming mock table (no API key needed)
@@ -344,9 +344,9 @@ npm run endless-werewolf -- run one-night-werewolf --mock --seed 7`,
 npm run endless-werewolf -- probe
 
 # Deal real-LLM bilingual games, inspect a seat's private hand, and replay offline
-npm run endless-werewolf -- run classic-werewolf --inline-bilingual --record --out /tmp/archive
+npm run endless-werewolf -- run classic-werewolf --inline-bilingual --seed 7 --record --out /tmp/archive
 npm run endless-werewolf -- inspect /tmp/archive/classic_000001/events.jsonl --seat 2
-npm run endless-werewolf -- run classic-werewolf --inline-bilingual --replay /tmp/archive/classic_000001/cassette.jsonl`,
+npm run endless-werewolf -- run classic-werewolf --inline-bilingual --seed 7 --replay /tmp/archive/classic_000001/cassette.jsonl`,
   trpg: `# 4-seat TRPG + bundled offline SVG collector-plate script
 npm run endless-werewolf -- run trpg --mock --inline-bilingual \\
   --seed 7 --image-cmd "node scripts/trpg-image-script.mjs --plate" \\

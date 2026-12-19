@@ -1,4 +1,9 @@
 .env
+.env.*
+!.env.example
+.npmrc
+*.session.json
+*.tgz
 __pycache__/
 .openclaw/
 memory/

@@ -5,6 +5,9 @@ allow_patterns=(
   ".gitignore"
   "LICENSE"
   "README.md"
+  "ASSETS.md"
+  "CHANGELOG.md"
+  "SECURITY.md"
   "bridge_agent.py"
   "cross_game_memory.py"
   "day_phase.py"
@@ -40,7 +43,7 @@ allow_patterns=(
 is_allowed() {
   local f="$1"
   for p in "${allow_patterns[@]}"; do
-    if [[ "$f" == "$p" || "$f" == "$p"* ]]; then
+    if [[ "$f" == "$p" || ( "$p" == */ && "$f" == "$p"* ) ]]; then
       return 0
     fi
   done
@@ -48,12 +51,19 @@ is_allowed() {
 }
 
 bad=0
-while IFS= read -r f; do
+while IFS= read -r -d '' f; do
+  case "${f##*/}" in
+    .env.example) ;;
+    .env|.env.*|.npmrc|*.pem|*.key|*.tgz|cassette.jsonl|events.jsonl|record.json|*.session.json)
+      echo "[BLOCK] private or build-only file: $f"
+      bad=1
+      continue ;;
+  esac
   if ! is_allowed "$f"; then
     echo "[BLOCK] non-public-safe tracked file: $f"
     bad=1
   fi
-done < <(git ls-files)
+done < <(git ls-files -z)
 
 if [[ $bad -ne 0 ]]; then
   echo "Public check failed."

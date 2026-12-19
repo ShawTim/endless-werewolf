@@ -120,6 +120,8 @@ export class Table {
 
   constructor(opts: { seats: SeatSpec[]; seed: number | string; concurrency?: number; clock?: () => number; onEvent?: EventListener }) {
     if (new Set(opts.seats.map((s) => s.id)).size !== opts.seats.length) throw new Error("seat ids must be unique");
+    // A player owns its transcript, private workspace binding and act queue.
+    if (new Set(opts.seats.map(s => s.player)).size !== opts.seats.length) throw new Error('each seat needs its own player instance');
     if (opts.concurrency !== undefined && !(Number.isInteger(opts.concurrency) && opts.concurrency > 0)) throw new Error('concurrency must be a positive integer');
     this.seats = opts.seats;
     this.rng = new Rng(opts.seed);

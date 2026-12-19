@@ -8,13 +8,13 @@
   <meta name="theme-color" content="#0b1310">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
-  <meta property="og:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable Classic Werewolf, One Night Werewolf, and Liar's Dice — provable hand isolation, live debate, and 2D/3D replays.">
+  <meta property="og:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable Classic Werewolf, One Night Werewolf, and Liar's Dice — seat visibility checks, live debate, and 2D/3D replays.">
   <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
-  <meta name="twitter:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable board games, provable isolation, and 2D/3D replays.">
+  <meta name="twitter:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable board games, seat visibility checks, and 2D/3D replays.">
   <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -118,7 +118,7 @@
             <h2 class="section-title" data-i18n="isoTitle">同一張牌桌，四種手牌視角。</h2>
           </div>
           <p class="section-body" data-i18n="isoDesc">
-            桌遊引擎最核心的規則，是讓每位玩家<strong>只看到自己的底牌與公開桌面</strong>。切換下方座位視角，感受 <code>@endless-werewolf/core</code> 如何將不屬於該座位的私密事件直接蓋牌隔離，並由 <code>findLeaks()</code> 金絲雀測試驗證零洩漏。
+            桌遊引擎最核心的規則，是讓每位玩家<strong>只看到自己的底牌與公開桌面</strong>。切換下方座位視角，感受 <code>@endless-werewolf/core</code> 如何將不屬於該座位的私密事件直接蓋牌隔離，並由 <code>findLeaks()</code> 金絲雀測試檢查跨席洩漏。
           </p>
         </div>
 
@@ -374,7 +374,7 @@
     <div class="container footer-inner">
       <div class="footer-left">
         <span class="wordmark-title">ENDLESS WEREWOLF</span>
-        <span class="footer-note" data-i18n="footerTagline">開源桌遊多代理框架與公開對局名錄 · 不含私密底牌與金鑰</span>
+        <span class="footer-note" data-i18n="footerTagline">開源桌遊多代理框架 · 傳統版為公開戰報，一夜版存檔包含底牌與決策紀錄</span>
       </div>
       <div class="footer-links">
         <a id="foot-2d" href="./2d.html" data-i18n="nav2d">2D 戰報</a>
@@ -384,6 +384,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./home.js?v=20261217a"></script>
+  <script type="module" src="./home.js?v=20261220a"></script>
 </body>
 </html>

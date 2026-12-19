@@ -3,7 +3,11 @@ name: CI
 on:
   push:
     branches: [master, main]
+    tags: ['v0.1.0']
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   harness:
@@ -21,8 +25,18 @@ jobs:
         run: node -e "import('@endless-werewolf/core').then(m => { if (!m.runGame || !m.findLeaks || !m.runLive || !m.brierScore) process.exit(1); console.log('compiled ESM exports OK:', Object.keys(m).length); })"
       - name: Install packed core in a clean consumer and run a tool loop (offline fixture)
         run: node scripts/check_packed_core.mjs
+        env:
+          EW_PACK_DIR: ${{ runner.temp }}
       - name: Mock end-to-end Werewolf + Eval smoke run
         run: npm run eval:werewolf -- --run --games 2 --mock --out /tmp/ci-eval
+      - name: Stage the tested preview tarball
+        if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-core
+          path: ${{ runner.temp }}/endless-werewolf-core-0.1.0.tgz
+          if-no-files-found: error
+          retention-days: 3
 
   archive-and-frontend:
     name: Archive audit, language checks, and frontend bundles
@@ -37,3 +51,28 @@ jobs:
           python-version: "3.11"
       - run: npm ci
       - run: bash scripts/prepublish_check.sh
+
+  preview:
+    name: GitHub public preview
+    if: github.repository == 'ShawTim/endless-werewolf' && github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0'
+    needs: [harness, archive-and-frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-core
+      - name: Release the tested package and its checksum (no registry publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=endless-werewolf-core-0.1.0.tgz
+          sha256sum "$file" > SHA256SUMS
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA" > notes.md
+          grep -q '^# Endless Werewolf v0.1.0' notes.md
+          gh release create "$GITHUB_REF_NAME" "$file" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title 'Endless Werewolf v0.1.0 — Public Preview' --notes-file notes.md

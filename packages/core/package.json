@@ -2,7 +2,10 @@
   "name": "@endless-werewolf/core",
   "version": "0.1.0",
   "type": "module",
-  "description": "Zero-runtime-dependency AI agent harness for tool execution, private workspaces, multi-agent discussion and deterministic provider replay.",
+  "description": "TypeScript harness for multiplayer AI board games with hidden information, simultaneous decisions, replay and evaluation. No runtime dependencies.",
+  "keywords": ["board-games", "multi-agent", "hidden-information", "simulation", "llm", "replay", "typescript"],
+  "homepage": "https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme",
+  "bugs": "https://github.com/ShawTim/endless-werewolf/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ShawTim/endless-werewolf.git",
