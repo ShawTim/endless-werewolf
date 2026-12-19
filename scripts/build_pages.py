@@ -18,7 +18,10 @@ WORKSPACE = Path(__file__).resolve().parents[1]
 DATA_GAMES = WORKSPACE / "data" / "games"
 DOCS = WORKSPACE / "docs"
 # Only these public viewer assets and FILES_TO_COPY may enter a standalone site.
-VIEWER_FILES = ("index.html", "home.css", "home.js", "2d.html", "reader.js", "reader.css", "3d.html", "app.min.js", "styles.min.css", "players.json", "classic_cast.json", "trpg_cast.json", "favicon.ico",
+VIEWER_FILES = ("index.html", "observatory.css", "observatory.js", "observation.js", "classic-replay.js", "demo-boards.json",
+                "audio/day.mp3", "audio/night.mp3", "art/roles.webp",
+                "art/astrolabe.webp", "art/valley.webp", "art/moonrise.webp", "art/onenight.webp", "art/classic.webp", "art/trpg.webp", "art/ember-market.webp", "art/liars-dice.webp",
+                "framework.html", "home.css", "home.js", "2d.html", "reader.js", "reader.css", "3d.html", "app.min.js", "styles.min.css", "players.json", "classic_cast.json", "trpg_cast.json", "favicon.ico",
                 "favicon-32.png", "apple-touch-icon.png", "og-image.jpg", "welcome-bg.webp",
                 "hero-tabletop.webp", "plate-classic.webp", "plate-onenight.webp", "card-back-foil.webp",
                 "tex-cottage.webp", "tex-grass.webp", "tex-roof.webp", "tex-stone.webp", "tex-wood.webp")
@@ -102,6 +105,7 @@ def build_index(games_root=DATA_GAMES, site=DOCS):
             raise ValueError('Use a new/empty --site-dir or one previously built from this archive')
         marker.write_text(source)
         for name in VIEWER_FILES:
+            (site / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(DOCS / name, site / name)
     dest = site / 'data' / 'games'
     dest.mkdir(parents=True, exist_ok=True)

@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "examples/read-brief.mjs",
+    "examples/starter-board.mjs",
     "README.md",
     "LICENSE"
   ],

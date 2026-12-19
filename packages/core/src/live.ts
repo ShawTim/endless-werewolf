@@ -44,6 +44,8 @@ export interface LiveOptions {
   maxActsPerSeat?: number;
   wordsPerMinute?: number;
   minThinkMs?: number;
+  /** Equal virtual decision time for all seats. Does not change measured provider statistics. */
+  fixedThinkMs?: number;
   /** Wake a silent seat after this long even if its condition never fires. */
   idleWakeMs?: number | null; // null: sleep until the requested event/timer
   /** Recheck a queued draft at most once, only on relevant new speech. */
@@ -82,7 +84,9 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
   const seats = o.seats ?? table.ids;
   const order = new Map(seats.map((s, i) => [s, i]));
   const wpm = o.wordsPerMinute ?? 220;
-  const minThink = o.minThinkMs ?? 1500;
+  const fixed = o.fixedThinkMs;
+  if (fixed !== undefined && (!Number.isSafeInteger(fixed) || fixed < 1)) throw new Error('invalid fixedThinkMs');
+  const minThink = fixed ?? o.minThinkMs ?? 1500;
   const idle = o.idleWakeMs === undefined ? 20_000 : o.idleWakeMs;
   const maxSpeeches = o.maxSpeechesPerSeat ?? Infinity;
   const maxActs = o.maxActsPerSeat ?? 12;
@@ -159,7 +163,7 @@ export async function runLive(table: Table, o: LiveOptions): Promise<LiveStats> 
       tools, maxSteps: o.maxSteps ?? 4,
       fallback: () => ({ listen: "any_speech" }),
     }).then((res: ActResult) => {
-      const thinkMs = Math.max(minThink, res.latencyMs || thinkRng.get(seat)!.int(1500, 5000));
+      const thinkMs = fixed ?? Math.max(minThink, res.latencyMs || thinkRng.get(seat)!.int(1500, 5000));
       inflight.delete(seat);
       const kept = draft && utter === draft.utter;
       const review: ReviewResult | undefined = draft ? { decision: kept ? "keep" : utter ? "replace" : "withdraw", fallback: res.fallback } : undefined;

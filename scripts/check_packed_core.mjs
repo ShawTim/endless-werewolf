@@ -19,7 +19,7 @@ try {
   const archive = `endless-werewolf-core-${version}.tgz`;
   const { stdout: listing } = await run('tar', ['-tzf', archive], {cwd});
   const entries = listing.trim().split('\n');
-  assert.ok(entries.every(p => /^package\/(?:package\.json|README\.md|LICENSE|examples\/read-brief\.mjs|dist\/(?:node\/)?[\w-]+\.(?:js|d\.ts)(?:\.map)?)$/.test(p)), 'unexpected file in public tarball');
+  assert.ok(entries.every(p => /^package\/(?:package\.json|README\.md|LICENSE|examples\/(?:read-brief|starter-board)\.mjs|dist\/(?:node\/)?[\w-]+\.(?:js|d\.ts)(?:\.map)?)$/.test(p)), 'unexpected file in public tarball');
   assert.ok(entries.includes('package/LICENSE'), 'missing license in public tarball');
   writeFileSync(join(cwd, 'package.json'), JSON.stringify({private:true,type:'module'}));
   await run('npm', ['install','--offline','--ignore-scripts','--no-audit','--no-fund',`./${archive}`], {cwd});
@@ -30,6 +30,9 @@ export const archive: string = gamesRoot('.');
 export type Backend = Provider;`);
   await run(process.execPath, [join(root,'node_modules/typescript/bin/tsc'), '--module','NodeNext','--target','ES2022','--strict','--noEmit','consumer.mts'], {cwd});
   copyFileSync(join(cwd,'node_modules/@endless-werewolf/core/examples/read-brief.mjs'), join(cwd,'consumer.mjs'));
+  copyFileSync(join(cwd,'node_modules/@endless-werewolf/core/examples/starter-board.mjs'), join(cwd,'board.mjs'));
+  const example = await run(process.execPath, ['board.mjs'], {cwd});
+  assert.match(example.stdout, /Both split: .*Ada: 3, Ben: 3/);
   let env = {...process.env};
   if (!process.argv.includes('--live')) {
     let i = 0;

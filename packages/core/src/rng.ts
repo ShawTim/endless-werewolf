@@ -69,6 +69,15 @@ export class Rng {
     return this.shuffle(items).slice(0, n);
   }
 
+  snapshot(): number[] { return [this.a >>> 0, this.b >>> 0, this.c >>> 0, this.d >>> 0]; }
+
+  restore(state: number[]): void {
+    if (!Array.isArray(state) || state.length !== 4 || !state.every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) {
+      throw new Error('invalid RNG checkpoint');
+    }
+    [this.a, this.b, this.c, this.d] = state;
+  }
+
   /** Derive an independent stream (e.g. one per player). */
   fork(label: string): Rng {
     return new Rng(`${this.int(0, 2 ** 31)}:${label}`);

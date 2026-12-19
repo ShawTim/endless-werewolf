@@ -31,6 +31,9 @@ export interface BrierSummary {
 }
 
 export interface EventReliability {
+  compactions: number;
+  estimatedTokensRemoved: number;
+  summaryTokens: number;
   acts: number;
   modelCalls: number;
   toolCalls: number;
@@ -116,6 +119,7 @@ export function brierScore(preds: readonly Prediction[]): BrierSummary {
 
 export function emptyReliability(): EventReliability {
   return {
+    compactions: 0, estimatedTokensRemoved: 0, summaryTokens: 0,
     acts: 0, modelCalls: 0, toolCalls: 0, toolRejections: 0, actsWithRejection: 0,
     selfCorrectedActs: 0, fallbacks: 0, totalLatencyMs: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0,
   };
@@ -135,7 +139,12 @@ export function reliabilityBySeat(events: readonly GameEvent[]): Record<SeatId, 
     if (e.kind === "act_start") {
       m.acts++;
       actRejected.set(key, false);
-    } else if (e.kind === "llm_call") {
+    } else if (e.kind === 'context_compacted') {
+      m.compactions++;
+      m.estimatedTokensRemoved += Number(e.data?.beforeTokens ?? 0) - Number(e.data?.afterTokens ?? 0);
+      m.summaryTokens += Number(e.data?.summaryTokens ?? 0);
+    }
+    if (e.kind === 'llm_call' || (e.kind === 'context_compacted' && e.data?.usage)) {
       m.modelCalls++;
       m.totalLatencyMs += Number(e.data?.latencyMs ?? 0);
       const u = (e.data?.usage ?? {}) as Record<string, number>;
@@ -164,6 +173,9 @@ export function reliabilityBySeat(events: readonly GameEvent[]): Record<SeatId, 
 }
 
 export function mergeReliability(target: EventReliability, src: EventReliability): void {
+  target.compactions += src.compactions;
+  target.estimatedTokensRemoved += src.estimatedTokensRemoved;
+  target.summaryTokens += src.summaryTokens;
   target.acts += src.acts;
   target.modelCalls += src.modelCalls;
   target.toolCalls += src.toolCalls;

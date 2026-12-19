@@ -13,6 +13,8 @@
 import { Rng, hashHex } from "./rng.ts";
 import { sampleValue, type JsonSchema } from "./schema.ts";
 
+import type { CompactionResult } from './context.ts';
+
 export const TERMINAL_MARK = "[ENDS TURN]";
 
 export interface ChatToolCall { id: string; type: "function"; function: { name: string; arguments: string } }
@@ -39,16 +41,26 @@ export interface Completion {
   model: string;
 }
 
+/** Only deterministic test providers need a cursor. Never serialize provider configuration. */
+export type ProviderCursor = { kind: 'mock'; calls: number; rng: number[] } | { kind: 'replay'; index: number; prefix: string };
+
 export interface Provider {
+  cursor?(): ProviderCursor | undefined;
+  restoreCursor?(cursor: ProviderCursor): void;
   /** Optional human-facing label; never sent as the API model ID. */
   readonly displayName?: string;
   readonly label: string;
   readonly model: string;
   complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice?: ToolChoice): Promise<Completion>;
+  resolveCompaction?(digest: string, generate: () => Promise<CompactionResult>): Promise<CompactionResult>;
 }
 
 export class ProviderError extends Error {
   override name = "ProviderError";
+}
+
+export function isContextOverflow(e: unknown): e is ProviderError {
+  return e instanceof ProviderError && /context_length_exceeded|maximum context length|context (window|length) (?:exceeded|overflow)|prompt is too long/i.test(e.message);
 }
 
 /** Not a ProviderError on purpose: a drifting replay must abort the game, never fall back. */
@@ -272,6 +284,13 @@ export class MockProvider implements Provider {
     this.rng = new Rng(`${seed}:${label}`);
   }
 
+  cursor(): ProviderCursor { return { kind: 'mock', calls: this.calls, rng: this.rng.snapshot() }; }
+  restoreCursor(cursor: ProviderCursor): void {
+    if (cursor.kind !== 'mock' || !Number.isSafeInteger(cursor.calls) || cursor.calls < 0) throw new Error('invalid mock cursor');
+    this.rng.restore(cursor.rng);
+    this.calls = cursor.calls;
+  }
+
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
     this.calls++;
     let stepsThisAct = 0;
@@ -308,10 +327,19 @@ export class MockProvider implements Provider {
 // Record / replay
 // ---------------------------------------------------------------------------
 
-export interface CassetteEntry { agent: string; digest: string; completion: Completion; displayName?: string }
+export type CassetteEntry = { agent: string; digest: string; displayName?: string } & (
+  | { kind?: 'completion'; completion: Completion }
+  | { kind: 'compaction'; model: string; result: CompactionResult }
+  | { kind: 'overflow'; model: string; error: string }
+);
 
 export class RecordingProvider implements Provider {
   get displayName() { return this.inner.displayName; }
+  cursor() { return this.inner.cursor?.(); }
+  restoreCursor(cursor: ProviderCursor): void {
+    if (!this.inner.restoreCursor) throw new Error('provider has no cursor');
+    this.inner.restoreCursor(cursor);
+  }
   readonly label: string;
   readonly model: string;
   private readonly inner: Provider;
@@ -326,9 +354,21 @@ export class RecordingProvider implements Provider {
 
   async complete(messages: ChatMessage[], tools: ToolSchema[], toolChoice: ToolChoice = "auto"): Promise<Completion> {
     const digest = requestDigest(messages, tools);
-    const completion = await this.inner.complete(messages, tools, toolChoice);
+    let completion: Completion;
+    try {
+      completion = await this.inner.complete(messages, tools, toolChoice);
+    } catch (e) {
+      if (isContextOverflow(e)) this.sink({ agent: this.label, digest, kind: 'overflow', error: e.message, model: this.model, displayName: this.displayName });
+      throw e;
+    }
     this.sink({ agent: this.label, digest, completion, ...(this.displayName && { displayName: this.displayName }) });
     return completion;
+  }
+
+  async resolveCompaction(digest: string, generate: () => Promise<CompactionResult>): Promise<CompactionResult> {
+    const result = await generate();
+    this.sink({ agent: this.label, digest, kind: 'compaction', model: this.model, result, displayName: this.displayName });
+    return result;
   }
 }
 
@@ -344,16 +384,39 @@ export class ReplayProvider implements Provider {
     this.label = label;
     this.strict = strict;
     this.entries = entries.filter((e) => e.agent === label);
-    this.model = this.entries[0]?.completion.model ?? "replay";
+    const first = this.entries[0];
+    this.model = !first ? 'replay' : 'completion' in first ? first.completion.model : first.model;
   }
 
-  async complete(messages: ChatMessage[], tools: ToolSchema[]): Promise<Completion> {
+  cursor(): ProviderCursor {
+    return { kind: 'replay', index: this.index, prefix: hashHex(JSON.stringify(this.entries.slice(0, this.index))) };
+  }
+  restoreCursor(cursor: ProviderCursor): void {
+    if (cursor.kind !== 'replay' || !Number.isSafeInteger(cursor.index) || cursor.index < 0 || cursor.index > this.entries.length
+      || cursor.prefix !== hashHex(JSON.stringify(this.entries.slice(0, cursor.index)))) throw new ReplayDivergence('incompatible replay cursor');
+    this.index = cursor.index;
+  }
+
+  private take(digest: string): CassetteEntry {
     const entry = this.entries[this.index];
     if (!entry) throw new ReplayDivergence(`cassette exhausted for ${this.label} at call ${this.index}`);
     this.index++;
-    if (this.strict && entry.digest !== requestDigest(messages, tools)) {
+    if (this.strict && entry.digest !== digest) {
       throw new ReplayDivergence(`${this.label} call ${this.index - 1}: request differs from the recording`);
     }
+    return entry;
+  }
+
+  async resolveCompaction(digest: string): Promise<CompactionResult> {
+    const entry = this.take(digest);
+    if (entry.kind !== 'compaction') throw new ReplayDivergence(`${this.label}: expected compaction`);
+    return structuredClone(entry.result);
+  }
+
+  async complete(messages: ChatMessage[], tools: ToolSchema[]): Promise<Completion> {
+    const entry = this.take(requestDigest(messages, tools));
+    if (entry.kind === 'overflow') throw new ProviderError(entry.error);
+    if (entry.kind === 'compaction') throw new ReplayDivergence(`${this.label}: expected completion`);
     return structuredClone(entry.completion);
   }
 }

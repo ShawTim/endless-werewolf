@@ -1,6 +1,7 @@
 // Endless Werewolf · public, spoiler-free replay reader.
 // Reads only public artefacts (public_report.json, day/vote/resolve results, manifest models).
 // Nothing beyond the current step is ever rendered.
+import { classicSteps } from './classic-replay.js';
 const $ = id => document.getElementById(id);
 const url = new URL(location.href);
 
@@ -214,6 +215,7 @@ function setStatus(message, tone = 'info', retryMode = null) {
 
 function layoutCopy() {
   document.documentElement.lang = state.zh ? 'zh-Hant' : 'en';
+  document.querySelector('.brand').href = './?lang=' + tr('zh', 'en');
   $('skip-link').textContent = tr('跳至對局內容', 'Skip to replay');
   $('brand-sub').textContent = tr('多代理遊戲框架 · 公開戰報', 'Agent harness · public replays');
   $('lang').textContent = state.zh ? 'EN' : '中';
@@ -241,43 +243,36 @@ function layoutCopy() {
 // ---------------------------------------------------------------- model
 
 function buildSteps(report, oneNight) {
-  const out = [];
-  let alive = report.players.slice();
-  const speechCount = new Map();
-  const dayLabel = d => tr(`第 ${d} 日`, `Day ${d}`);
-
-  for (const d of report.days) {
-    if (!oneNight) {
-      alive = d.survivors.slice();
-      out.push({ kind: 'dawn', day: d.day, chapter: `d${d.day}`, victim: d.dawnVictim, alive: alive.slice() });
-    }
-    for (const s of d.speeches) {
-      const n = (speechCount.get(s.speaker) || 0) + 1;
-      speechCount.set(s.speaker, n);
-      out.push({
-        kind: 'speech', day: d.day, chapter: `d${d.day}`, actor: s.speaker, turn: n,
-        text: state.zh ? (s.zh ?? s.text) : s.text,
-        target: s.target ?? null, stance: s.stance ?? null, claim: s.claim ?? null,
-        stale: s.stale ?? null, alive: alive.slice(),
-      });
-    }
-    if (d.votes && Object.keys(d.votes).length) {
-      const expelled = Array.isArray(d.expelled) ? d.expelled : d.expelled ? [d.expelled] : [];
-      alive = alive.filter(n => !expelled.includes(n));
-      out.push({ kind: 'ballot', day: d.day, chapter: `v${d.day}`, votes: d.votes, expelled, alive: alive.slice() });
-    }
-  }
-  out.push({
-    kind: 'result', day: report.days.length, chapter: 'end', winner: report.winner, alive: alive.slice(),
-    stats: {
-      days: report.days.length,
-      speeches: out.filter(s => s.kind === 'speech').length,
-      survivors: alive.length,
-      total: report.players.length,
-    },
+  // All Classic surfaces share the same list of public events and cursor.
+  // The One Night archive has one discussion, optional ballot and a result.
+  const frames = oneNight ? oneNightFrames(report) : classicSteps(report, state.zh, label);
+  const turns = new Map();
+  let speeches = 0;
+  return frames.map((frame,i) => {
+    const {type:kind,day,alive,eliminated,actor}=frame;
+    const step={...frame,kind,i,chapter:kind==='result'?'end':(kind==='ballot'?'v':'d')+day,
+      dayLabel:kind==='result'?tr('結局','Finale'):tr(`第 ${day} 日`,`Day ${day}`)};
+    if(kind==='speech') {
+      speeches++;
+      step.turn=(turns.get(actor)||0)+1;
+      turns.set(actor,step.turn);
+    } else if(kind==='dawn') step.victim=eliminated;
+    else if(kind==='ballot') step.expelled=frame.expelled ?? (eliminated?[eliminated]:[]);
+    else if(kind==='result') step.stats={days:day,speeches,survivors:alive.length,total:report.players.length};
+    return step;
   });
-  out.forEach((s, i) => { s.dayLabel = s.kind === 'result' ? tr('結局', 'Finale') : dayLabel(s.day); s.i = i; });
-  return out;
+}
+
+function oneNightFrames(report) {
+  const {day, speeches, votes, expelled:removed} = report.days[0];
+  const expelled = Array.isArray(removed) ? removed : removed ? [removed] : [];
+  const alive=report.players;
+  const frames=speeches.map(s=>({ type:'speech', day, alive, actor:s.speaker, text:s.text,
+    target:s.target, stance:s.stance, claim:s.claim, stale:s.stale }));
+  const survivors=alive.filter(name=>!expelled.includes(name));
+  if (Object.keys(votes).length) frames.push({ type:'ballot',day,alive:survivors,votes,expelled });
+  frames.push({type:'result',day,alive:survivors,winner:report.winner});
+  return frames;
 }
 
 function buildTrpgSteps(report, base) {
@@ -691,9 +686,9 @@ function feedItem(step) {
   again.type = 'button';
   again.onclick = () => go(0);
   actions.append(again);
-  if (state.oneNight) {
+  if (state.oneNight || isClassic(state.game)) {
     const link = el('a', 'btn btn-subtle', tr('3D 圓桌重播 ↗', '3D table replay ↗'));
-    link.href = `./3d.html?game=${encodeURIComponent(state.game.game_id)}&lang=${state.zh ? 'zh' : 'en'}`;
+    link.href = `./3d.html?game=${encodeURIComponent(state.game.game_id)}&lang=${state.zh ? 'zh' : 'en'}${isClassic(state.game) ? '&mode=classic' : ''}`;
     actions.append(link);
   }
   card.append(actions);
@@ -736,8 +731,9 @@ function scrollToCurrent(force = false) {
   const anchorBottom = (!hint.hidden ? hint : item).getBoundingClientRect().bottom;
   let topLimit = document.querySelector('.topbar').getBoundingClientRect().bottom;
   const strip = $('strip');
-  if (getComputedStyle(strip).display !== 'none') topLimit = Math.max(topLimit, strip.getBoundingClientRect().bottom);
-  if (!$('filter-bar').hidden) topLimit = Math.max(topLimit, $('filter-bar').getBoundingClientRect().bottom);
+  // Reserve the pinned height, not the strip's current position below the hero.
+  // Otherwise the first advance stops short by the remaining hero height.
+  topLimit += strip.offsetHeight + $('filter-bar').offsetHeight;
   topLimit += 12;
   const bottomLimit = $('dock').querySelector('.dock-inner').getBoundingClientRect().top - 20;
   let delta = 0;
@@ -905,7 +901,17 @@ function renderRing(step) {
 
 function renderStrip(step) {
   const strip = $('strip');
+  const previous = strip.scrollLeft;
   strip.replaceChildren(...state.roster.map(name => seatButton(name, step, true)));
+  // Follow an off-screen speaker without moving the page or overriding a manual pan.
+  strip.scrollLeft = previous;
+  const active = strip.querySelector('.is-speaking, .is-victim, .is-expelled');
+  if (active && strip.scrollWidth > strip.clientWidth && !state.filter) {
+    const left = active.offsetLeft;
+    if (left < previous || left + active.offsetWidth > previous + strip.clientWidth) {
+      strip.scrollTo({ left: left + (active.offsetWidth - strip.clientWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+  }
 }
 
 function renderChapters() {
@@ -937,6 +943,9 @@ function renderChapters() {
     li.append(el('span', 'chapter-dot'), el('span', 'chapter-title', tr('未揭曉…', 'Still to come…')));
     list.append(li);
   }
+  // Scroll just the chapter list; scrollIntoView would also move the transcript.
+  const panel = list.parentElement;
+  panel.scrollTop = panel.scrollHeight - panel.clientHeight;
 }
 
 // ---------------------------------------------------------------- render loop
@@ -944,7 +953,7 @@ function renderChapters() {
 function renderDock(step) {
   const total = state.steps.length;
   $('progress').textContent = `${state.index + 1} / ${total}`;
-  $('step-meta').textContent = `${step.dayLabel} · ${kindLabel(step.kind)}`;
+  $('step-meta').textContent = step.kind === 'result' ? kindLabel(step.kind) : `${step.dayLabel} · ${kindLabel(step.kind)}`;
   const scrub = $('scrub');
   scrub.max = String(total);
   scrub.value = String(state.index + 1);
@@ -975,6 +984,12 @@ function render({ scroll = true } = {}) {
 }
 
 function persistUrl() {
+  const stage = $('stage-link');
+  stage.hidden = !isClassic(state.game);
+  if (!stage.hidden) {
+    stage.title = tr('在 3D 公開圓桌繼續', 'Continue at the public 3D table');
+    stage.href = `./3d.html?mode=classic&game=${encodeURIComponent(state.game.game_id)}&lang=${state.zh?'zh':'en'}&publicStep=${state.index+1}`;
+  }
   url.searchParams.set('lang', state.zh ? 'zh' : 'en');
   if (state.game) url.searchParams.set('game', state.game.game_id);
   if (state.steps.length) url.searchParams.set('step', String(state.index + 1));
@@ -984,9 +999,9 @@ function persistUrl() {
 function go(i, { fromPlayback = false } = {}) {
   if (!state.steps.length) return;
   const clamped = Math.max(0, Math.min(i, state.steps.length - 1));
-  if (!fromPlayback) schedulePlayback();
   if (clamped === state.index) return;
   state.index = clamped;
+  if (!fromPlayback) schedulePlayback();
   render();
   persistUrl();
 }
@@ -999,10 +1014,10 @@ function toggleFilter(name) {
 // ---------------------------------------------------------------- playback
 
 function stepDuration(step) {
-  if (step.kind !== 'speech') return 3200;
-  const text = step.text || '';
+  const text = step.text || step.narration || step.reason || step.note || (step.kind === 'trpg-resolution' && step.outcome);
+  if (!text) return 3200;
   const ms = /[\u3400-\u9fff]/.test(text) ? text.length * 45 : text.split(/\s+/).length * 220;
-  return Math.max(2400, Math.min(9000, ms + 800));
+  return state.trpg ? Math.max(3200, Math.min(16000, ms + 1800)) : Math.max(2400, Math.min(9000, ms + 800));
 }
 
 function updatePlayButton() {
@@ -1086,7 +1101,8 @@ async function loadGame({ keep = false } = {}) {
   const gen = ++state.generation;
   const game = state.games.find(g => g.game_id === $('archive').value);
   if (!game) return;
-  const keepIndex = keep ? state.index : Math.max(0, Number(url.searchParams.get('step') || 1) - 1);
+  const requestedStep = Number(url.searchParams.get('step'));
+  const keepIndex = keep ? state.index : Number.isSafeInteger(requestedStep) ? requestedStep - 1 : 0;
   const keepFilter = keep ? state.filter : null;
   state.playing = false;
   clearTimeout(state.timer);
@@ -1130,6 +1146,9 @@ async function loadGame({ keep = false } = {}) {
       ? tr('圖文跑團 TRPG', 'Illustrated TRPG')
       : oneNight ? tr('一夜狼人殺', 'One Night Werewolf') : tr('傳統狼人殺', 'Classic Werewolf');
     $('mode-badge').dataset.mode = trpg ? 'trpg' : oneNight ? 'one-night' : 'classic';
+    const hero = document.querySelector('.game-hero');
+    if (trpg) hero.removeAttribute('data-plate');
+    else hero.dataset.plate = $('mode-badge').dataset.mode;
     $('size-badge').textContent = trpg
       ? tr(`1 位 GM + ${state.roster.length - 1} 位冒險者`, `1 GM + ${state.roster.length - 1} Adventurers`)
       : tr(`${state.roster.length} 位 AI 玩家`, `${state.roster.length} AI players`);
@@ -1148,7 +1167,8 @@ async function loadGame({ keep = false } = {}) {
     $('dock').hidden = false;
     render({ scroll: false });
     persistUrl();
-    if (state.index > 0) setTimeout(() => scrollToCurrent(true), 60);
+    if (state.index > 0) requestAnimationFrame(() => scrollToCurrent(true));
+    else if (!keep) window.scrollTo(0, 0);
   } catch (err) {
     if (gen !== state.generation) return;
     $('app').hidden = true;

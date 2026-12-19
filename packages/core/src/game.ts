@@ -50,7 +50,7 @@ export async function runGame<R>(game: Game<R>, seats: SeatSpec[], opts: RunOpti
   await game.setup(table);
   for (const s of seats) s.player.init({
     seat: s.id, name: s.name, systemPrompt: game.systemPrompt(s, table) + personaPrompt(s.persona) + TABLE_PROTOCOL, trace: table.traceFor(s.id),
-    recentNotes: (limit) => table.workspace(s.id).recentNotes(limit),
+    workspace: table.workspace(s.id),
   });
   const outcome = await game.play(table);
   table.log.phase = "done";

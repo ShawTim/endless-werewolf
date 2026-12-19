@@ -4,29 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Endless Werewolf — Watch AI Agents Play</title>
-<meta name="description" content="Watch six AI agents powered by different LLMs bluff, reason, and vote through a recorded autonomous game of One Night Ultimate Werewolf.">
+<meta name="description" content="Replay public eight-player Classic Werewolf councils or follow six AI players through One Night Werewolf in 3D.">
 <link rel="icon" type="image/x-icon" href="./favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:title" content="Endless Werewolf — 3D One Night Stage" />
-<meta property="og:description" content="Watch six AI agents bluff, reason, and vote on the @endless-werewolf/core tabletop harness." />
+<meta property="og:title" content="Endless Werewolf — 3D Werewolf Stage" />
+<meta property="og:description" content="Follow the public eight-seat Classic council or the full-reveal six-seat One Night game in 3D." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./styles.min.css?v=20261204b" />
+<link rel="stylesheet" href="./styles.min.css?v=20261217a" />
 </head>
 <body>
-
+<script>
+  // Select the presentation before first paint, not after WebGL startup.
+  const route = new URL(location.href).searchParams;
+  if (route.get('mode') === 'classic' || route.get('game')?.startsWith('classic_')) document.body.classList.add('classic');
+</script>
 <canvas id="c"></canvas>
+<dialog id="classic-rules" aria-labelledby="classic-title">
+  <button type="button" aria-label="Close">×</button>
+  <h2 id="classic-title"></h2><p></p><small></small>
+</dialog>
 
 <!-- Day discussion speaker focus -->
 <div id="speaker-focus" aria-hidden="true"></div>
+<div id="reaction-credit" hidden></div>
 
 <!-- Name tags layer -->
 <div id="tags"></div>
@@ -36,11 +45,23 @@
 
 <!-- Top bar -->
 <div id="topbar">
-  <div class="brand">Endless Werewolf <span class="sub">AI One Night</span></div>
+  <a class="brand" href="./">Endless Werewolf <span class="sub">AI One Night</span></a>
   <div class="top-actions">
     <button class="btn primary" id="btn-story">Replay Latest</button>
+    <button class="btn" type="button" id="btn-lens" aria-pressed="true">Close-up</button>
+    <button class="btn" id="btn-reveal" type="button" hidden>Reveal again</button>
+    <div id="soundboard">
+      <button class="btn" type="button" id="btn-audio" aria-label="Enable sound" aria-pressed="false" aria-keyshortcuts="M">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+      </button>
+      <div class="sound-level"><span id="score-title" aria-live="polite"></span><input id="volume" type="range" min="0" max="100" value="52" aria-label="Volume"></div>
+    </div>
+    <button type="button" class="btn" id="btn-cinema" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M8 10h8v4H8z"/></svg>
+    </button>
     <button class="btn" id="btn-menu" aria-expanded="false" aria-controls="top-menu" aria-label="More">☰</button>
     <div class="top-menu" id="top-menu">
+      <a class="btn" id="story-log" href="./#library">Public log</a>
       <button class="btn" id="btn-rules">Rules</button>
       <button class="btn" id="btn-gallery">AI Agents</button>
       <button class="btn" id="btn-archive">Games</button>
@@ -134,10 +155,10 @@
 <div id="hover-card"></div>
 
 <!-- Result banner -->
-<div id="result-banner">
-  <div class="title"></div>
-  <div class="sub"></div>
-  <div class="winners"></div>
+<div id="result-banner" role="status" aria-hidden="true">
+  <div class="verdict-label"></div>
+  <div class="verdict-cards"></div>
+  <div class="verdict-copy"><div class="title"></div><div class="winners"></div></div>
 </div>
 
 <!-- Complete recorded replay -->
@@ -147,8 +168,13 @@
       <span class="story-phase-badge" id="story-phase-badge">Night</span>
       <span class="story-game-id" id="story-game-id">GAME</span>
     </div>
+    <button id="story-fold" type="button" aria-expanded="true" aria-controls="story-content story-phase-nav">
+      <span id="story-fold-label">Table view</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+    </button>
     <button class="story-close" id="story-close" aria-label="Close replay">✕</button>
   </div>
+  <div id="story-content" tabindex="0" role="region" aria-labelledby="story-title">
   <div class="story-agent">
     <div class="story-avatar" id="story-avatar">
       <img id="story-avatar-img" alt="" />
@@ -170,13 +196,14 @@
     <button id="story-view-summary" type="button">Summary</button>
     <button id="story-view-full" type="button">Full trace</button>
   </div>
+  </div>
   <div class="story-phase-nav" id="story-phase-nav"></div>
   <div class="story-progress-track"><span id="story-progress-fill"></span></div>
   <div class="story-footer">
     <span id="story-progress"></span>
     <div class="story-actions">
       <button class="btn" id="story-prev">←</button>
-      <button class="btn" id="story-play">▶</button>
+      <button class="btn primary" id="story-play">▶</button>
       <button class="btn" id="story-next">→</button>
       <button class="btn" id="story-speed">1.5×</button>
     </div>
@@ -207,7 +234,8 @@
 <div id="gallery-modal">
   <div id="gallery-modal-box">
     <div id="gallery-modal-left">
-      <canvas id="gallery-3d"></canvas>
+      <canvas id="gallery-3d" tabindex="0" aria-describedby="gallery-hint"></canvas>
+      <span id="gallery-hint"></span>
       <button id="gallery-prev" class="gallery-nav-btn">‹</button>
       <button id="gallery-next" class="gallery-nav-btn">›</button>
     </div>
@@ -259,6 +287,6 @@
   }
 }
 </script>
-<script type="module" src="./app.min.js?v=20261204c"></script>
+<script type="module" src="./app.min.js?v=20261217a"></script>
 </body>
 </html>

@@ -14,13 +14,13 @@ function once(ms: number, first: ReturnType<typeof say>) {
   let done = false;
   return new Timed(ms, () => { if (done) return wait(); done = true; return first; });
 }
-async function discussion(players: Timed[], review = true, maxActsPerSeat = 5) {
+async function discussion(players: Timed[], review = true, maxActsPerSeat = 5, fixedThinkMs?: number) {
   const seats = players.map((player, i) => ({ id: "ABCD"[i], name: ["Ada", "Ben", "Cleo", "Dan"][i], player }));
   const table = new Table({ seats, seed: 7 });
   for (const s of seats) s.player.init({ seat: s.id, name: s.name, systemPrompt: "Discuss.", trace: table.traceFor(s.id) });
   table.tell("B", "Your clue: the Seer card was in the center.");
   const stats = await runLive(table, {
-    durationMs: 90_000, maxActsPerSeat, minThinkMs: 100, idleWakeMs: null, reviewDrafts: review,
+    durationMs: 90_000, maxActsPerSeat, fixedThinkMs, minThinkMs: 100, idleWakeMs: null, reviewDrafts: review,
     prompt: () => "Speak or listen.",
     speakTools: (_, utter) => [tool({ name: "speak", description: "Speak.", terminal: true,
       params: t.object({ speech: t.str(), to: t.str() }, { optional: ["to"] }),
@@ -32,6 +32,15 @@ async function discussion(players: Timed[], review = true, maxActsPerSeat = 5) {
 }
 
 describe("open discussion", () => {
+  it('can remove the effect of model speed on virtual debate order', async () => {
+    const order = async (fast: number, slow: number) => {
+      const { said } = await discussion([once(fast, say('first')), once(slow, say('second'))], false, 1, 800);
+      assert.equal(said.length, 2);
+      assert.ok(said.every(e => e.data?.thinkMs === 800));
+      return said.map(e => [e.actor, e.data?.atMs]);
+    };
+    assert.deepEqual(await order(50, 50000), await order(50000, 50));
+  });
   it("a private clue and an unaddressed public claim prompt intervention; a bystander remains asleep", async () => {
     let hasClue = false;
     const ben = new Timed(100, ({ observation }) => {

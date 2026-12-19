@@ -4,8 +4,8 @@
  *
  * Commands:
  *   endless-werewolf probe                                      check all providers in .env
- *   endless-werewolf run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [options]        run 1 game with live event stream
- *   endless-werewolf tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice> [options] rotated-seat multi-game benchmark
+ *   endless-werewolf run <classic-werewolf|one-night-werewolf|trpg|liars-dice|ember-market> [options]        run 1 game with live event stream
+ *   endless-werewolf tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice|ember-market> [options] rotated-seat multi-game benchmark
  *   endless-werewolf inspect <events.jsonl> [--seat <id|gm>]    visibility-filtered Seat Inspector
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -13,16 +13,17 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
-  LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, ScriptedPlayer, buildProvider, canSee,
+  BoardAdapter, spectatorEvent, verifyGame, LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, ScriptedPlayer, buildProvider, canSee,
   discoverEnvProfiles, formatEvent, parseSeatSpecs, randomPolicy, runGame, runTournament, t, tool, toolSchema,
-  type Game, type GameEvent, type Provider, type ProviderProfile, type SeatSpec,
+  type CompactionOptions, type Game, type GameEvent, type Provider, type ProviderProfile, type SeatSpec,
 } from "@endless-werewolf/core";
 import { cassetteWriter, gamesRoot, loadDotenv, readCassette, reserveGame } from "@endless-werewolf/core/node";
 import { Werewolf, type WerewolfConfig } from "../games/werewolf/src/game.ts";
 import { exportReplay, needsChinese } from "../games/werewolf/src/replay-export.ts";
 import type { PlayerProfile } from "../games/werewolf/src/rules.ts";
 import { ClassicWerewolf, type HuntOrder } from '../games/classic-werewolf/src/index.ts';
-import { LiarsDice, heuristicPolicy } from "../games/liars-dice/src/index.ts";
+import { LiarsDice, diceRules, heuristicPolicy } from "../games/liars-dice/src/index.ts";
+import { emberMarket } from '../games/ember-market/src/index.ts';
 import { TrpgAdventure, type AdventurerSpec, type TrpgScenario } from "../games/trpg/src/index.ts";
 import { createCommandImageHook } from "../games/trpg/src/image-hook.ts";
 
@@ -36,8 +37,10 @@ const providerProfiles = existsSync(providersPath) ? readJson<Record<string, Pro
 function usage(): never {
   console.log(`Usage:
   npm run endless-werewolf -- probe
-  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file>] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--english-only | --inline-bilingual] [--image-cmd <cmd>] [--scenes N] [--scenario default|improvise|<file.json>] [--theme <prompt>]
-  npm run endless-werewolf -- tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice> [--games 6] [--mock] [--seats a,b] [--seed N] [--out <dir>]
+  npm run endless-werewolf -- verify <liars-dice|ember-market> [--seeds 100 | --seed N] [--players 4] [--max-turns 1000]
+  npm run endless-werewolf -- run <classic-werewolf|one-night-werewolf|trpg|liars-dice|ember-market> [--mock] [--seats a,b] [--seed N] [--record] [--replay <file> [--legacy-dice]] [--compaction hybrid|sliding] [--context-tokens N] [--out <archive-root>] [--quiet] [--no-draft-review] [--event-only] [--first-hunt-order seat|shuffled] [--live-acts N] [--fixed-think-ms N] [--english-only | --inline-bilingual] [--image-cmd <cmd>] [--scenes N] [--scenario default|improvise|<file.json>] [--theme <prompt>]
+  npm run endless-werewolf -- tournament <classic-werewolf|one-night-werewolf|trpg|liars-dice|ember-market> [--games 6] [--fixed-think-ms N] [--compaction hybrid|sliding] [--context-tokens N] [--mock] [--seats a,b] [--seed N] [--out <dir>]
+  npm run endless-werewolf -- spectate <events.jsonl>  # public JSONL only
   npm run endless-werewolf -- inspect <events.jsonl> [--seat <id|gm>]`);
   process.exit(0);
 }
@@ -71,7 +74,25 @@ async function cmdProbe() {
   }
 }
 
-function makePlayer(spec: string, seatName: string, seed: number, opts: { mock?: boolean; record?: (e: any) => void; replay?: any[]; loose?: boolean }) {
+function fixedTiming(game: string, value?: string): Partial<WerewolfConfig> {
+  if (value === undefined) return {};
+  if (!['werewolf', 'one-night-werewolf', 'classic-werewolf'].includes(game)) throw new Error('--fixed-think-ms requires live Werewolf');
+  const fixedThinkMs = Number(value);
+  if (!Number.isSafeInteger(fixedThinkMs) || fixedThinkMs < 1) throw new Error('--fixed-think-ms requires a positive integer');
+  return { fixedThinkMs };
+}
+
+const contextFlags = { 'fixed-think-ms': { type: 'string' }, compaction: { type: 'string' }, 'context-tokens': { type: 'string' } } as const;
+function contextOptions(args: { compaction?: string; 'context-tokens'?: string }): CompactionOptions | undefined {
+  if (args.compaction === undefined && args['context-tokens'] === undefined) return;
+  const strategy = args.compaction ?? 'hybrid';
+  if (strategy !== 'hybrid' && strategy !== 'sliding') throw new Error('--compaction requires hybrid or sliding');
+  const maxTokens = Number(args['context-tokens'] ?? 16000);
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) throw new Error('--context-tokens requires a positive integer');
+  return { strategy, maxTokens };
+}
+
+function makePlayer(spec: string, seatName: string, seed: number, opts: { compaction?: CompactionOptions; mock?: boolean; record?: (e: any) => void; replay?: any[]; loose?: boolean }) {
   if (spec === "random") return { player: new ScriptedPlayer(randomPolicy, { seed, model: "baseline:random" }), model: "baseline:random" };
   if (spec === "heuristic") return { player: new ScriptedPlayer(heuristicPolicy(), { seed, model: "baseline:heuristic" }), model: "baseline:heuristic" };
   let provider: Provider = opts.replay
@@ -80,7 +101,7 @@ function makePlayer(spec: string, seatName: string, seed: number, opts: { mock?:
       ? new MockProvider(seatName, seed, spec === "mock" ? "mock" : `mock-${spec}`)
       : buildProvider(spec, providerProfiles, seatName, process.env, seed);
   if (opts.record) provider = new RecordingProvider(provider, opts.record);
-  return { player: new LLMPlayer(provider), model: provider.model };
+  return { player: new LLMPlayer(provider, { compaction: opts.compaction }), model: provider.model };
 }
 
 function resolveSpecs(seatCount: number, args: { seats?: string; mock?: boolean; replay?: string }): string[] {
@@ -117,12 +138,13 @@ function makeGameFactory(
   config?: Partial<WerewolfConfig>,
   firstHuntOrder: HuntOrder = 'seat',
   trpgOpts?: TrpgCliOpts,
+  legacyBidTool = false,
 ): { seatDefs: { id: string; name: string; persona?: string }[]; create: (gameId: string, gameDir?: string) => Game<unknown>; isWerewolf: boolean } {
   if (gameName === 'classic-werewolf') {
     const cast = readJson<{ id: string; name: string; name_zh: string; persona: string }[]>(join(ROOT, 'data/classic_cast.json'));
     const seatDefs = cast.map((c) => ({ id: c.id, name: c.name, persona: c.persona }));
     const zhNames = Object.fromEntries(cast.map((c) => [c.name, c.name_zh]));
-    return {seatDefs, create:()=>new ClassicWerewolf({firstHuntOrder,maxActs:config?.maxActsPerPlayer, eventOnly:config?.idleWakeMs===null,reviewDrafts:config?.reviewDrafts,bilingual:config?.inlineBilingual,zhNames}),isWerewolf:false};
+    return {seatDefs, create:()=>new ClassicWerewolf({firstHuntOrder,maxActs:config?.maxActsPerPlayer, fixedThinkMs:config?.fixedThinkMs, eventOnly:config?.idleWakeMs===null,reviewDrafts:config?.reviewDrafts,bilingual:config?.inlineBilingual,zhNames}),isWerewolf:false};
   }
   if (gameName === "werewolf" || gameName === 'one-night-werewolf') {
     const profiles = readJson<PlayerProfile[]>(join(ROOT, "data/players.json"));
@@ -161,15 +183,19 @@ function makeGameFactory(
       isWerewolf: false,
     };
   }
+  if (gameName === 'ember-market') {
+    const seatDefs = ['North', 'East', 'South', 'West'].map((name, i) => ({ id: `p${i + 1}`, name }));
+    return { seatDefs, create: () => new BoardAdapter(emberMarket), isWerewolf: false };
+  }
   if (gameName === "liars-dice") {
     const seatDefs = readJson<{ id: string; name: string; persona: string }[]>(join(ROOT, 'data/classic_cast.json')).slice(0, 4).map((c) => ({ id: c.id, name: c.name, persona: c.persona }));
     return {
       seatDefs,
-      create: () => new LiarsDice({ dicePerPlayer: 3 }),
+      create: () => new LiarsDice({ dicePerPlayer: 3, legacyBidTool }),
       isWerewolf: false,
     };
   }
-  throw new Error(`unknown game "${gameName}". Available: classic-werewolf, one-night-werewolf (alias: werewolf), trpg, liars-dice`);
+  throw new Error(`unknown game "${gameName}". Available: classic-werewolf, one-night-werewolf (alias: werewolf), trpg, liars-dice, ember-market`);
 }
 
 async function cmdRun(gameName: string, rest: string[]) {
@@ -180,6 +206,7 @@ async function cmdRun(gameName: string, rest: string[]) {
       seed: { type: "string" },
       out: { type: "string" },
       mock: { type: "boolean", default: false },
+      ...contextFlags,
       record: { type: "boolean", default: false },
       replay: { type: "string" },
       "event-only": { type: "boolean" },
@@ -192,11 +219,13 @@ async function cmdRun(gameName: string, rest: string[]) {
       scenes: { type: "string" },
       scenario: { type: "string" },
       theme: { type: "string" },
+      'legacy-dice': { type: 'boolean' },
       "loose-replay": { type: "boolean", default: false },
       quiet: { type: "boolean", default: false },
     },
   });
-  const config: Partial<WerewolfConfig> = {};
+  const compaction = contextOptions(args);
+  const config: Partial<WerewolfConfig> = fixedTiming(gameName, args['fixed-think-ms']);
   if (args['inline-bilingual']) {
     if (args['english-only']) throw new Error('--inline-bilingual conflicts with --english-only');
     config.inlineBilingual = true;
@@ -239,6 +268,7 @@ async function cmdRun(gameName: string, rest: string[]) {
   if (args.theme !== undefined && gameName !== "trpg") {
     throw new Error("--theme requires trpg");
   }
+  if (args['legacy-dice'] && (gameName !== 'liars-dice' || !args.replay)) throw new Error('--legacy-dice requires liars-dice --replay');
   const order = args['first-hunt-order'];
   if (order !== undefined && (gameName !== 'classic-werewolf' || (order !== 'seat' && order !== 'shuffled'))) throw new Error('--first-hunt-order requires classic-werewolf and seat or shuffled');
   const factory = makeGameFactory(gameName, config, order, {
@@ -247,7 +277,7 @@ async function cmdRun(gameName: string, rest: string[]) {
     scenario: scenarioOpt,
     theme: args.theme,
     quiet: args.quiet,
-  });
+  }, args['legacy-dice']);
   const seed = args.seed ? Number(args.seed) : Math.floor(Math.random() * 2 ** 31);
   const replay = args.replay ? readCassette(resolve(args.replay)) : null;
   const specs = resolveSpecs(factory.seatDefs.length, { seats: args.seats, mock: args.mock, replay: args.replay });
@@ -260,7 +290,7 @@ async function cmdRun(gameName: string, rest: string[]) {
   const record = args.record && !replay ? cassetteWriter(join(gameDir, "cassette.jsonl")) : null;
   const seatNames = Object.fromEntries(factory.seatDefs.map((s) => [s.id, s.name]));
   const seats: SeatSpec[] = factory.seatDefs.map((s, i) => {
-    const { player, model } = makePlayer(specs[i], s.name, seed, { mock: args.mock, record: record ?? undefined, replay: replay ?? undefined, loose: args["loose-replay"] });
+    const { player, model } = makePlayer(specs[i], s.name, seed, { compaction, mock: args.mock, record: record ?? undefined, replay: replay ?? undefined, loose: args["loose-replay"] });
     return { id: s.id, name: s.name, persona: s.persona, player, meta: { profile: specs[i], model } };
   });
   const game = factory.create(gameId, gameDir);
@@ -293,6 +323,14 @@ async function cmdRun(gameName: string, rest: string[]) {
       renameSync(join(gameDir, "manifest.json.tmp"), join(gameDir, "manifest.json"));
     }
   }
+  if (compaction) {
+    const totals = rec.seats.reduce((a, s) => ({
+      compactions: a.compactions + (s.stats.compactions ?? 0),
+      estimatedTokensRemoved: a.estimatedTokensRemoved + (s.stats.estimatedTokensRemoved ?? 0),
+      summaryTokens: a.summaryTokens + (s.stats.summaryTokens ?? 0),
+    }), { compactions: 0, estimatedTokensRemoved: 0, summaryTokens: 0 });
+    console.log('Context:', { ...compaction, ...totals });
+  }
   const calls = rec.seats.reduce((a, s) => a + s.stats.calls, 0);
   const tokens = rec.seats.reduce((a, s) => a + s.stats.promptTokens + s.stats.completionTokens, 0);
   console.log(`\nSummary: ${gameName} (seed=${seed}) | ${rec.outcome.summary} | ${calls} calls, ~${tokens.toLocaleString()} tokens`);
@@ -303,6 +341,7 @@ async function cmdTournament(gameName: string, rest: string[]) {
     args: rest,
     options: {
       seats: { type: "string" },
+      ...contextFlags,
       games: { type: "string", default: "6" },
       seed: { type: "string", default: "100" },
       out: { type: "string" },
@@ -310,7 +349,8 @@ async function cmdTournament(gameName: string, rest: string[]) {
       "no-rotate": { type: "boolean", default: false },
     },
   });
-  const factory = makeGameFactory(gameName);
+  const compaction = contextOptions(args);
+  const factory = makeGameFactory(gameName, fixedTiming(gameName, args['fixed-think-ms']));
   const specs = resolveSpecs(factory.seatDefs.length, { seats: args.seats, mock: args.mock });
   const result = await runTournament({
     games: Number(args.games),
@@ -318,7 +358,7 @@ async function cmdTournament(gameName: string, rest: string[]) {
     rotateSeats: !args["no-rotate"],
     makeGame: ({ index }) => factory.create(`game_${String(index + 1).padStart(6, "0")}`),
     makeSeats: ({ seed }) => factory.seatDefs.map((s, i) => {
-      const { player, model } = makePlayer(specs[i], s.name, seed, { mock: args.mock });
+      const { player, model } = makePlayer(specs[i], s.name, seed, { compaction, mock: args.mock });
       return { id: s.id, name: s.name, persona: s.persona, player, meta: { profile: specs[i], model } };
     }),
     onGameDone: ({ index, seed, rotation, record }) => {
@@ -331,6 +371,27 @@ async function cmdTournament(gameName: string, rest: string[]) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "tournament.json"), JSON.stringify(result.summary, null, 2));
     writeFileSync(join(dir, "tournament.md"), result.markdown);
+  }
+}
+
+function cmdVerify(game: string, rest: string[]) {
+  const { values } = parseArgs({ args: rest, options: {
+    seed: { type: 'string' }, seeds: { type: 'string' }, players: { type: 'string' }, 'max-turns': { type: 'string' },
+  } });
+  if (values.seed !== undefined && values.seeds !== undefined) throw new Error('choose --seed or --seeds');
+  if (values.seed !== undefined && !Number.isSafeInteger(Number(values.seed))) throw new Error('--seed requires an integer');
+  const opts = { seats: Number(values.players ?? 4), maxTurns: Number(values['max-turns'] ?? 1000),
+    seeds: values.seed === undefined ? Number(values.seeds ?? 100) : [Number(values.seed)] };
+  if (game === 'liars-dice') console.log(verifyGame(diceRules(), opts));
+  else if (game === 'ember-market') console.log(verifyGame(emberMarket, opts));
+  else throw new Error('verify requires a board plugin: liars-dice or ember-market');
+}
+
+function cmdSpectate(file: string) {
+  for (const line of readFileSync(resolve(file), 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const frame = spectatorEvent(JSON.parse(line));
+    if (frame) console.log(JSON.stringify(frame));
   }
 }
 
@@ -356,5 +417,7 @@ if (!cmd || cmd === "-h" || cmd === "--help") usage();
 if (cmd === "probe") await cmdProbe();
 else if (cmd === "run") { if (!arg1) usage(); await cmdRun(arg1, rest); }
 else if (cmd === "tournament") { if (!arg1) usage(); await cmdTournament(arg1, rest); }
+else if (cmd === 'verify') { if (!arg1) usage(); cmdVerify(arg1, rest); }
+else if (cmd === 'spectate') { if (!arg1 || rest.length) usage(); cmdSpectate(arg1); }
 else if (cmd === "inspect") { if (!arg1) usage(); cmdInspect(arg1, rest); }
 else usage();

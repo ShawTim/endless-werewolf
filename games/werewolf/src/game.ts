@@ -38,6 +38,7 @@ export interface WerewolfConfig {
   /** Optional per-player speech cap in live debate (null = unlimited, bounded only by the clock). */
   maxSpeechesLive: number | null;
   maxActsPerPlayer: number;
+  fixedThinkMs?: number;
   reviewDrafts: boolean;
   idleWakeMs: number | null;
   /** Ablation switches: disable private notebook or claims board to measure their impact. */
@@ -170,7 +171,7 @@ export class Werewolf implements Game<WerewolfResult> {
   private remember: R.Remember = (id, text, zh) => {
     this.p(id).night_memory.push(text);
     this.p(id).$zh?.night_memory.push(zh);
-    this.table.tell(id, text);
+    this.table.tellPinned(id, `night-${this.p(id).night_memory.length}`, text);
   };
   private others(id: SeatId): string[] { return this.table.otherNames(id); }
   private get names(): string[] { return this.state.seating_order.map((id) => this.p(id).name); }
@@ -194,7 +195,7 @@ export class Werewolf implements Game<WerewolfResult> {
       const workspace = table.workspace(id);
       workspace.mount("rules.md", deckRules(this.o.roles));
       workspace.mount("character.md", `${this.p(id).name}\nYour starting card: ${this.p(id).initial_role}. This is not a live view of your card.`);
-      table.tell(id, `You were dealt: ${this.p(id).initial_role}.`);
+      table.tellPinned(id, "dealt", `You were dealt: ${this.p(id).initial_role}.`);
     }
     R.applyPassiveInfo(this.state, this.remember);
   }
@@ -540,6 +541,7 @@ How you act:
       durationMs: this.cfg.debateMs,
       maxSpeechesPerSeat: this.cfg.maxSpeechesLive,
       maxActsPerSeat: this.cfg.maxActsPerPlayer,
+      fixedThinkMs: this.cfg.fixedThinkMs,
       reviewDrafts: this.cfg.reviewDrafts,
       idleWakeMs: this.cfg.idleWakeMs,
       maxSteps: this.cfg.floorMaxSteps,
@@ -568,7 +570,9 @@ How you act:
         prompt: "THE DISCUSSION IS OVER. Vote now: the player(s) with the most votes die. " +
           "Remember your win condition depends on the card you hold NOW, which may differ from the one you were dealt.",
         maxSteps: this.cfg.voteMaxSteps,
-        fallback: () => ({ target: table.rng.pick(this.others(id)) }),
+        // Declare a missing ballot now; draw replacements in seat order only
+        // after the simultaneous decision closes, not in network arrival order.
+        fallback: () => null,
         tools: [tool({
           name: "cast_vote", description: "Cast your secret, final vote. Everyone votes at the same time.", terminal: true,
           params: t.object({ target: t.oneOf(this.others(id)), suspicions: this.suspicions(id), thought: t.str({ max: 800 }) }),
@@ -585,7 +589,7 @@ How you act:
     ids.forEach((id, i) => {
       const res = results[i];
       const name = this.p(id).name;
-      const target = boxes[id].target ?? (res.value as { target: string }).target;
+      const target = boxes[id].target ?? table.rng.pick(this.others(id));
       votes[name] = target;
       trace.push({
         ...(this.cfg.inlineBilingual && { $zh: { ...boxes[id].zh_Hant, ...(res.fallback && { error: '未收到有效選票，已由系統代投。' }) } }),

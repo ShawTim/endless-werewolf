@@ -1,12 +1,19 @@
 /* ===== Endless Werewolf — 3D Village Table ===== */
 import * as THREE from 'three';
-import { ballotDistance, ballotRoutes, createCouncilCues } from './council-cues.js';
+import { classicArchive, createClassicPanel, loadClassic } from './classic-stage.js';
+import { classicPlayers, classicProp, seatLantern } from './classic-figures.js';
+import { createSoundstage } from './soundstage.js';
+import { createVerdict } from './verdict.js';
+import { addressedSeat, GAVEL_CONTACT, gesturePose, glanceWeight, reactionSeat, revealTimes } from './performance-cues.js';
+import { addPortraitLens } from './portrait-lens.js';
+import { buildVillage, decorateCouncil } from './valley.js';
+import { arrangeNameplates, ballotDistance, ballotRoutes, createCouncilCues, speakerShot } from './council-cues.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { sculptHead, expressionMap, animateFace, dressFigure, persona, holdProp, soundingBlock } from './atelier.js';
 
 const CACHE_VERSION = 'council-cues-v1';
 function versionedUrl(url) {
@@ -88,6 +95,9 @@ const PLAYER_STYLES = {
 
 // --- Player data (dynamically loaded from each game's night_result) ---
 let PLAYERS = [];
+const classicMode = document.body.classList.contains('classic');
+let classicPanel, classicData, sunriseAt = 0;
+let classicGames = [];
 
 // --- Game data ---
 let currentGame = null;
@@ -98,37 +108,20 @@ let gameLoadVersion = 0;
 
 // --- Three.js globals ---
 let scene, camera, renderer, amb, dir, moonPoint, candlePoint, flame;
-let skyUniforms, envGround, flameGlow;
+let skyUniforms, envGround, flameGlow, lightVillage;
+const scenicCut = new THREE.Plane(new THREE.Vector3(1,0,0),100);
 // Image-based lighting. pmrem bakes the procedural sky into a small env map so
 // PBR surfaces pick up sky tint and go properly dark at night.
 let pmrem = null, envScene = null, envRT = null;
 let envIntensity = 0.5;
 let mistSprites = [];
 let smokePuffs = [];
-let composer, renderPass, bloomPass, smaaPass;
+let composer, renderPass, bloomPass, smaaPass, updateLens;
 let chars = [];
 let isNight = false;
 let autoRotate = false; // cinematic camera (orbit + speaker focus) — OFF by default; Auto button enables
 const R = 3.2, SH = 0.6, TR = 2.0;
 
-// ===== Cel-shading gradient maps =====
-function makeToonGradientMap(steps = 5, smooth = false) {
-  // Asymmetric bias toward darker bands for crisper cel shading.
-  const data = new Uint8Array(steps);
-  for (let i = 0; i < steps; i++) {
-    const t = i / (steps - 1);
-    const biased = Math.pow(t, 0.85);
-    data[i] = Math.round((0.30 + biased * 0.70) * 255);
-  }
-  const tex = new THREE.DataTexture(data, steps, 1, THREE.RedFormat);
-  tex.minFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
-  tex.magFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-const TOON_GRADIENT = makeToonGradientMap(6);
-const TOON_GRADIENT_SOFT = makeToonGradientMap(8, true);
 
 // Small neutral weave used as a bump map on clothing. It adds material detail
 // without baking a color into the per-character palettes.
@@ -169,17 +162,6 @@ const TORSO_H = 0.69;     // tapered torso height (was 0.55)
 const TORSO_Y = 0.42;     // torso centre (was 0.35)
 const NECK_Y = 0.80;
 
-// Skull radius and the base radius every hair shell is measured from. Hair used
-// to be authored per-branch with arbitrary radii (0.340 to 0.380 against a 0.36
-// skull): several shells sat inside the skull or within a few thousandths of it,
-// which read as bald patches and z-fighting speckle rather than as hair.
-const HEAD_R = 0.36;
-// Outline shells scale by 1.018, so hair must clear that inflated skin surface
-// (0.3665) by a real margin, not a nominal one. Two faceted spheres only a few
-// thousandths apart interpenetrate, which is what produced the speckled bald
-// patches on the old hair.
-const HAIR_R = 0.396;     // base hair shell radius (~0.035 of visible loft)
-const NAPE_R = 0.392;     // slightly tighter, tucks under the main cap
 
 // A whole hairstyle as ONE continuous sheet of hair.
 //
@@ -199,10 +181,7 @@ const NAPE_R = 0.392;     // slightly tighter, tucks under the main cap
 // columns carry on down (a bob's length). The boundary those stops trace IS the
 // hairline, and because it is continuous in phi it curves instead of notching.
 // A small periodic wobble makes the fringe uneven rather than laser-cut.
-//
-// Non-indexed + flat normals gives every facet its own lighting, which is the
-// low-poly language that reads as cut hair. Smooth normals on a surface this
-// simple just look like moulded plastic.
+// Slight ridges from the crown to the nape pick up the rim light as the head turns.
 function hairShellGeo(base, {
   thetaTop = 0.0, thetaBottom = 1.80,
   openBelow = 1.20, wobble = 0.10,
@@ -221,13 +200,14 @@ function hairShellGeo(base, {
     let t = thetaBottom * (1 - k) + openBelow * k;
     t += wobble * fr * cos(3 * phi);        // uneven fringe, front only
     // A parting: shift the frontier sideways so one side sweeps across the brow.
-    t += asym * cos(phi);
+    t += asym * cos(phi) + .078 * (1-k) * sin(14*phi);
     return t;
   };
   const rAt = (theta, phi, tCut) => {
     const fr = sin(phi);
     let r = base;
-    r += backOut * c01(-fr);                                   // mass at the nape
+    r += backOut * c01(-fr) * sin(theta);
+    r += .013 * sin(15*phi + 1.7*theta) * sin(theta)**2 * (1-c01(fr));
     const nearRim = c01((theta - (tCut - 0.55)) / 0.55);       // 0 up top, 1 at the rim
     r += fringeOut * c01(fr) * nearRim;                        // brow stands proud
     // Tips push outward. Without this the sheet closes back toward the chin and
@@ -262,54 +242,8 @@ function hairShellGeo(base, {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
-  const flat = geo.toNonIndexed();
-  flat.computeVertexNormals();
-  geo.dispose();
-  return flat;
-}
-
-// Direction on the hair sphere. phi runs around the head (PI/2 faces forward),
-// theta runs down from +Y (0 = crown, PI/2 = ear line, > PI/2 = below the ear).
-function hairDir(phi, theta) {
-  return new THREE.Vector3(
-    -cos(phi) * sin(theta),
-     cos(theta),
-     sin(phi) * sin(theta)
-  ).normalize();
-}
-
-// A bun / top-knot: a squashed sphere on the surface. `phi` defaults to the
-// back of the head (3PI/2) — a bun belongs on the occiput, not the side of the
-// skull where phi=PI would put it.
-function hairKnot(mat, theta, size, depth = 0.9, phi = PI * 1.5) {
-  const dir = hairDir(phi, theta);
-  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 18), mat);
-  m.scale.set(1, 1, depth);
-  m.position.copy(dir).multiplyScalar(HAIR_R + size * 0.30);
-  m.castShadow = true;
-  return m;
-}
-
-// Hair/tint material for a player. Shared so the in-scene build and the portrait
-// renderer cannot disagree about what colour someone's hair is.
-// DoubleSide: the shell is a single sheet, so the inside of a fringe or the
-// underside of a fringe would otherwise be see-through.
-function hairMatFor(player, dark = false) {
-  // Hair colours sit within a few points of black, so under candlelight the head
-  // collapsed into a silhouette against the dark sky and stopped reading as a
-  // head at all. Lifting the colour 12% toward a warm grey keeps it dark hair
-  // but leaves enough value for the toon bands to describe the volume. A cel rim
-  // was tried first and aliased into a dotted silhouette: the shell is
-  // flat-shaded, so a rim thin enough to look like a sheen lands on single
-  // triangles instead of a continuous edge.
-  const base = new THREE.Color(dark ? 0x1a1a2e : (player.hair ?? 0x2a1a0a));
-  if (!dark) base.lerp(new THREE.Color(0x8a7a68), 0.12);
-  const mat = new THREE.MeshToonMaterial({
-    color: base,
-    gradientMap: TOON_GRADIENT,
-    side: THREE.DoubleSide,
-  });
-  return mat;
+  geo.computeVertexNormals();
+  return geo;
 }
 
 // ===== Hair =====
@@ -352,12 +286,9 @@ const HAIR_STYLES = {
 const HAIR_STYLE_DEFAULT = { base: 0.394, thetaBottom: 1.74, openBelow: 1.14, backOut: 0.030, fringeOut: 0.036, flare: 0.014, asym: 0.00, wobble: 0.08 };
 
 function buildHair(head, player) {
-  const mat = hairMatFor(player);
-  // The camera sits ~39° above the eye line, so hair that reaches the brow is
-  // not "a fringe" from up here — it is the whole face. Clamp the front of the
-  // shell to a high hairline, calm the wobble that dips a clump over the eye,
-  // and stop the brow rim bulging forward into the sightline.
+  const mat = new THREE.MeshStandardMaterial({ color:new THREE.Color(player.hair ?? 0x281719).lerp(new THREE.Color(0x855435),.12), roughness:.55, side:THREE.DoubleSide });
   const st = { ...(HAIR_STYLES[player.name] || HAIR_STYLE_DEFAULT) };
+  st.thetaBottom = Math.max(st.thetaBottom,2.12);
   st.openBelow = Math.min(st.openBelow, 1.16) - 0.20;
   st.fringeOut *= 0.42;
   st.wobble *= 0.45;
@@ -367,64 +298,6 @@ function buildHair(head, player) {
   shell.castShadow = true;
   head.add(shell);
 
-  switch (player.name) {
-    // ---- bob: a low bun on the occiput ----
-    case 'The Therapist': case 'SafetySam':
-      head.add(hairKnot(mat, 1.16, 0.098));
-      break;
-
-    // ---- wild spikes: tall, uneven, riding the shell ----
-    case 'The Chaos Agent': case 'Twister':
-      for (let k = 0; k < 11; k++) {
-        const phi = (k / 11) * TAU + 0.35;
-        const theta = 0.28 + (k % 4) * 0.19;
-        const len = 0.20 + ((k * 7) % 5) * 0.045;
-        head.add(hairSpike(mat, phi, theta, len, 0.048 + (k % 3) * 0.008));
-      }
-      break;
-
-    // ---- bandana: band across the brow, crown covered, knot + tail behind ----
-    case 'The Gut Player': case 'ConspiBro': {
-      const bandMat = new THREE.MeshStandardMaterial({ color: 0x7f8c8d, roughness: 0.4 });
-      const capMat = new THREE.MeshStandardMaterial({ color: 0x8a9797, roughness: 0.5 });
-      // Wraps the skull at brow height (head radius there is ~0.346).
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.352, 0.048, 12, 40), bandMat);
-      band.position.set(0, 0.115, 0); band.rotation.x = PI / 2; band.scale.set(1, 1, 0.92);
-      band.castShadow = true;
-      const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.402, 44, 26, 0, TAU, 0, PI * 0.40), capMat
-      );
-      cap.position.set(0, 0.005, 0); cap.castShadow = true;
-      const knot = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.095, 0.075), bandMat);
-      knot.position.set(0, 0.075, -0.385); knot.rotation.z = 0.5;
-      knot.castShadow = true;
-      head.add(band, cap, knot);
-      const scar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.01), new THREE.MeshStandardMaterial({ color: 0xaa3333 }));
-      scar.position.set(-0.15, -0.03, 0.35); scar.rotation.z = 0.2;
-      head.add(scar);
-      break;
-    }
-
-    // ---- messy bowl: two tufts breaking the line ----
-    case 'The Underdog': case 'EasyBake':
-      head.add(hairSpike(mat, PI / 2 + 0.62, 0.20, 0.15, 0.040));
-      head.add(hairSpike(mat, PI / 2 - 0.22, 0.30, 0.11, 0.035));
-      break;
-
-    default:
-      break;
-  }
-}
-
-// Spikes and stranded styles ride the same sphere, aimed outward along the
-// normal so they stick out of the skull instead of being buried inside it.
-function hairSpike(mat, phi, theta, len, radius = 0.055) {
-  const dir = hairDir(phi, theta);
-  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, len, 6), mat);
-  m.position.copy(dir).multiplyScalar(HAIR_R * 0.94);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  m.castShadow = true;
-  return m;
 }
 
 // ===== Face texture =====
@@ -453,12 +326,7 @@ const FACE_STYLES = {
   'EasyBake':         { browTilt: -0.22, mouth:  0.06, eye: 1.08 },
 };
 
-function makeFaceTexture(player) {
-  const W = 1024, H = 512;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-
+function paintExpression(player,ctx,W,H,frame) {
   const hex = (v) => '#' + (v >>> 0).toString(16).padStart(6, '0');
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
   const R = 0.36;
@@ -490,7 +358,14 @@ function makeFaceTexture(player) {
   ctx.fillStyle = skinGrad;
   ctx.fillRect(0, 0, W, H);
 
-  const st = FACE_STYLES[player.name] || { browTilt: 0, mouth: 0.10, eye: 1.0 };
+  const st = { ...(FACE_STYLES[player.name] || { browTilt: 0, mouth: 0.10, eye: 1.0 }) };
+  if (player.occupation != null) {
+    st.browTilt = [.24, -.10, .13, .04, .22, -.15, .06, .17][player.occupation];
+    st.mouth = [-.06,.38,.15,.12,.05,.50,.21,.08][player.occupation];
+  }
+  if(frame===4) { st.browTilt=-.42; st.eye*=1.1; st.mouth=-.35; }
+  if(frame===3) st.browTilt+=.08;
+  const id=persona(player);
 
   // --- blush ---
   for (const s of [-1, 1]) {
@@ -513,8 +388,27 @@ function makeFaceTexture(player) {
     ctx.beginPath(); ctx.arc(nx, ny - 0.010 * S, 0.027 * S, 0.16 * PI, 0.84 * PI); ctx.stroke();
   }
 
-  // --- mouth ---
-  {
+  if(id===5 || id===1) {
+    ctx.fillStyle='rgba(126,58,41,.42)';
+    for(const sign of [-1,1]) for(let i=0;i<5;i++) {
+      ctx.beginPath(); ctx.arc(xPix(sign*(.13+.022*i),-.064), yPix(-.064-.014*sin(i*4)), .006*S,0,TAU); ctx.fill();
+    }
+  }
+  if(id===3) {
+    ctx.fillStyle=ink;
+    for(const sign of [-1,1]) {
+      ctx.beginPath(); ctx.moveTo(FRONT,yPix(-.101));
+      ctx.quadraticCurveTo(FRONT+sign*.065*S,yPix(-.065), FRONT+sign*.125*S,yPix(-.13));
+      ctx.quadraticCurveTo(FRONT+sign*.064*S,yPix(-.146),FRONT,yPix(-.101)); ctx.fill();
+    }
+  }
+  // Two mouth openings plus a resting mouth, driven by the speaker's beat.
+  if(frame===2 || frame===3) {
+    const mx=FRONT,my=yPix(-.153),w=(frame===3?.074:.043)*S,h=(frame===3?.044:.029)*S;
+    ctx.beginPath(); ctx.ellipse(mx,my,w,h,0,0,TAU); ctx.fillStyle='#581d29';ctx.fill();
+    ctx.save();ctx.clip();ctx.fillStyle='#fae5d7';ctx.fillRect(mx-w,my-h,2*w,h*.5);
+    ctx.fillStyle='#c26368';ctx.beginPath();ctx.ellipse(mx,my+h,w*.79,h*.54,0,0,TAU);ctx.fill();ctx.restore();
+  } else {
     const mx = xPix(0, -0.130), my = yPix(-0.130);
     const halfW = 0.066 * S;
     const lift = st.mouth * 0.05 * S;
@@ -547,8 +441,13 @@ function makeFaceTexture(player) {
   // --- eyes + brows ---
   for (const s of [-1, 1]) {
     const ex = xPix(s * 0.125, 0.025), ey = yPix(0.025);
-    const rx = 0.070 * st.eye * S;
-    const ry = 0.060 * st.eye * S;
+    const rx = .079 * st.eye * S;
+    const ry = .064 * st.eye * S;
+    if(frame===1) {
+      ctx.strokeStyle=ink;ctx.lineCap='round';ctx.lineWidth=.016*S;
+      ctx.beginPath();ctx.moveTo(ex-rx,ey);ctx.quadraticCurveTo(ex,ey+ry*.52,ex+rx,ey);ctx.stroke();
+      continue;
+    }
 
     // lid shadow
     ctx.fillStyle = 'rgba(120,66,46,0.15)';
@@ -600,43 +499,6 @@ function makeFaceTexture(player) {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-// Cel-shaded rim-light shader chunk — injects a stepped fresnel term into MeshToonMaterial
-// This is a discrete (cel) rim, not a smooth fresnel — it produces a hard light edge
-function applyToonRim(material, rimColor = 0xfff0c8, rimPower = 2.5, rimStrength = 0.45) {
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uRimColor = { value: new THREE.Color(rimColor) };
-    shader.uniforms.uRimPower = { value: rimPower };
-    shader.uniforms.uRimStrength = { value: rimStrength };
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <common>',
-      `#include <common>
-       uniform vec3 uRimColor;
-       uniform float uRimPower;
-       uniform float uRimStrength;`
-    );
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <dithering_fragment>',
-      `// cel rim
-       float rimDot = 1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0);
-      // A thresholded band (smoothstep) turned the rim into a dashed white
-      // line along the sleeve and hem at real view size: wherever the band
-      // edge crossed a facet or a bump-perturbed normal the term flicked
-      // between on and off. Dropping the threshold and keeping a plain power
-      // curve keeps the same shape but varies continuously, so the edge reads
-      // as a soft light wrap instead of a dotted outline.
-      float rim = pow(rimDot, uRimPower);
-       gl_FragColor.rgb += uRimColor * rim * uRimStrength;
-       #include <dithering_fragment>`
-    );
-  };
-  material.needsUpdate = true;
 }
 
 // ===== Resource disposal =====
@@ -646,12 +508,13 @@ function applyToonRim(material, rimColor = 0xfff0c8, rimPower = 2.5, rimStrength
 function disposeSubtree(root) {
   root.traverse(obj => {
     if (obj.geometry) obj.geometry.dispose();
-    const m = obj.material;
-    if (!m) return;
-    // Shared materials (outlines, wall/roof textures) are disposed more than
-    // once across rebuilds; dispose() is idempotent in three, so that is safe.
-    if (Array.isArray(m)) m.forEach(x => x.dispose());
-    else m.dispose();
+    // Dispose generated per-figure textures, never the shared fabric / outline.
+    const mat = obj.material;
+    if (!mat || mat === OUTLINE_MAT) return;
+    for (const m of Array.isArray(mat) ? mat : [mat]) {
+      if (m.map?.isCanvasTexture || m.map === m.bumpMap) m.map?.dispose();
+      m.dispose();
+    }
   });
 }
 
@@ -688,11 +551,14 @@ let teamAnims = [];      // [{index, type: 'celebrate'|'defeat', startTime}]
 // --- DOM refs ---
 const canvas = document.getElementById('c');
 const speakerFocusEl = document.getElementById('speaker-focus');
+const reactionLabel = document.getElementById('reaction-credit');
 const tagsContainer = document.getElementById('tags');
 const bubblesContainer = document.getElementById('bubbles');
 const hoverCard = document.getElementById('hover-card');
 const loadingEl = document.getElementById('loading');
-const resultBanner = document.getElementById('result-banner');
+const soundstage = createSoundstage(document.getElementById('btn-audio'),document.getElementById('volume'));
+const revealButton = document.getElementById('btn-reveal');
+const verdict = createVerdict(document.getElementById('result-banner'),revealButton,soundstage);
 const replayControls = document.getElementById('replay-controls');
 
 // ===== Init =====
@@ -718,13 +584,28 @@ async function init() {
   if (skyUniforms && skyUniforms.uHaze) skyUniforms.uHaze.value.copy(scene.fog.color);
   setEnvMix(preset.skyMix, true);
   if (envGround) envGround.material.color.setHex(preset.ground);
-  if (window.__houseWinMats) for (const m of window.__houseWinMats) m.opacity = preset.winOpacity;
+  lightVillage?.(preset.skyMix, 0);
   // Show brazier fires at night
   if (window.__brazierEmbers && window.__brazierLights) {
     for (const e of window.__brazierEmbers) e.visible = true;
     for (const l of window.__brazierLights) l.intensity = 0.35;
   }
 
+  if (classicMode) {
+    try {
+      await startClassic();
+      loadingEl.style.display = 'none';
+      animate();
+    } catch (error) {
+      console.error('Classic replay:', error);
+      loadingEl.textContent = lang === 'zh' ? '無法讀取傳統狼人殺戰報。' : 'Classic replay unavailable. ';
+      const back = document.createElement('a');
+      back.href = './?lang='+lang+'#library/classic';
+      back.textContent = lang === 'zh' ? '返回對局庫' : 'Return to library';
+      loadingEl.append(back);
+    }
+    return;
+  }
   // Try to load latest game (this will populate PLAYERS and build characters)
   await loadGameIndex();
   
@@ -741,7 +622,19 @@ async function init() {
   }
   
   loadingEl.style.display = 'none';
-  startIntroAnim();
+  // Only explicit full-reveal links skip onboarding. Public steps count
+  // speeches, the simultaneous ballot and the outcome, not private actions.
+  const params = new URL(location.href).searchParams;
+  const publicStep = Number(params.get('publicStep'));
+  const play = params.get('play') === '1';
+  if (currentGame && currentGame === params.get('game') && (play || (Number.isSafeInteger(publicStep) && publicStep > 0))) {
+    const steps = buildRecordedReplay();
+    const match = play ? steps[0] : steps.filter(isPublicStep)[publicStep - 1];
+    if (match) {
+      document.getElementById('welcome-overlay').classList.add('hidden');
+      openStoryMode(play && !reduceMotion.matches, steps.indexOf(match));
+    } else startIntroAnim();
+  } else startIntroAnim();
   animate();
 }
 
@@ -818,6 +711,11 @@ function setEnvMix(mix, force = false) {
 }
 
 // ===== Three.js Setup =====
+function stagePixelRatio() {
+  // Bound the off-screen HDR, depth and bloom buffers on high-density screens.
+  const cap = innerWidth <= 768 ? 1.45 : 2;
+  return Math.min(devicePixelRatio, cap, Math.sqrt(3200000/Math.max(1,innerWidth*innerHeight)));
+}
 function initThree() {
   renderer = new THREE.WebGLRenderer({
     canvas,
@@ -825,13 +723,13 @@ function initThree() {
     powerPreference: 'high-performance'
   });
   const compactViewport = innerWidth <= 768;
-  const renderPixelRatio = Math.min(devicePixelRatio, compactViewport ? 1.5 : 2);
+  const renderPixelRatio = stagePixelRatio();
   renderer.setPixelRatio(renderPixelRatio);
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.13;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   // Post-processing composer
@@ -840,7 +738,8 @@ function initThree() {
   composer.setSize(innerWidth, innerHeight);
   renderPass = new RenderPass(null, null); // scene/camera set right after creation
   composer.addPass(renderPass);
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.18, 0.35, 1.05);
+  updateLens = addPortraitLens(composer);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.28, 0.42, 1.02);
   composer.addPass(bloomPass);
   // EffectComposer renders into off-screen targets, so canvas MSAA alone does
   // not smooth the final post-processed image. SMAA handles silhouettes and
@@ -868,11 +767,13 @@ function initThree() {
   woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
   woodTex.repeat.set(2, 2);
 
-  // Sky — ONE procedural dome drives everything: gradient, sun, clouds, stars
-  // and moon. It replaces the old pair of domes (a gradient shader plus an
-  // AI-generated panorama crossfaded by opacity), which made the stars and moon
-  // read as decals pasted on a photograph and cost a 457KB texture download.
+  // One painted mountain belt behind the 3D skyline. Mirrored wrap keeps
+  // the azimuth seam continuous; a missing image leaves the procedural sky.
+  const valley = texLoader.load('./art/valley.webp', () => { skyUniforms.uPaint.value = 1; });
+  valley.colorSpace = THREE.SRGBColorSpace;
+  valley.wrapS = THREE.MirroredRepeatWrapping;
   skyUniforms = {
+    uValley: { value: valley }, uPaint: { value: 0 },
     uNightMix: { value: 0 },
     uTime: { value: 0 },
     // Working-space (linear) fog colour of the current phase. Driven from
@@ -893,13 +794,15 @@ function initThree() {
       varying vec3 vDir;
       void main() {
         vDir = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
       }
     `,
     fragmentShader: `
       uniform float uNightMix;
       uniform float uTime;
       uniform vec3 uHaze;
+      uniform sampler2D uValley;
+      uniform float uPaint;
       uniform vec3 uSunDir;
       varying vec3 vDir;
 
@@ -936,16 +839,20 @@ function initThree() {
         vec3 col = mix(mix(dayHor, nightHor, night), mix(dayTop, nightTop, night), grad);
         // Below-horizon haze — driven from NIGHT_PRESETS (see uHaze) so the
         // ground's far edge always dissolves into the current fog colour.
-        col = mix(col, uHaze, smoothstep(0.0, -0.25, h));
+        col = mix(uHaze, col, smoothstep(-0.025, 0.12, h));
 
         // Stars (night only) — dense cells, per-star position, size and twinkle
         vec2 suv = vec2(atan(sd.z, sd.x) / 6.2831853 + 0.5, asin(h) / 3.14159265 + 0.5);
+        float belt = uPaint * smoothstep(-0.02, 0.07, h) * (1.0 - smoothstep(.47, .58, h));
+        vec3 distant = texture2D(uValley, vec2(2.0 * suv.x + .36, .245 + h * 1.32)).rgb;
+        vec3 dawn = distant * vec3(3.5, 2.8, 2.0) + vec3(.155, .114, .098);
+        col = mix(col, mix(dawn, distant * 1.35, night), belt);
         vec2 sg = suv * vec2(220.0, 110.0);
         vec2 cell = floor(sg);
         vec2 f = fract(sg);
         float sh = hash12(cell);
         vec2 spos = vec2(hash12(cell + 17.31), hash12(cell + 41.77));
-        float star = smoothstep(0.085, 0.0, length(f - spos)) * step(0.90, sh);
+        float star = (1.0 - smoothstep(0.0, 0.085, length(f - spos))) * step(0.90, sh);
         star *= 0.65 + 0.35 * sin(uTime * 2.2 + sh * 43.0);
         star *= smoothstep(0.02, 0.25, h) * night;
         col += vec3(0.9, 0.93, 1.0) * star * 0.85;
@@ -969,18 +876,21 @@ function initThree() {
             vec3 cLit  = mix(vec3(0.99, 0.98, 0.96), vec3(0.16, 0.18, 0.30), night);
             vec3 cc = mix(cDark, cLit, pow(ndl, 1.15));
             cc += sunCol * pow(ndl, 6.0) * 0.35 * day;   // silver lining toward the sun
-            col = mix(col, cc, cover * 0.92);
+            col = mix(col, cc, cover * .68 * (1.0 - .91 * belt));
           }
         }
 
         // Moon + halo (night only) — hangs low over the village rooftops
-        vec3 moonDir = normalize(vec3(-5.0, 1.9, 5.0));
+        vec3 moonDir = normalize(vec3(-5.0, .57, -.45));
         float mdot = dot(sd, moonDir);
-        float moonDisc = smoothstep(0.9978, 0.9989, mdot);
+        float moonDisc = smoothstep(.99856,.99879,mdot);
         float shade = dot(normalize(sd - moonDir + 1e-6), normalize(vec3(0.6, -0.5, 0.0))) * 0.5 + 0.5;
         vec3 moonCol = mix(vec3(1.0, 0.98, 0.90), vec3(0.72, 0.74, 0.82), shade * 0.55);
         float halo = pow(clamp(mdot, 0.0, 1.0), 220.0) * 0.5 + pow(clamp(mdot, 0.0, 1.0), 40.0) * 0.12;
-        col += (moonCol * moonDisc * 1.6 + vec3(0.75, 0.78, 1.0) * halo) * night;
+        if (night > .001 && mdot > .9) {
+          float maria = fbm(sd.yz * 72.0);
+          col += (moonCol * moonDisc * (1.36 - .84*maria) + vec3(.63,.81,1.) * halo*.67) * night;
+        }
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -1002,17 +912,14 @@ function initThree() {
   scene.add(amb);
 
   dir = new THREE.DirectionalLight(0xfff5e0, 0.85);
-  // ~24 deg elevation: a late-afternoon key. The old 55 deg put the sun almost
-  // overhead, which hid the disc above the frame in any near-horizontal view
-  // and flattened every surface it lit.
-  dir.position.set(5, 3.0, 5);
+  // Warm three-quarter daylight; the opposite rim keeps the coats readable.
+  dir.position.set(6, 7, 4);
   dir.castShadow = true;
   const shadowMapSize = compactViewport ? 1024 : 2048;
   dir.shadow.mapSize.set(shadowMapSize, shadowMapSize);
   dir.shadow.bias = -0.00025;
   dir.shadow.normalBias = 0.035;
-  dir.shadow.radius = 3;
-  dir.shadow.blurSamples = compactViewport ? 8 : 16;
+
   dir.shadow.camera.near = 0.5;
   dir.shadow.camera.far = 32;
   // Wider than the old +-6 because a low sun throws much longer shadows.
@@ -1027,13 +934,13 @@ function initThree() {
   moonPoint.position.set(-5, 6, 5);
   scene.add(moonPoint);
 
-  candlePoint = new THREE.PointLight(0xFFD700, 1.5, 10);
-  candlePoint.position.set(0, 1.42, 0);
+  candlePoint = new THREE.PointLight(0xffaa60, 1.5, 8, 1.6);
+  candlePoint.position.set(0, 1.88, 0);
   scene.add(candlePoint);
 
   // Rim/key light: cool blue from high to make characters pop from background
-  const rimLight = new THREE.DirectionalLight(0x9fc4ff, 0.62);
-  rimLight.position.set(-3, 8, -5);
+  const rimLight = new THREE.DirectionalLight(0x93c8ff, 1.22);
+  rimLight.position.set(-3, 4, -6);
   scene.add(rimLight);
 
   // 4 braziers standing on the dais deck at the rim of the council — they frame
@@ -1058,13 +965,15 @@ function initThree() {
     color: 0x3e352c, roughness: 1, metalness: 0,
   });
   // Track brazier components so we can toggle on/off for day/night
+  const candleBrass = new THREE.MeshStandardMaterial({color:0xb78342,metalness:.58,roughness:.39});
   const brazierEmbers = [];
   const brazierLights = [];
   // The deck is at 0.42. Plinth 0.42–0.52 (0.48 wide), pot 0.50–0.74 (0.34 wide).
   const stemGeo = new THREE.CylinderGeometry(0.24, 0.20, 0.10, 12);
   const bowlGeo = new THREE.CylinderGeometry(0.17, 0.145, 0.24, 14);
   for (let i = 0; i < 4; i++) {
-    const a = (i + 0.5) * (TAU / 4) + PI / 4; // offset 45° so they sit between character slots
+    // Keep flames out of the six actors' clothing and hand props.
+    const a = classicMode ? PI/8 + i*PI/2 : [0, PI/3, PI, 4*PI/3][i];
     const bx = cos(a) * (R + 0.45);
     const bz = sin(a) * (R + 0.45);
     // Bowl
@@ -1084,8 +993,17 @@ function initThree() {
     ember.position.set(bx, 0.72, bz);
     scene.add(ember);
     brazierEmbers.push(ember);
-    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 8), brazierFlameMat);
-    fire.position.set(bx, 0.86, bz);
+    const fire = new THREE.Mesh(new THREE.LatheGeometry([
+      new THREE.Vector2(.076,0),new THREE.Vector2(.101,.052),new THREE.Vector2(.084,.132),
+      new THREE.Vector2(.043,.2),new THREE.Vector2(.004,.295),
+    ],14), brazierFlameMat);
+    fire.position.set(bx, .73, bz);
+    const aura = new THREE.Sprite(new THREE.SpriteMaterial({
+      map:makeGlowTexture(),color:0xff8034,opacity:.46,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    }));
+    aura.position.y=.14; aura.scale.set(.68,.86,1); fire.add(aura);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(.171,.018,6,26), candleBrass);
+    lip.position.set(bx,.74,bz); lip.rotation.x = PI/2; scene.add(lip);
     scene.add(fire);
     brazierEmbers.push(fire);
     // Point light — the warm fill now that the fixtures are above the deck
@@ -1135,10 +1053,7 @@ function initThree() {
   window.__stoneTex = stoneTex;
   const daisA = new THREE.Mesh(new THREE.CylinderGeometry(4.28, 4.40, 0.6, 96), daisMatA);
   daisA.position.y = -0.3;
-  // castShadow is deliberately off: the dais sits flush on the floor (no gap to
-  // show), and a large flat cap that both casts and receives under VSM shadows
-  // self-shadows across its whole top face, which turned the dais into a black
-  // disc that read darker than the ground around it.
+  // Flush tiers receive but do not cast shadows onto themselves.
   daisA.receiveShadow = true; daisA.castShadow = false;
   scene.add(daisA);
 
@@ -1188,8 +1103,7 @@ function initThree() {
       bumpMap: woodTex, bumpScale: 0.024,
     })
   );
-  // Same VSM self-shadow problem as the dais: the table top receives the
-  // players' and cards' shadows, but must not cast onto itself.
+  // The inlaid cloth above receives the players' and cards' shadows.
   tableTop.position.y = 0.79; tableTop.receiveShadow = true; tableTop.castShadow = false;
   scene.add(tableTop);
 
@@ -1278,8 +1192,19 @@ function initThree() {
   flameGlow.position.set(0, 1.45, 0);
   scene.add(flameGlow);
 
+  decorateCouncil(scene, TR, maxAnisotropy, makeGlowTexture());
   initParticles();
+  const startOfVillage = scene.children.length;
   buildEnvironment();
+  // Clip only scenery between the camera and the stage. A global near plane
+  // would cut through the paved floor across the bottom of a low night shot.
+  renderer.localClippingEnabled = true;
+  for (const object of scene.children.slice(startOfVillage)) {
+    if (object === envGround) continue;
+    object.traverse(part => {
+      if (part.material) part.material.clippingPlanes = [scenicCut];
+    });
+  }
   initEnvironmentLighting();
 }
 
@@ -1347,65 +1272,8 @@ function buildEnvironment() {
   roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping;
   roofTex.repeat.set(3, 1);
 
-  const pineMats = [0x2d4a34, 0x29452f, 0x33503a].map(col =>
-    new THREE.MeshStandardMaterial({ color: col, roughness: 1 }));
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2c1e, roughness: 0.95 });
-  const wallMat = new THREE.MeshStandardMaterial({ map: cottageTex, roughness: 0.95 });
-  const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.9 });
-  const winMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0.8 });
-  const winFrameMat = new THREE.MeshBasicMaterial({ color: 0x2a1c12 });
-  window.__houseWinMats = [winMat];
-
-  // Pines are by far the most numerous props (60 trees x 4 parts = 240 meshes
-  // before), so they are drawn with instancing instead: the three foliage tiers
-  // are merged into one geometry, and each tint gets a single InstancedMesh.
-  // Combined with one shared trunk mesh that is 4 draw calls for every tree.
-  const PINE_TIERS = [[0.5, 0.7, 0.55], [0.4, 0.65, 0.95], [0.27, 0.55, 1.3]];
-  const pineFoliageGeo = mergeGeometries(PINE_TIERS.map(([r, h, y]) => {
-    const g = new THREE.ConeGeometry(r, h, 7);
-    g.translate(0, y, 0);
-    return g;
-  }));
-  const pineTrunkGeo = new THREE.CylinderGeometry(0.06, 0.09, 0.4, 6);
-  pineTrunkGeo.translate(0, 0.2, 0);
-  const pineMatsByTint = pineMats.map(() => []);
-  const pineTrunkMatrices = [];
-  const pinePlacements = [];
-  // sxz (width) and sy (height) vary independently. Uniform scaling made all 60
-  // trees identical clones; decoupling them yields slim spires and broad bushy
-  // trees from one geometry, which reads as a real forest at no extra draw cost.
-  function addPine(a, r, scale, tint) {
-    pinePlacements.push({
-      a, r, scale, tint,
-      rotY: Math.random() * TAU,
-      sxz: 0.72 + Math.random() * 0.56,
-      sy: 0.82 + Math.random() * 0.46,
-    });
-  }
-  function buildPineInstances() {
-    const dummy = new THREE.Object3D();
-    for (const p of pinePlacements) {
-      dummy.position.set(cos(p.a) * p.r, -0.6, sin(p.a) * p.r);
-      dummy.rotation.set(0, p.rotY, 0);
-      dummy.scale.set(p.scale * p.sxz, p.scale * p.sy, p.scale * p.sxz);
-      dummy.updateMatrix();
-      pineMatsByTint[p.tint].push(dummy.matrix.clone());
-      pineTrunkMatrices.push(dummy.matrix.clone());
-    }
-    const add = (geo, mat, matrices) => {
-      if (!matrices.length) return;
-      const im = new THREE.InstancedMesh(geo, mat, matrices.length);
-      matrices.forEach((m, i) => im.setMatrixAt(i, m));
-      im.instanceMatrix.needsUpdate = true;
-      // Instances ring the whole village, so a single bounding sphere is a poor
-      // fit — skipping the cull costs less than a wrong mid-frame pop.
-      im.frustumCulled = false;
-      scene.add(im);
-    };
-    pineMats.forEach((mat, i) => add(pineFoliageGeo, mat, pineMatsByTint[i]));
-    add(pineTrunkGeo, trunkMat, pineTrunkMatrices);
-  }
-
+  const wallMat = new THREE.MeshStandardMaterial({ map: cottageTex, color:0xc3a681, roughness:.96 });
+  const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, color:0x706783, roughness:.85 });
   // Gable roof built from real geometry: two sloped slabs with an eaves
   // overhang, closed at both ends by gable triangles. The previous roof was a
   // 4-sided cone, which read as a plain pyramid block from every angle.
@@ -1468,69 +1336,10 @@ function buildEnvironment() {
     // Door — gives the facade a focal point and a sense of scale
     const door = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.22, h * 0.44), doorMat);
     door.position.set(0, h * 0.22, d / 2 + 0.008); g.add(door);
-    // Small framed windows — warm dots of life, not glowing billboards
-    for (const wx of [-w * 0.24, w * 0.24]) {
-      const frame = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.19, h * 0.26), winFrameMat);
-      frame.position.set(wx, h * 0.52, d / 2 + 0.009); g.add(frame);
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.14, h * 0.2), winMat);
-      win.position.set(wx, h * 0.52, d / 2 + 0.011); g.add(win);
-    }
     return g;
   }
 
-  // Houses — close enough to stay anchored in front of the tree line
-  const houses = [
-    { a: 0.55, r: 18.0, w: 2.4, h: 1.9, d: 2.0, ch: false },
-    { a: 1.75, r: 20.0, w: 3.0, h: 2.3, d: 2.5, ch: true },
-    { a: 3.05, r: 18.5, w: 2.2, h: 1.7, d: 1.9, ch: false },
-    { a: 4.35, r: 20.5, w: 2.8, h: 2.1, d: 2.3, ch: true },
-    { a: 5.50, r: 18.0, w: 2.0, h: 1.6, d: 1.8, ch: false },
-    // Second row, tucked into the gaps of the first. Five houses left the
-    // horizon looking like one lone cottage decided to watch the council; nine
-    // reads as a village that surrounds it, and the depth staggering keeps the
-    // roofline from landing on a single arc.
-    { a: 1.15, r: 16.5, w: 2.1, h: 1.7, d: 1.9, ch: false },
-    { a: 2.40, r: 21.5, w: 2.6, h: 2.0, d: 2.2, ch: false },
-    { a: 3.70, r: 17.0, w: 2.3, h: 1.8, d: 1.9, ch: true },
-    { a: 4.92, r: 22.0, w: 2.9, h: 2.2, d: 2.4, ch: false },
-  ];
-  for (const hs of houses) {
-    const house = buildHouse(hs.w, hs.h, hs.d, hs.ch);
-    house.position.set(cos(hs.a) * hs.r, -0.6, sin(hs.a) * hs.r);
-    house.lookAt(0, -0.6, 0);
-    scene.add(house);
-    // Record chimney-top world positions for the smoke particle columns
-    if (hs.ch) {
-      const top = new THREE.Vector3(hs.w * 0.28, hs.h + hs.h * 0.42 + 0.35, 0);
-      house.updateMatrixWorld(true);
-      house.localToWorld(top);
-      initSmokeColumn(top);
-    }
-  }
-
-  // Inner pines — scattered between plaza edge and houses
-  let placed = 0, guard = 0;
-  while (placed < 16 && guard++ < 300) {
-    const a = Math.random() * TAU;
-    const r = 15.5 + Math.random() * 6;
-    if (houses.some(hs => Math.abs(((a - hs.a + PI * 3) % TAU) - PI) < 0.32 && Math.abs(r - hs.r) < 3.5)) continue;
-    addPine(a, r, 0.6 + Math.random() * 0.7, placed % pineMats.length);
-    placed++;
-  }
-
-  // Forest ring — a dense tree line that masks the ground's fade-out zone
-  for (let i = 0; i < 44; i++) {
-    const a = (i / 44) * TAU + Math.random() * 0.14;
-    const r = 24 + Math.random() * 8;
-    addPine(a, r, 1.3 + Math.random() * 1.1, i % pineMats.length);
-  }
-  buildPineInstances();
-
-  // Standing stones — a broken ring at the plaza's outer edge. The band
-  // between the dais (r 4.3) and the nearest pines (r 15.5) was a flat empty
-  // skirt, so the council looked like it had been dropped in a field. The ring
-  // gives that gap a silhouette, a scale reference and something for the low
-  // key light to rake across.
+  // The outer ring of watchstones and the village share a weathered stone.
   const megalithTex = new THREE.TextureLoader().load('./tex-stone.webp');
   megalithTex.wrapS = megalithTex.wrapT = THREE.RepeatWrapping;
   megalithTex.repeat.set(2, 3);
@@ -1541,6 +1350,7 @@ function buildEnvironment() {
     map: megalithTex, color: 0xe9dfcd, roughness: 0.95,
     bumpMap: megalithTex, bumpScale: 0.05,
   });
+  lightVillage = buildVillage(scene, { house:buildHouse, stone:megalithMat, smoke:initSmokeColumn, glow:makeGlowTexture() });
   for (let i = 0; i < 9; i++) {
     // Uneven spacing and two collapsed slots keep the ring hand-set ruins
     // instead of a machined fence.
@@ -1636,12 +1446,16 @@ function makeMistTexture() {
 }
 
 function updateEnvironment(t) {
-  if (skyUniforms) skyUniforms.uTime.value = t;
+  if (skyUniforms) {
+    skyUniforms.uTime.value = t;
+    lightVillage?.(skyUniforms.uNightMix.value, t);
+  }
   for (const m of mistSprites) {
     const ud = m.userData;
     const a = ud.a0 + t * ud.speed;
-    m.position.set(cos(a) * ud.r, ud.y, sin(a) * ud.r);
-    const target = isNight ? ud.op : 0.02;
+    const drift = .68 * sin(t*.26+ud.a0);
+    m.position.set(cos(a)*ud.r+drift, ud.y+.12*sin(t*.42+ud.a0), sin(a)*ud.r);
+    const target = isNight ? ud.op * (1.55+.35*sin(t*.53+ud.a0)) : .047;
     m.material.opacity += (target - m.material.opacity) * 0.03;
   }
   // Drifting clouds now live in the sky shader itself (see buildSky), so the
@@ -1659,6 +1473,16 @@ function updateEnvironment(t) {
     // Quick fade-in keeps the column attached to the chimney; slow fade-out
     const target = Math.min(cycle * 8, 1) * (1 - cycle) * ud.op * (isNight ? 0.45 : 1);
     sm.material.opacity += (target - sm.material.opacity) * 0.1;
+  }
+  if (isNight && !reduceMotion.matches) {
+    for (const [i, lamp] of window.__brazierLights.entries()) {
+      const wave = sin(t*6+i*2)*.115 + sin(t*16+i)*.058;
+      const fire = window.__brazierEmbers[2*i+1];
+      fire.scale.y = 1+wave;
+      fire.rotation.z = wave;
+      lamp.intensity = .45+wave;
+    }
+    if (!nightTransition) candlePoint.intensity = NIGHT_PRESETS.night.candle * (1 + .045*sin(t*9.3));
   }
   if (flameGlow) {
     const target = isNight ? 0.55 : 0;
@@ -1710,7 +1534,7 @@ function initParticles() {
   }
   dmGeo.setAttribute('position', new THREE.BufferAttribute(dmPos, 3));
   const dmMat = new THREE.PointsMaterial({
-    color: 0xFFE8C0, size: 0.04, transparent: true, opacity: 0,
+    map: makeGlowTexture(), color: 0xFFE8C0, size: 0.036, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   dustMotes = new THREE.Points(dmGeo, dmMat);
@@ -1776,23 +1600,17 @@ const FIG_JITTER = [
   { dr: -0.06, k: 0.986, yaw:  0.065 },
   { dr:  0.10, k: 1.038, yaw: -0.060 },
   { dr: -0.14, k: 1.014, yaw:  0.030 },
+  { dr:  0.04, k: 0.978, yaw: -0.032 },
+  { dr: -0.03, k: 1.025, yaw:  0.035 },
 ];
 function sp(i) {
-  const a = (i / 6) * TAU - PI / 2;
-  const r = R + FIG_JITTER[i % 6].dr;
+  const a = sa(i);
+  const r = R + FIG_JITTER[i % FIG_JITTER.length].dr;
   return [cos(a) * r, SH, sin(a) * r];
 }
-function sa(i) { return (i / 6) * TAU - PI / 2; }
+function sa(i) { return (i / PLAYERS.length) * TAU - PI / 2; }
 
-function limb(r, len, color, rough = 0.6) {
-  const m = new THREE.Mesh(
-    new THREE.CapsuleGeometry(r, len, 8, 16),
-    new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRADIENT })
-  );
-  m.material.dithering = true;
-  m.castShadow = true;
-  return m;
-}
+
 
 // A tapered capsule spanning two points — the primitive every limb segment is
 // built from, so joints can actually bend instead of one rigid tube.
@@ -1811,9 +1629,9 @@ function bone(from, to, r, mat, outlineScale = 1) {
   return m;
 }
 
-function buildCharacter(player, index){
+function buildCharacter(player, index, portrait=false){
   const g=new THREE.Group();
-  const fj = FIG_JITTER[index % 6];
+  const fj = FIG_JITTER[index % FIG_JITTER.length];
   const pos = sp(index);
   // Height variation scales the whole figure, which moves the foot point: lift
   // the group by exactly what the scale would sink or float it, so the seat
@@ -1822,30 +1640,16 @@ function buildCharacter(player, index){
   g.position.set(pos[0], SH + FOOT_LOCAL * (1 - fj.k), pos[2]);
   g.scale.setScalar(fj.k);
   const ang=sa(index); g.rotation.y=-ang-PI/2+fj.yaw;
-  scene.add(g);
   // Rig bookkeeping (see "=== Rig ===" below): resting hip lean, the persona
   // prop and the parts that belong to the legs rather than the upper body.
   let baseLean = 0;
   let prop = null;
   const lowerParts = [];
 
-  // Distinct palette: skin, hair, main clothing, secondary clothing
-  const skinMat=new THREE.MeshToonMaterial({color:player.skin, gradientMap: TOON_GRADIENT_SOFT});
-  const bodyMat=new THREE.MeshToonMaterial({color:player.body, gradientMap: TOON_GRADIENT});
-  const accMat=new THREE.MeshToonMaterial({color:player.accent, gradientMap: TOON_GRADIENT});
-  const hairMat=new THREE.MeshToonMaterial({color:player.hair, gradientMap: TOON_GRADIENT});
-  const darkMat=new THREE.MeshToonMaterial({color:0x1a1a2e, gradientMap: TOON_GRADIENT});
-  for (const mat of [skinMat, bodyMat, accMat, hairMat, darkMat]) mat.dithering = true;
-  bodyMat.bumpMap = FABRIC_BUMP;
-  bodyMat.bumpScale = 0.018;
-  accMat.bumpMap = FABRIC_BUMP;
-  accMat.bumpScale = 0.014;
-  // Apply cel rim to body materials (skin & hair excluded — soft / dark surfaces).
-  // The power is the band width now that the shader has no threshold: rim falls
-  // off as pow(1 - N·V, power), so 6.0 keeps the highlight to the last ~15
-  // degrees before the silhouette instead of washing the whole side of the coat.
-  applyToonRim(bodyMat, 0xfff0d0, 6.0, 0.34);
-  applyToonRim(accMat, 0xffe0a0, 5.5, 0.32);
+  const skinMat = new THREE.MeshStandardMaterial({ color:player.skin ?? 0xe1b18c, roughness:.8 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color:player.body, roughness:.81, bumpMap:FABRIC_BUMP, bumpScale:.012 });
+  const accMat = new THREE.MeshStandardMaterial({ color:player.accent, roughness:.55 });
+  const darkMat = new THREE.MeshStandardMaterial({ color:0x382228, roughness:.5 });
 
   // === Torso ===
   // Taller than the original 0.55 so the head stops dominating the silhouette,
@@ -1909,8 +1713,7 @@ function buildCharacter(player, index){
   // Buttons — three brass studs down the coat front. From above they are what
   // tells the eye the coat is tailored instead of a turned cone.
 
-  const buttonMat = new THREE.MeshToonMaterial({ color: 0xd8b468, gradientMap: TOON_GRADIENT });
-  buttonMat.dithering = true;
+  const buttonMat = new THREE.MeshStandardMaterial({ color:0xf1c57f, metalness:.42, roughness:.34 });
   // Interpolates the real coat profile, so the studs sit on the cloth instead
   // of floating in front of the nipped waist.
   const coatR = (ly) => {
@@ -1924,7 +1727,7 @@ function buildCharacter(player, index){
     return 0.30;
   };
   for (let i = 0; i < 3; i++) {
-    const by = 0.545 + i * 0.075;
+    const by = 0.437 + i * 0.071;
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 9), buttonMat);
     btn.position.set(0, by, coatR(by - TORSO_Y) + 0.004);
     g.add(btn);
@@ -1954,7 +1757,7 @@ function buildCharacter(player, index){
     group.add(upper);
     const joint = new THREE.Mesh(new THREE.SphereGeometry(0.086, 20, 14), bodyMat);
     joint.position.copy(elbow); joint.castShadow = true; group.add(joint);
-    const fore = bone(elbow, wrist, 0.074, bodyMat, 1.0);
+    const fore = bone(elbow, wrist, 0.074, accMat, 1.0);
     group.add(fore);
     // Cuff — the sleeve's hem, long enough to swallow the top of the hand. The
     // bare skin ball used to sit out below it as a separate object.
@@ -1979,23 +1782,15 @@ function buildCharacter(player, index){
   const GRIP_L = new THREE.Vector3(-0.108, -0.394, 0.038);
   const GRIP_R = new THREE.Vector3( 0.108, -0.394, 0.038);
 
-  // === Legs === (pants in deep accent color)
-  const legL=limb(0.12,0.3,player.accent);
-  legL.position.set(-0.14,-0.1,0); g.add(legL);
-  addOutline(legL, 1.04);
-  const legR=limb(0.12,0.3,player.accent);
-  legR.position.set(0.14,-0.1,0); g.add(legR);
-  addOutline(legR, 1.04);
-  lowerParts.push(legL, legR);
-
-  // Shoes — the legs used to stop at a capsule tip above the pedestal.
-  for (const s of [-1, 1]) {
-    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.165,0.095,0.24),darkMat);
-    // Sit the shoe on the pedestal top (y = -0.10); lower and the figure
-    // appeared to stand on air in the portrait renderer.
-    shoe.position.set(s*0.145,-0.128,0.035);
-    shoe.castShadow=true; shoe.receiveShadow=true; g.add(shoe);
-    lowerParts.push(shoe);
+  // Boots sit flush on the plinth at -.10. The old capsules went through it.
+  for(const s of [-1,1]) {
+    const boot = new THREE.Mesh(new THREE.CylinderGeometry(.11,.097,.185,18),darkMat);
+    boot.position.set(s*.145,.035,0);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(1,18,12),darkMat);
+    toe.position.set(s*.145,-.031,.062); toe.scale.set(.109,.07,.158);
+    const strap = new THREE.Mesh(new THREE.CylinderGeometry(.112,.109,.027,18),buttonMat);
+    strap.position.set(s*.145,.028,0);
+    lowerParts.push(boot,toe,strap); g.add(boot,toe,strap);
   }
 
   // === Head (parented group so face features follow head bob) ===
@@ -2005,14 +1800,9 @@ function buildCharacter(player, index){
   // instead of the nod axis swinging round with the turn.
   head.rotation.order='YXZ';
 
-  // The face is painted into a texture, so the head is a single mesh. The old
-  // build spent ~16 meshes on separate eye/nose/mouth/brow/blush primitives.
-  const headSphere=new THREE.Mesh(
-    new THREE.SphereGeometry(0.36,48,32),
-    new THREE.MeshToonMaterial({ color:0xffffff, map:makeFaceTexture(player), gradientMap:TOON_GRADIENT_SOFT })
-  );
+  const face = expressionMap(player,paintExpression,portrait);
+  const headSphere=new THREE.Mesh(sculptHead(player),new THREE.MeshStandardMaterial({ map:face,roughness:.78 }));
   headSphere.castShadow=true; head.add(headSphere);
-  addOutline(headSphere, 1.018);
 
   // Hair is defined once in buildHair() and shared with the portrait renderer.
   buildHair(head, player);
@@ -2024,27 +1814,12 @@ function buildCharacter(player, index){
   const earL=new THREE.Mesh(earGeo,skinMat); earL.position.set(-0.35,-0.01,0); earL.scale.set(0.5,1,0.8); earL.castShadow=true; head.add(earL);
   const earR=new THREE.Mesh(earGeo,skinMat); earR.position.set(0.35,-0.01,0); earR.scale.set(0.5,1,0.8); earR.castShadow=true; head.add(earR);
 
-  // Eyes, brows, nose, mouth, chin and blush are painted into the head texture
-  // (see makeFaceTexture) — there are no face meshes to place here. Persona
-  // expression comes from FACE_STYLES, so the old smile/brow tweaks are gone.
 
   // === Persona-specific accessories ===
-  switch(player.name){
+  if (classicMode) prop = classicProp(player,head,armL,armR,GRIP_L,GRIP_R);
+  else switch(player.name){
     case 'The Prosecutor': case 'Blaze': // Suit / fire theme
-      // Suit collar — V shape
-      const collar=new THREE.Mesh(
-        new THREE.ConeGeometry(0.22,0.15,4),
-        accMat
-      );
-      collar.position.set(0,0.72,0.30); collar.rotation.x=PI; collar.rotation.y=PI/4;
-      g.add(collar);
-      // Tie
-      const tie=new THREE.Mesh(
-        new THREE.ConeGeometry(0.05,0.2,4),
-        new THREE.MeshStandardMaterial({color:0xc0392b})
-      );
-      tie.position.set(0,0.5,0.3); tie.rotation.x=-PI/2+0.3;
-      g.add(tie);
+
       // Gavel — gripped in the right fist with the head up. Handle and head are
       // one group on the arm; in world space the two parts sat 8 cm apart and
       // neither of them was anywhere near the hand.
@@ -2069,29 +1844,16 @@ function buildCharacter(player, index){
         new THREE.MeshStandardMaterial({color:0x5e3722,roughness:0.62})
       );
       gavelHead.position.y=0.200; gavel.add(gavelHead);
+      for(const side of [-1,1]) {
+        const end = new THREE.Mesh(new THREE.BoxGeometry(.021,.065,.075),buttonMat);
+        end.position.set(.072*side,.20,0); gavel.add(end);
+      }
       armR.add(gavel); prop=gavel;
       // Hair comes from buildHair() — no per-branch hair geometry.
       break;
 
     case 'The Therapist': case 'SafetySam': // Glasses + clipboard / shield
-      // Glasses — two torus rings
-      const glassL=new THREE.Mesh(
-        new THREE.TorusGeometry(0.08,0.015,8,16),
-        new THREE.MeshStandardMaterial({color:0x333333,metalness:0.5,roughness:0.2})
-      );
-      glassL.position.set(-0.12,0.02,0.32); head.add(glassL);
-      const glassR=new THREE.Mesh(
-        new THREE.TorusGeometry(0.08,0.015,8,16),
-        new THREE.MeshStandardMaterial({color:0x333333,metalness:0.5,roughness:0.2})
-      );
-      glassR.position.set(0.12,0.02,0.32); head.add(glassR);
-      // Bridge
-      const bridge=new THREE.Mesh(
-        new THREE.CylinderGeometry(0.01,0.01,0.08,4),
-        new THREE.MeshStandardMaterial({color:0x333333})
-      );
-      bridge.position.set(0,0.02,0.33); bridge.rotation.z=PI/2;
-      head.add(bridge);
+
       // Clipboard — carried at the left hip beside the fist, angled like the
       // tablet: the clip at the top is what makes it read as a clipboard, and the
       // outboard turn keeps the face visible from outside the ring.
@@ -2103,6 +1865,10 @@ function buildCharacter(player, index){
         new THREE.MeshStandardMaterial({color:0xF5F0E0,roughness:0.7})
       );
       clipboard.add(board);
+      for (let i=0;i<4;i++) {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(i===3?.068:.126,.006),accMat);
+        line.position.set(i===3?-.03:0,.052-.026*i,.011); clipboard.add(line);
+      }
       const clip=new THREE.Mesh(
         new THREE.BoxGeometry(0.10,0.032,0.014),
         new THREE.MeshStandardMaterial({color:0x9aa3a8,metalness:0.6,roughness:0.35})
@@ -2113,8 +1879,7 @@ function buildCharacter(player, index){
       break;
 
     case 'The Chaos Agent': case 'Twister': // Wild hair + mask
-      // Wild spiky hair. The old spikes sat at radius 0.25 while the skull's
-      // Spikes and the under-shell come from buildHair().
+
       // Mask on a stick (drama!) — gripped in the right fist. Stick and mask are
       // one group hung off the arm, so the mask stays on the end of the stick as
       // the shoulder moves. Placed in world space they floated beside the arm.
@@ -2126,66 +1891,31 @@ function buildCharacter(player, index){
         new THREE.MeshStandardMaterial({color:0x6B4226})
       );
       stick.position.y=0.115; maskProp.add(stick);
-      const mask=new THREE.Mesh(
-        new THREE.SphereGeometry(0.1,16,10),
-        accMat
-      );
-      mask.position.y=0.29; mask.scale.set(0.8,1,0.3);
-      maskProp.add(mask);
+      const mask = new THREE.Mesh(new THREE.SphereGeometry(.112,22,14),new THREE.MeshStandardMaterial({color:0xffe0a7}));
+      mask.position.y=.29; mask.scale.set(.86,1,.34); maskProp.add(mask);
+      for(const side of [-1,1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),darkMat);
+        eye.scale.set(1,.61,.55);eye.position.set(side*.039,.308,.034); eye.rotation.z=side*.38;
+        maskProp.add(eye);
+      }
+      const grin = new THREE.Mesh(new THREE.TorusGeometry(.041,.007,6,20,PI*.8),accMat);
+      grin.position.set(0,.278,.034);grin.rotation.z=PI*1.1;maskProp.add(grin);
       armR.add(maskProp); prop=maskProp;
       // The wide "wildcard" grin is painted by FACE_STYLES.
       break;
 
-    case 'The Gut Player': case 'ConspiBro': // Bandana + muscular / suspicious
-      // Bandana. The old torus had a main radius of 0.34 against a 0.36 skull,
-      // so it sank into the cheeks; the top cap only swept 0.32*PI and left a
-      // ring of bare scalp between cap and band. Both now ride HAIR_R and meet.
-      const bandana=new THREE.Mesh(
-        new THREE.TorusGeometry(HAIR_R - 0.012, 0.052, 12, 40),
-        new THREE.MeshStandardMaterial({color:0x7f8c8d,roughness:0.4})
-      );
-      bandana.position.set(0,0.10,0); bandana.rotation.x=PI/2; bandana.scale.set(1,1,0.86);
-      bandana.castShadow = true;
-      head.add(bandana);
-      // Bandana knot
-      const knot=new THREE.Mesh(
-        new THREE.BoxGeometry(0.07,0.09,0.07),
-        new THREE.MeshStandardMaterial({color:0x7f8c8d})
-      );
-      knot.position.set(0,0.09,-0.355); head.add(knot);
-      // Crown cap — sweep widened so it seals against the band with no gap.
-      const bandanaTop=new THREE.Mesh(
-        new THREE.SphereGeometry(HAIR_R - 0.006, 40, 24, 0, TAU, 0, PI*0.44),
-        new THREE.MeshStandardMaterial({color:0x8a9797,roughness:0.5})
-      );
-      bandanaTop.position.set(0,0.005,0); bandanaTop.castShadow=true; head.add(bandanaTop);
+    case 'The Gut Player': case 'ConspiBro':
       // Bigger arms (muscular)
       armL.scale.set(1.24,1.16,1.24); armR.scale.set(1.24,1.16,1.24);
       // Fist pose — both arms lean forward onto the table. Hands are children
       // of the arm groups now, so rotating the shoulder is the whole gesture.
       armL.rotation.x=-0.42; armR.rotation.x=-0.42;
       armL.rotation.z=0.10; armR.rotation.z=-0.10;
-      // Scar on cheek
-      const scar=new THREE.Mesh(
-        new THREE.BoxGeometry(0.02,0.06,0.01),
-        new THREE.MeshStandardMaterial({color:0xaa3333})
-      );
-      scar.position.set(-0.15,-0.03,0.35); scar.rotation.z=0.2;
-      head.add(scar);
+
       break;
 
     case 'The Statistician': case 'Dr. Pizza': // Glasses + tablet / pizza
-      // Glasses — square-ish (use torus)
-      const sgL=new THREE.Mesh(
-        new THREE.TorusGeometry(0.07,0.012,8,16),
-        new THREE.MeshStandardMaterial({color:0x2980b9,metalness:0.4,roughness:0.2})
-      );
-      sgL.position.set(-0.12,0.02,0.32); head.add(sgL);
-      const sgR=new THREE.Mesh(
-        new THREE.TorusGeometry(0.07,0.012,8,16),
-        new THREE.MeshStandardMaterial({color:0x2980b9,metalness:0.4,roughness:0.2})
-      );
-      sgR.position.set(0.12,0.02,0.32); head.add(sgR);
+
       // Tablet — carried at the left hip beside the fist. Two things decide
       // whether it reads at all: square to the chest it hides behind the figure
       // (the camera only ever orbits outside the ring), and turned fully outboard
@@ -2205,6 +1935,11 @@ function buildCharacter(player, index){
         new THREE.MeshStandardMaterial({color:0x2980b9,emissive:0x2980b9,emissiveIntensity:0.55})
       );
       screen.position.z=0.0095; tablet.add(screen);
+      for(let j=0;j<4;j++) {
+        const h = [.058,.116,.086,.153][j];
+        const bar = new THREE.Mesh(new THREE.PlaneGeometry(.018,h),buttonMat);
+        bar.position.set(-.043+j*.029,-.079+h*.5,.011); tablet.add(bar);
+      }
       armL.add(tablet); prop=tablet;
       // Hair (including the side part) comes from buildHair().
       break;
@@ -2235,17 +1970,7 @@ function buildCharacter(player, index){
       break;
   }
 
-  // Nape volume now lives in buildHair(), so this pass only handles the clothing
-  // trim.
-  // Collar + belt trim — clothing reads as clothing. The collar sits at the base
-  // of the new neck and the belt cinches the actual waist.
-  const collarTrim=new THREE.Mesh(new THREE.TorusGeometry(0.175,0.038,10,40),accMat);
-  collarTrim.position.y=0.70; collarTrim.rotation.x=PI/2; g.add(collarTrim);
-  // Belt — a slim band on the narrow part of the coat (profile local y -0.069,
-  // world 0.351), not a fat hoop around the hem. The old 0.04 tube sat on the
-  // flared skirt at y 0.20 and read as a rubber ring; this one hugs the waist.
-  const belt=new THREE.Mesh(new THREE.TorusGeometry(0.302,0.021,10,56),accMat);
-  belt.position.y=0.351; belt.rotation.x=PI/2; g.add(belt);
+  const cloak = dressFigure({body:g, head, arms:[armL,armR], player, fabric:FABRIC_BUMP});
 
   // === Seat plinth ===
   // Segments raised from 24: these rims are right under the camera and were
@@ -2298,7 +2023,7 @@ function buildCharacter(player, index){
   
   // Highlight ring (for active speaker)
   const highlight = new THREE.Mesh(
-    new THREE.RingGeometry(0.6, 0.7, 64),
+    new THREE.RingGeometry(0.582, 0.618, 96),
     new THREE.MeshBasicMaterial({ color: 0xe8c468, transparent: true, opacity: 0, side: THREE.DoubleSide })
   );
   highlight.position.y = -0.08; highlight.rotation.x = -PI / 2;
@@ -2338,10 +2063,17 @@ function buildCharacter(player, index){
     if (lowerSet.has(child)) { child.position.y -= RIG_FOOT_Y; body.add(child); }
     else { child.position.y -= RIG_HIP_Y; upper.add(child); }
   }
+  // The stance, breadth and fold silhouette belong to the persona, not the
+  // hidden role. The whole figure scales about the soles, never the plinth.
+  const archetype = persona(player);
+  if (archetype===0 && !portrait) g.add(soundingBlock());
+  const breadth = [1.02,.90,.94,1.12,.91,.95,1,1.09,.96,.92,.94,1,.94,1.04][archetype] ?? 1;
+  body.scale.set(breadth, [1.045,1,.985,1,.99,.93][archetype] ?? 1, 1);
   g.add(body);
   upper.rotation.x = baseLean;
   const rig = {
-    body, upper, head, armL, armR, handL, handR, prop,
+    body, upper, head, armL, armR, handL, handR, prop, face, cloak,
+    archetype, propRest:prop?.quaternion.clone(),
     bodyBaseY: body.position.y,
     upperBaseY: upper.position.y,
     headBaseY: head.position.y,
@@ -2359,6 +2091,7 @@ function buildCharacter(player, index){
 
 function buildAllCharacters() {
   chars = PLAYERS.map((p, i) => buildCharacter(p, i));
+  scene.add(...chars);
 }
 
 // ===== 3D Avatar Portrait Renderer =====
@@ -2392,143 +2125,39 @@ function renderAvatarPortrait(player, size = 128) {
   const avScene = new THREE.Scene();
   avScene.background = new THREE.Color(0x1a1520);
   const avCam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
-  // Framed off the shared head constant so raising the head can never leave the
-  // portrait aiming at the old neck height.
-  avCam.position.set(0, HEAD_Y + 0.02, 2.2);
-  avCam.lookAt(0, HEAD_Y, 0);
-
-  const avAmb = new THREE.HemisphereLight(0xdce8ff, 0x8c674a, 0.9);
+  avCam.position.set(0, HEAD_Y+.08,1.93);
+  avCam.lookAt(0, HEAD_Y+.02,0);
+  const avAmb = new THREE.HemisphereLight(0xdce8ff, 0xd8956a, 1.55);
   avScene.add(avAmb);
-  const avDir = new THREE.DirectionalLight(0xfff5e0, 1.05);
+  const avDir = new THREE.DirectionalLight(0xfff5e0, 2.25);
   avDir.position.set(2, 3, 2);
   avScene.add(avDir);
   const avFill = new THREE.DirectionalLight(0x6688ff, 0.3);
   avFill.position.set(-2, 1, 1);
   avScene.add(avFill);
 
-  // Build a simplified head+shoulders for portrait — use new palette fields
-  const skinMat = new THREE.MeshToonMaterial({color:player.skin||player.head||0xD4A574, gradientMap: TOON_GRADIENT_SOFT});
-  const bodyMat = new THREE.MeshToonMaterial({color:player.body||0x4a0000, gradientMap: TOON_GRADIENT});
-  const accMat = new THREE.MeshToonMaterial({color:player.accent||player.body||0xe74c3c, gradientMap: TOON_GRADIENT});
-  const hairMat = new THREE.MeshToonMaterial({color:player.hair||0x1a1410, gradientMap: TOON_GRADIENT});
-  const darkMat = new THREE.MeshToonMaterial({color:0x1a1a2e, gradientMap: TOON_GRADIENT});
-  for (const mat of [skinMat, bodyMat, accMat, hairMat, darkMat]) mat.dithering = true;
-  bodyMat.bumpMap = FABRIC_BUMP;
-  bodyMat.bumpScale = 0.018;
-  accMat.bumpMap = FABRIC_BUMP;
-  accMat.bumpScale = 0.014;
+  // The same sculpt, hairstyle and tailoring as the stage, at a neutral pose.
+  const portrait = buildCharacter(player,0,true);
+  portrait.position.set(0,0,0);
+  portrait.rotation.y = .12;
+  avScene.add(portrait);
 
-  // Head — one textured mesh, matching the in-scene build (see makeFaceTexture)
-  const head = new THREE.Group();
-  head.position.y = HEAD_Y;
-  head.scale.setScalar(HEAD_S);
-  avScene.add(head);
-
-  const headSphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.36, 48, 32),
-    new THREE.MeshToonMaterial({ color:0xffffff, map:makeFaceTexture(player), gradientMap:TOON_GRADIENT_SOFT })
-  );
-  head.add(headSphere);
-
-  // Ears
-  const earGeo = new THREE.SphereGeometry(0.06, 16, 10);
-  const earL = new THREE.Mesh(earGeo, skinMat); earL.position.set(-0.35, -0.01, 0); earL.scale.set(0.5, 1, 0.8); head.add(earL);
-  const earR = new THREE.Mesh(earGeo, skinMat); earR.position.set(0.35, -0.01, 0); earR.scale.set(0.5, 1, 0.8); head.add(earR);
-
-  // Face features are painted into the head texture.
-  // Same hair as the in-scene character.
-  buildHair(head, player);
-
-  // Neck + shoulders/torso — kept in proportion with the scene build
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.165, 0.24, 16), skinMat);
-  neck.position.y = NECK_Y; avScene.add(neck);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, TORSO_H, 24), bodyMat);
-  torso.position.y = TORSO_Y; avScene.add(torso);
-  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), bodyMat);
-  shoulders.position.y = 0.65; shoulders.scale.set(1, 0.5, 0.8); avScene.add(shoulders);
-
-  // Persona-specific accessories (simplified for portrait)
-  addAvatarAccessories(avScene, head, player, skinMat, bodyMat, accMat, darkMat);
-
-  // Render to texture using dedicated offscreen renderer (no hijacking main renderer)
-  avRenderer.setSize(size, size, false);
+  // Render once per persona. The portrait cache serves smaller thumbnails
+  // without rebuilding the entire character or reading a second GPU frame.
+  avRenderer.setSize(256, 256, false);
   avRenderer.setRenderTarget(null);
   avRenderer.render(avScene, avCam);
-
-  // Read pixels directly from the offscreen canvas
-  const gl = avRenderer.getContext();
-  const pixels = new Uint8Array(size * size * 4);
-  gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = size; canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const imageData = ctx.createImageData(size, size);
-  // Flip Y (WebGL bottom-to-top)
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const srcIdx = ((size - 1 - y) * size + x) * 4;
-      const dstIdx = (y * size + x) * 4;
-      imageData.data[dstIdx] = pixels[srcIdx];
-      imageData.data[dstIdx + 1] = pixels[srcIdx + 1];
-      imageData.data[dstIdx + 2] = pixels[srcIdx + 2];
-      imageData.data[dstIdx + 3] = pixels[srcIdx + 3];
-    }
+  const thumbnail = document.createElement('canvas');
+  for (const width of new Set([64, 96, 128, 256, size])) {
+    thumbnail.width = thumbnail.height = width;
+    thumbnail.getContext('2d').drawImage(avRenderer.domElement, 0, 0, width, width);
+    avatarCache[player.name + '_' + width] = thumbnail.toDataURL('image/png');
   }
-  ctx.putImageData(imageData, 0, 0);
-  const dataUrl = canvas.toDataURL('image/png');
-
-  // Cleanup scene resources
-  avScene.traverse(obj => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) {
-      if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-      else obj.material.dispose();
-    }
-  });
-
-  avatarCache[key] = dataUrl;
-  return dataUrl;
+  disposeSubtree(avScene);
+  return avatarCache[key];
 }
 
-function addAvatarAccessories(scene, head, player, skinMat, bodyMat, accMat, darkMat) {
-  // Accessories ONLY — hair is added by buildHair(), shared with the in-scene
-  // build so the portrait cannot drift from the character it depicts.
-  switch(player.name) {
-    case 'The Prosecutor': case 'Blaze': {
-      const collar = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.15, 4), accMat);
-      collar.position.set(0, 0.72, 0.30); collar.rotation.x = PI; collar.rotation.y = PI/4; scene.add(collar);
-      const tie = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 4), new THREE.MeshStandardMaterial({color:0xc0392b}));
-      tie.position.set(0, 0.5, 0.3); tie.rotation.x = -PI/2+0.3; scene.add(tie);
-      break;
-    }
-    case 'The Therapist': case 'SafetySam': {
-      const glassL = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 12, 24), new THREE.MeshStandardMaterial({color:0x333333, metalness:0.5, roughness:0.2}));
-      glassL.position.set(-0.12, 0.02, 0.32); head.add(glassL);
-      const glassR = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 12, 24), new THREE.MeshStandardMaterial({color:0x333333, metalness:0.5, roughness:0.2}));
-      glassR.position.set(0.12, 0.02, 0.32); head.add(glassR);
-      break;
-    }
-    case 'The Chaos Agent': case 'Twister': {
-      break;
-    }
-    case 'The Gut Player': case 'ConspiBro': {
-      const scar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.01), new THREE.MeshStandardMaterial({color:0xaa3333}));
-      scar.position.set(-0.15, -0.03, 0.35); scar.rotation.z = 0.2; head.add(scar);
-      break;
-    }
-    case 'The Statistician': case 'Dr. Pizza': {
-      const sgL = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 12, 24), new THREE.MeshStandardMaterial({color:0x2980b9, metalness:0.4, roughness:0.2}));
-      sgL.position.set(-0.12, 0.02, 0.32); head.add(sgL);
-      const sgR = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 12, 24), new THREE.MeshStandardMaterial({color:0x2980b9, metalness:0.4, roughness:0.2}));
-      sgR.position.set(0.12, 0.02, 0.32); head.add(sgR);
-      break;
-    }
-    case 'The Underdog': case 'EasyBake': {
-      break;
-    }
-  }
-}
+
 
 // ===== Camera Controls =====
 let theta = 0, phi = PI / 2.4;
@@ -2690,7 +2319,7 @@ function setupCameraControls() {
   canvas.addEventListener('touchend', e => {
     if (e.touches.length === 0) {
       // Swipe-to-change-phase detection
-      if (touchState && touchState.mode === 'rotate' && touchState.startX !== undefined) {
+      if (!classicMode && touchState && touchState.mode === 'rotate' && touchState.startX !== undefined) {
         const dx = touchState.lastX - touchState.startX;
         const dy = touchState.lastY - touchState.startY;
         // Horizontal swipe: |dx| > 60, |dx| > 2*|dy|, short duration
@@ -2741,8 +2370,8 @@ function setupCameraControls() {
           const displayName = lang === 'zh' ? (p.name_zh || p.name) : p.name;
           hoverCard.innerHTML = `
             <div class="avatar-img" style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid ${hex};flex-shrink:0;"><img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" /></div>
-            <div class="name" style="color:${readableHex}">${displayName}</div>
-            <div class="desc">${p.persona}</div>
+            <div class="name" style="color:${readableHex}">${escapeHTML(displayName)}</div>
+            <div class="desc">${escapeHTML(p.persona)}</div>
             <div class="trait" style="margin-top:6px;font-size:11px;color:#999;">${(p.model || '').split('/').pop()}</div>
           `;
           hoverCard.style.borderColor = hex + '66';
@@ -2829,41 +2458,37 @@ function updateKeyboardPan() {
 // ===== Night Mode (with smooth transition) =====
 let nightTransition = null; // {fromVals, toVals, startTime, duration}
 const NIGHT_PRESETS = {
-  // Keep daytime fog beyond the floor. The previous 14–32 range blended the
-  // platform into the bright day fog and looked like a large white reflection,
-  // especially at wider zoom levels.
   day: {
-    bg:0x8fb4d4, fogColor:0xc8d8e8, fogNear:40, fogFar:100,
-    // Ambient carries the shadow side. The old 1.25 flooded every surface evenly
-    // and made the daylight table read as grey plastic; 0.66 went too far the
-    // other way — with the sun this low, the long raking shadows went near black
-    // and the stone outside the dais read as dusk. The key comes down as the fill
-    // comes up, so lit stone keeps its value while the shadow side stays readable.
-    amb:1.02, dir:1.52, dirColor:0xffd49c, moon:0, candle:0, flame:0.9,
-    skyMix:0, ground:0xdcdcd2, winOpacity:0.12,
+    bg:0xbac3cc, fogColor:0x9a989e, fogNear:14, fogFar:44,
+    amb:1.32, dir:2.08, dirColor:0xffd398, moon:0, candle:0.75, flame:1.25,
+    skyMix:0, ground:0x596955,
   },
   night: {
-    bg:0x0a0a18, fogColor:0x0a0a18, fogNear:18, fogFar:52,
-    amb:0.20, dir:0.30, dirColor:0x6677ff, moon:0.9, candle:5.2, flame:2.6,
-    skyMix:1, ground:0x4a5a50, winOpacity:0.85,
+    bg:0x10233b, fogColor:0x153551, fogNear:13, fogFar:44,
+    amb:.65, dir:1.1, dirColor:0x81afff, moon:3.6, candle:7.6, flame:3.8,
+    skyMix:1, ground:0x35555c,
   },
 };
 function setNight(n) {
   isNight = n;
-  const target = n ? NIGHT_PRESETS.night : NIGHT_PRESETS.day;
+  soundstage.switchScore(n);
+  const preset = n ? NIGHT_PRESETS.night : NIGHT_PRESETS.day;
+  // Convert sRGB hex to linear channels once, just like initial scene setup.
+  const target = {
+    ...preset, bg: new THREE.Color(preset.bg), fogColor: new THREE.Color(preset.fogColor),
+    dirColor: new THREE.Color(preset.dirColor), ground: new THREE.Color(preset.ground),
+  };
   const from = {
-    bg: scene.background.getHex(),
+    bg: scene.background.clone(),
     amb: amb.intensity, dir: dir.intensity,
-    dirR: dir.color.r, dirG: dir.color.g, dirB: dir.color.b,
+    dirColor: dir.color.clone(),
     moon: moonPoint.intensity, candle: candlePoint.intensity,
     flame: flame.material.emissiveIntensity,
-    fogR: scene.fog.color.r, fogG: scene.fog.color.g, fogB: scene.fog.color.b,
+    fogColor: scene.fog.color.clone(),
     fogNear: scene.fog.near, fogFar: scene.fog.far,
     skyMix: skyUniforms ? skyUniforms.uNightMix.value : (n ? 0 : 1),
-    groundR: envGround ? envGround.material.color.r : 0,
-    groundG: envGround ? envGround.material.color.g : 0,
-    groundB: envGround ? envGround.material.color.b : 0,
-    winOpacity: (window.__houseWinMats && window.__houseWinMats[0]) ? window.__houseWinMats[0].opacity : 0,
+    ground: envGround?.material.color.clone() ?? target.ground,
+
   };
   nightTransition = { from, target, startTime: performance.now(), duration: 600 };
 
@@ -2884,28 +2509,13 @@ function updateNightTransition() {
   const e = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
   const f = nightTransition.from, tgt = nightTransition.target;
 
-  const bg = new THREE.Color(
-    f.bg + (tgt.bg - f.bg) * e  // hex lerp won't work directly, use component
-  );
-  // Proper component-wise interpolation
-  const bgR = (f.bg >> 16 & 0xff) / 255 + ((tgt.bg >> 16 & 0xff) - (f.bg >> 16 & 0xff)) / 255 * e;
-  const bgG = (f.bg >> 8 & 0xff) / 255 + ((tgt.bg >> 8 & 0xff) - (f.bg >> 8 & 0xff)) / 255 * e;
-  const bgB = (f.bg & 0xff) / 255 + ((tgt.bg & 0xff) - (f.bg & 0xff)) / 255 * e;
-  scene.background.setRGB(bgR, bgG, bgB);
-  scene.fog.color.setRGB(
-    f.fogR + (((tgt.fogColor >> 16 & 0xff)/255) - f.fogR) * e,
-    f.fogG + (((tgt.fogColor >> 8 & 0xff)/255) - f.fogG) * e,
-    f.fogB + (((tgt.fogColor & 0xff)/255) - f.fogB) * e
-  );
+  scene.background.lerpColors(f.bg, tgt.bg, e);
+  scene.fog.color.lerpColors(f.fogColor, tgt.fogColor, e);
   scene.fog.near = f.fogNear + (tgt.fogNear - f.fogNear) * e;
   scene.fog.far = f.fogFar + (tgt.fogFar - f.fogFar) * e;
   amb.intensity = f.amb + (tgt.amb - f.amb) * e;
   dir.intensity = f.dir + (tgt.dir - f.dir) * e;
-  dir.color.setRGB(
-    f.dirR + (((tgt.dirColor >> 16 & 0xff)/255) - f.dirR) * e,
-    f.dirG + (((tgt.dirColor >> 8 & 0xff)/255) - f.dirG) * e,
-    f.dirB + (((tgt.dirColor & 0xff)/255) - f.dirB) * e
-  );
+  dir.color.lerpColors(f.dirColor, tgt.dirColor, e);
   moonPoint.intensity = f.moon + (tgt.moon - f.moon) * e;
   candlePoint.intensity = f.candle + (tgt.candle - f.candle) * e;
   flame.material.emissiveIntensity = f.flame + (tgt.flame - f.flame) * e;
@@ -2919,17 +2529,8 @@ function updateNightTransition() {
     if (skyUniforms.uHaze) skyUniforms.uHaze.value.copy(scene.fog.color);
     setEnvMix(skyMixV, t >= 1);
   }
-  if (envGround) {
-    const gT = tgt.ground;
-    envGround.material.color.setRGB(
-      f.groundR + (((gT >> 16 & 0xff)/255) - f.groundR) * e,
-      f.groundG + (((gT >> 8 & 0xff)/255) - f.groundG) * e,
-      f.groundB + (((gT & 0xff)/255) - f.groundB) * e
-    );
-  }
-  if (window.__houseWinMats) {
-    for (const m of window.__houseWinMats) m.opacity = f.winOpacity + (tgt.winOpacity - f.winOpacity) * e;
-  }
+  if (envGround) envGround.material.color.lerpColors(f.ground, tgt.ground, e);
+
 
   if (t >= 1) nightTransition = null;
 }
@@ -2987,8 +2588,8 @@ function buildNameTags() {
     d.style.border = `1px solid ${accentHex}99`;
     d.style.setProperty('--tag-accent', accentHex);
     d.style.setProperty('--tag-text', readableHex);
-    const main = lang === 'zh' ? (p.name_zh || p.name) : p.name;
-    d.innerHTML = `<div class="tag-name">${main}</div><div class="speaking-label"></div><div class="tag-sub-row">${modelBadgeHTML(p.model, 'tag-model', p.name)}<span class="role-sub"></span></div>`;
+    const main = lang === 'zh' ? (p.name_zh || p.name) : classicMode ? p.name.replace(/^The /, '') : p.name;
+    d.innerHTML = `<div class="tag-name">${escapeHTML(main)}</div><div class="speaking-label"></div><div class="tag-sub-row">${modelBadgeHTML(p.model, 'tag-model', p.name)}<span class="role-sub"></span></div>`;
     tagsContainer.appendChild(d);
     tagEls.push(d);
   });
@@ -3055,7 +2656,13 @@ function resetTeamColors() {
 }
 
 function updateNameTags() {
+  // The dialogue panel already labels a close-up. Don't clamp five offscreen
+  // nameplates into the shot. Bring them back when the wide camera settles.
+  const close = inPortrait() || (storyPanel.classList.contains('visible') && currentPhase==='day' && dist < (compactStage.matches ? 12 : 7));
+  tagsContainer.hidden = Boolean(close);
+  if (close) return;
   const w = innerWidth, h = innerHeight;
+  const tags = [];
   PLAYERS.forEach((p, i) => {
     const pos = sp(i);
     // Lower the tag for foreground characters (closer to camera bottom) to avoid covering faces
@@ -3063,7 +2670,7 @@ function updateNameTags() {
     const worldPos = new THREE.Vector3(pos[0], pos[1] + 1.75, pos[2]);
     const screenPos = worldPos.clone().project(camera);
     const isForeground = screenPos.y < -0.2; // lower half of screen = foreground
-    const yOffset = isForeground ? 2.10 : 1.75;
+    const yOffset = classicMode && chars[i]?.userData.lantern?.visible ? .66 : isForeground ? 2.12 : 1.87;
     const v = new THREE.Vector3(pos[0], pos[1] + yOffset, pos[2]);
     v.project(camera);
     const x = (v.x * 0.5 + 0.5) * w;
@@ -3071,15 +2678,26 @@ function updateNameTags() {
     const d = camera.position.distanceTo(new THREE.Vector3(pos[0], pos[1] + 1.75, pos[2]));
     const minScale = innerWidth <= 768 ? 0.92 : 0.82;
     const s = Math.max(minScale, Math.min(1.2, 8 / d));
-    if (tagEls[i]) {
-      const halfWidth = (tagEls[i].offsetWidth * s) / 2;
-      const clampedX = THREE.MathUtils.clamp(x, halfWidth + 6, w - halfWidth - 6);
-      tagEls[i].style.left = clampedX + 'px';
-      tagEls[i].style.top = y + 'px';
-      tagEls[i].style.transform = `translate(-50%,-50%) scale(${s})`;
-      tagEls[i].style.opacity = v.z < 1 ? '1' : '0';
-    }
+    const el = tagEls[i];
+    if (el) tags.push({ el, x, y, s, visible: v.z < 1, halfWidth: el.offsetWidth * s / 2, halfHeight: el.offsetHeight * s / 2 });
   });
+  // Batch all size reads before positioning. Only pin to the replay margins
+  // while the director owns the shot; manual camera pans must stay free.
+  if (storyPanel.classList.contains('visible') && !followSuspended && !userInteracting) {
+    const mobile = compactStage.matches;
+    const left = mobile || storyPanel.classList.contains('folded') ? 0 : stageInsets.left;
+    const right = w - (mobile || dynamicsCollapsed ? 0 : stageInsets.right);
+    // On phones a label can be taller than the projected head. Anchor its
+    // lower edge just above the character, including the extra speaking row.
+    if (mobile) for (const tag of tags) tag.y -= Math.max(0, tag.halfHeight - 4);
+    arrangeNameplates(tags, left, right, mobile ? 94 : 56);
+  }
+  for (const { el, x, y, s, visible, halfWidth } of tags) {
+    el.style.left = THREE.MathUtils.clamp(x, halfWidth + 6, w - halfWidth - 6) + 'px';
+    el.style.top = y + 'px';
+    el.style.transform = `translate(-50%,-50%) scale(${s})`;
+    el.style.opacity = visible ? '1' : '0';
+  }
 }
 
 // ===== Speech Bubbles =====
@@ -3209,6 +2827,9 @@ function clearBubbles() {
   speakingStates = [];
   clearSpeakerFocus();
   chars.forEach((c, i) => {
+    if (c.userData.life && currentPhase !== 'vote') {
+      c.userData.life.point = c.userData.life.react = null;
+    }
     if (c.userData && c.userData.highlight) {
       c.userData.highlight.material.opacity = 0;
     }
@@ -3231,8 +2852,8 @@ ballotLens.append(document.createElement('span'), ballotSelect);
 canvas.after(ballotLens);
 ballotSelect.addEventListener('change', () => selectBallot(Number(ballotSelect.value)));
 
-function showVoteArrows(votes) {
-  const routes = ballotRoutes(PLAYERS, votes, gameData.vote?.executed || []);
+function showVoteArrows(votes, executed = gameData.vote?.executed || []) {
+  const routes = ballotRoutes(PLAYERS, votes, executed);
   councilCues.votes(routes, PLAYERS, performance.now(), reduceMotion.matches);
   ballotLens.hidden = !routes.length;
   ballotLens.querySelector('span').textContent = lang === 'zh' ? '投票視角' : 'BALLOT LENS';
@@ -3240,13 +2861,15 @@ function showVoteArrows(votes) {
   for (const r of routes) ballotSelect.add(new Option(`${displayPlayerName(PLAYERS[r.from].name)} → ${displayPlayerName(PLAYERS[r.to].name)}`, String(r.from)));
   if (!routes.length) return;
   directCamera('vote');
+  soundstage.cue('vote');
   if (!reduceMotion.matches) routes.forEach((r, i) => pointAt(r.from, r.to, 1900, 300 + i * 55));
 }
 
 function selectBallot(index) {
   councilCues.select(index);
   ballotSelect.value = String(index);
-  const target = gameData.vote?.votes?.[PLAYERS[index]?.name];
+  const votes = classicMode ? storySteps[storyIndex]?.votes : gameData.vote?.votes;
+  const target = votes?.[PLAYERS[index]?.name];
   tagEls.forEach((tag, i) => tag.classList.toggle('ballot-dim', index >= 0 && i !== index && PLAYERS[i]?.name !== target));
   document.querySelectorAll('[data-ballot-seat]').forEach(el => {
     el.setAttribute('aria-pressed', String(Number(el.dataset.ballotSeat) === index));
@@ -3259,7 +2882,7 @@ function clearVoteArrows() {
 }
 
 // ===== Result Banner =====
-function showResultBanner(outcome, reason, winners) {
+function showResultBanner(result) {
   const titles = {
     werewolf_win: t('werewolfWin'),
     village_win: t('villageWin'),
@@ -3267,21 +2890,17 @@ function showResultBanner(outcome, reason, winners) {
     village_win_no_wolf: t('villageWin'),
     no_team_win: t('noTeamWin'),
   };
-  resultBanner.querySelector('.title').textContent = titles[outcome] || outcome;
-  resultBanner.querySelector('.sub').textContent = reason || '';
-  const winLabel = lang === 'zh' ? '勝方：' : 'Winners: ';
-  const winNames = winners && winners.length ? winners.map(n => {
-    const p = PLAYERS.find(x => x.name === n);
-    return lang === 'zh' && p ? (p.name_zh || n) : n;
-  }) : [];
-  resultBanner.querySelector('.winners').textContent = winNames.length ? winLabel + winNames.join(', ') : '';
-  resultBanner.classList.add('visible');
+  if (reduceMotion.matches) turnCenterCards(1);
+  else centerFlipStart=performance.now();
+  verdict.show({ result, players:PLAYERS, title:titles[result.outcome] || result.outcome,
+    name:displayPlayerName, role:role => lang==='zh' ? roleZh(role) : role,
+    zh:lang==='zh', reduced:reduceMotion.matches,
+    onVerdict() {
+      showTeamColors(result.final_roles);
+      if (!reduceMotion.matches) triggerTeamAnimations(result);
+    },
+  });
   directCamera('result');
-  setTimeout(() => resultBanner.classList.remove('visible'), 5000);
-}
-
-function hideResultBanner() {
-  resultBanner.classList.remove('visible');
 }
 
 // ===== Highlight Character =====
@@ -3293,7 +2912,16 @@ function highlightCharacter(index, active) {
 
 // ===== Day Speaker Focus =====
 let speakerFocusIndex = -1;
+let exchange = null;
 let speakerCameraAnim = null;
+let portraitLens = !reduceMotion.matches;
+const lensButton = document.getElementById('btn-lens');
+function updateLensButton() {
+  lensButton.classList.toggle('available', speakerFocusIndex >= 0);
+  lensButton.setAttribute('aria-pressed', String(portraitLens));
+  lensButton.textContent = portraitLens ? (lang==='zh' ? '切換全桌' : 'Wide view') : (lang==='zh' ? '發言特寫' : 'Close-up');
+}
+function inPortrait() { return camShot?.portrait && speakerFocusIndex >= 0; }
 // Cinematic story-follow: the camera flies to each speaker as the game
 // progresses. Any manual drag suspends it; the next phase change (or the
 // Auto button) re-engages it so the camera keeps rolling with the story.
@@ -3302,7 +2930,13 @@ let followSuspended = false;
 
 function focusSpeakerCamera(index) {
   if (!camFollow || followSuspended) return;
-  const seatAngle = (index / 6) * TAU - PI / 2;
+  if (portraitLens && storyPanel.classList.contains('visible')) {
+    introAnim = speakerCameraAnim = null;
+    directCamera('portrait', { index });
+    return;
+  }
+  if (reduceMotion.matches) return;
+  const seatAngle = sa(index);
   const desiredTheta = seatAngle + PI - 0.55;
   const delta = Math.atan2(
     Math.sin(desiredTheta - theta),
@@ -3316,17 +2950,24 @@ function focusSpeakerCamera(index) {
   };
 }
 
-function setSpeakerFocus(index, active, targetName = null) {
+function setSpeakerFocus(index, active, targetName = null, stance = null) {
   tagEls.forEach(tag => tag.classList.remove('speaking'));
   if (!active || currentPhase !== 'day' || index < 0 || !chars[index]) {
     councilCues.clearSpeech();
+    if (inPortrait()) directCamera('day', { force:true });
     speakerFocusIndex = -1;
+    exchange = null;
+    updateLensButton();
     speakerFocusEl.classList.remove('visible');
     return;
   }
 
   speakerFocusIndex = index;
-  councilCues.speech(index, PLAYERS.findIndex(p => p.name === targetName), PLAYERS[index].color, performance.now(), reduceMotion.matches);
+  const target = addressedSeat(PLAYERS,index,targetName);
+  exchange = target < 0 || reduceMotion.matches ? null : { from:index, target, stance, start:performance.now() };
+  if (exchange && stance === 'accuse') accuse(index,target);
+  updateLensButton();
+  councilCues.speech(index, target, PLAYERS[index].color, performance.now(), reduceMotion.matches);
   focusSpeakerCamera(index);
   speakerFocusEl.classList.add('visible');
   if (tagEls[index]) {
@@ -3362,7 +3003,7 @@ function updateSpeakerFocus() {
     const s = 1 + 0.09 * sin(tp * 4.2);
     hl.scale.set(s, s, 1);
   }
-  const pos = sp(speakerFocusIndex);
+  const pos = sp(camShot?.reaction ?? speakerFocusIndex);
   const v = new THREE.Vector3(pos[0], pos[1] + 1.05, pos[2]);
   v.project(camera);
   const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * innerWidth, 0, innerWidth);
@@ -3417,7 +3058,14 @@ function updateDeathAnims(t) {
   // entries whose clutch, fall and bounce have played out.
   for (let k = deathAnims.length - 1; k >= 0; k--) {
     const d = deathAnims[k];
-    if (!chars[d.index] || t - d.startTime - (d.delay || 0) > d.duration) deathAnims.splice(k, 1);
+    if (!chars[d.index] || t - d.startTime - (d.delay || 0) > d.duration) {
+      if (classicMode && chars[d.index]) {
+        const {rig, lantern} = chars[d.index].userData;
+        rig.body.visible = false;
+        lantern.visible = true;
+      }
+      deathAnims.splice(k, 1);
+    }
   }
 }
 
@@ -3464,6 +3112,91 @@ function undimAll() {
   });
 }
 
+// ===== Classic: eight seats, public events only, never One Night traces =====
+async function startClassic() {
+  const params = new URL(location.href).searchParams;
+  classicData = await loadClassic(params, async path => {
+    const response = await fetch(versionedUrl(path));
+    if (!response.ok) throw new Error('Missing public replay');
+    return response.json();
+  });
+  currentGame = classicData.game.game_id;
+  theta = PI / 20;
+  PLAYERS = classicPlayers(classicData,lang==='zh');
+  rebuildScene();
+  for (const figure of chars) {
+    const lantern = seatLantern();
+    figure.userData.lantern = lantern;
+    figure.add(lantern);
+  }
+  classicPanel = createClassicPanel(classicData,PLAYERS,{
+    jump(index) { stopStoryPlayback(); storyIndex = index; renderStoryStep(); },
+    gallery: showGallery,
+    portrait: renderAvatarPortrait,
+    ballot(index) { selectBallot(councilCues.selected===index ? -1 : index); },
+  });
+  storySteps = classicPanel.setLanguage(lang);
+  const cursor = Number(params.get('publicStep'));
+  storyIndex = Number.isSafeInteger(cursor) ? THREE.MathUtils.clamp(cursor-1,0,storySteps.length-1) : 0;
+  document.body.classList.add('story-open');
+  storyPanel.classList.add('visible');
+  renderStoryStep();
+  if (params.get('play')==='1' && !reduceMotion.matches) {
+    storyPlaying = true;
+    document.getElementById('story-play').textContent = '⏸';
+    scheduleStoryStep();
+  }
+}
+
+function renderClassicStep(step) {
+  // Reconstruct this step from its snapshot, even on reverse seeks or a tie.
+  const change = storyAppliedPhase !== step.phase || step.type==='dawn';
+  currentPhase = storyAppliedPhase = step.phase;
+  // Sunrise is scenic, not an extra or fabricated private night action.
+  sunriseAt = step.type==='dawn' && !reduceMotion.matches ? performance.now()+2200 : 0;
+  document.body.dataset.beat = step.type;
+  document.body.classList.toggle('viewing-ballots',step.phase==='vote');
+  clearBubbles();
+  clearVoteArrows();
+  undimAll();
+  resetTeamColors();
+  if (change) {
+    followSuspended = false;
+    soundstage.cancelCues();
+    setNight(!!sunriseAt);
+  }
+  renderStoryAvatar(step);
+  classicPanel.render(storyIndex,dynamicsCollapsed);
+  if (step.votes) showVoteArrows(step.votes,step.eliminated ? [step.eliminated] : []);
+  chars.forEach((g,i)=>{
+    const name=PLAYERS[i].name;
+    const out=!step.alive.includes(name);
+    const justVotedOut=step.type==='ballot' && step.eliminated===name && !reduceMotion.matches;
+    const {rig,life,baseMat,ringMat}=g.userData;
+    rig.body.visible=!out || justVotedOut;
+    g.userData.lantern.visible = !rig.body.visible;
+    life.dead=out;
+    if (!step.votes) life.point = null;
+    life.react = null;
+    tagEls[i].classList.toggle('absent',out);
+    tagEls[i].classList.toggle('departed',name===step.eliminated);
+    if (out) {
+      baseMat.color.setHex(0x26303b);
+      ringMat.color.setHex(0x68717c);
+      if (justVotedOut) dimCharacter(i);
+      if (step.eliminated===name) highlightCharacter(i,true);
+    }
+    if (step.actor===name) {
+      setSpeakerFocus(i,true);
+      setSpeaking(i,true);
+    }
+  });
+  if (step.type==='result') {
+    directCamera('result');
+    if (change) soundstage.cue(step.winner==='wolves'?'werewolf_win':'village_win');
+  }
+}
+
 // ===== Game Data Loading =====
 async function loadGameIndex() {
   try {
@@ -3471,6 +3204,7 @@ async function loadGameIndex() {
     if (!resp.ok) throw new Error('No index');
     const index = await resp.json();
     if (index.games && index.games.length > 0) {
+      classicGames = index.games.filter(g => g.game==='classic-werewolf' && /^[a-z][a-z0-9-]*_\d+$/.test(g.game_id));
       archiveGames = index.games.filter(g => !g.game || g.game === 'werewolf');
       const requested = new URL(location.href).searchParams.get('game');
       const latest = archiveGames.find(g => g.game_id === requested) ?? archiveGames[0];
@@ -3539,6 +3273,7 @@ async function loadGame(gameId) {
     if (requestVersion !== gameLoadVersion || requestedLang !== lang) return false;
 
     currentGame = gameId;
+    updateReplayLabels();
     gameData = { night, day, vote, resolve, postgame, manifest, chatHistory, dayEn };
     
     // Normalize ZH data: map Chinese player names back to English canonical names
@@ -3687,6 +3422,7 @@ function buildArchiveList(games) {
     });
     list.appendChild(el);
   });
+  if (classicGames.length) classicArchive(list,classicGames,currentGame,lang==='zh');
 }
 
 // ===== Structured Agent Trace =====
@@ -3832,6 +3568,13 @@ function modelBadgeHTML(modelId, extraClass = '', seatName) {
 function updateWelcomeModelCount() {
   const count = new Set(PLAYERS.map(p => p.model).filter(Boolean)).size;
   document.getElementById('welcome-fact-models').textContent = count ? (lang === 'zh' ? `${count} 款語言模型` : `${count} different LLMs`) : (lang === 'zh' ? '模型陣容' : 'Model roster');
+}
+
+function updateReplayLabels() {
+  const number = Number(currentGame?.split('_').pop());
+  const replay = number ? `${lang === 'zh' ? '重播' : 'Replay'} #${number}` : t('story');
+  document.getElementById('btn-story').textContent = replay;
+  document.getElementById('welcome-btn').textContent = replay;
 }
 
 function renderWelcomeModels() {
@@ -4034,6 +3777,11 @@ function dynEdgePath(from, to, bend = 0.18, inset = DYN_NODE + 4) {
 
 function renderDynamics(step) {
   const panel = document.getElementById('dynamics-panel');
+  if (classicMode) {
+    panel.classList.toggle('collapsed',dynamicsCollapsed);
+    document.getElementById('dynamics-toggle').setAttribute('aria-expanded',String(!dynamicsCollapsed));
+    return;
+  }
   const svg = document.getElementById('dynamics-svg');
   if (!panel || !svg || !PLAYERS.length || !gameData.night) return;
   panel.classList.toggle('collapsed', dynamicsCollapsed);
@@ -4171,23 +3919,62 @@ function renderDynamics(step) {
 // Name tags, bubbles and vote arrows all project through the same camera, so
 // they follow automatically.
 const viewShift = { x: 0, y: 0 };
+const storyPanel = document.getElementById('story-mode');
+const graphPanel = document.getElementById('dynamics-panel');
+const compactStage = matchMedia('(max-width: 768px)');
+// Read overlay geometry only when the layout changes, never in the frame loop.
+const stageInsets = { left: 0, right: 0, bottom: 0 };
+const measureStage = new ResizeObserver(() => {
+  stageInsets.left = storyPanel.offsetLeft + storyPanel.offsetWidth;
+  stageInsets.bottom = innerHeight - storyPanel.offsetTop;
+  stageInsets.right = innerWidth - graphPanel.offsetLeft;
+});
+measureStage.observe(storyPanel);
+measureStage.observe(graphPanel);
+compactStage.addEventListener('change', () => {
+  // A landed director shot otherwise keeps the old distance after rotation.
+  if (!camShot || !document.body.classList.contains('story-open')) return;
+  if (inPortrait()) { directCamera('portrait', {index:speakerFocusIndex,force:true}); return; }
+  const shot = currentPhase === 'resolve' ? 'result' : currentPhase === 'vote' ? 'vote' : isNight ? 'night' : 'day';
+  directCamera(shot, { force: true });
+});
+matchMedia('(max-width: 1180px)').addEventListener('change', event => {
+  dynamicsCollapsed = event.matches;
+  if (document.body.classList.contains('story-open')) renderDynamics(storySteps[storyIndex]);
+});
 function updateViewShift(dt) {
-  const storyOpen = document.body.classList.contains('story-open');
+  const storyOpen = document.body.classList.contains('story-open') && !cinema;
+  scenicCut.normal.set(-cos(theta),0,-sin(theta));
+  scenicCut.constant = !inPortrait() && Math.hypot(targetV.x,targetV.z) < 3 ? 6.6 : 100;
   let tx = 0, ty = 0;
-  if (storyOpen && innerWidth > 768) {
-    // Mirrors #story-mode's CSS box (left:22px; width:min(560px, 100vw - 44px))
-    // so no layout read is needed every frame.
-    const cardRight = 22 + Math.min(560, innerWidth - 44);
-    const panelLeft = innerWidth - (dynamicsCollapsed ? 16 : 316);
-    tx = THREE.MathUtils.clamp((cardRight + panelLeft) / 2 - innerWidth / 2, 0, innerWidth * 0.18);
+  let zoom = 1;
+  if (storyOpen && !compactStage.matches) {
+    const left = storyPanel.classList.contains('folded') ? 16 : stageInsets.left;
+    const right = dynamicsCollapsed ? 16 : stageInsets.right;
+    tx = (left - right) / 2;
+    if (inPortrait() && innerHeight < 500) ty = -16;
+    const available = innerWidth - left - right;
+    const footprint = inPortrait() ? .48 : classicMode ? .96 : isNight ? .91 : .84;
+    zoom = THREE.MathUtils.clamp(available / (innerHeight * footprint), .54, 1);
   } else if (storyOpen) {
-    ty = innerHeight * 0.2;
+    // Centre between the compact graph header and the replay sheet.
+    ty = (stageInsets.bottom - 110) / 2;
+    const clearHeight = Math.max(1, innerHeight - stageInsets.bottom - 96);
+    zoom = inPortrait() ? Math.min(1,innerWidth/(innerHeight*.35),clearHeight/(innerHeight*.41))
+      : Math.min(1, innerWidth / (innerHeight * (classicMode || isNight ? .56 : .51)));
   }
-  const k = 1 - Math.exp(-dt * 4);
+  if (cinema && compactStage.matches) {
+    zoom = Math.min(1,innerWidth / (innerHeight * (inPortrait() ? .35 : .55)));
+  }
+  const k = reduceMotion.matches || inPortrait() ? 1 : 1 - Math.exp(-dt * 8);
+  camera.zoom += (zoom - camera.zoom) * k;
   viewShift.x += (tx - viewShift.x) * k;
   viewShift.y += (ty - viewShift.y) * k;
-  if (Math.abs(viewShift.x) < 0.5 && Math.abs(viewShift.y) < 0.5 && tx === 0 && ty === 0) {
-    if (camera.view && camera.view.enabled) { camera.clearViewOffset(); }
+  if (Math.abs(viewShift.x) < 0.5 && Math.abs(viewShift.y) < 0.5 && tx === 0 && ty === 0 && zoom === 1) {
+    if (camera.view?.enabled) {
+      camera.zoom = 1;
+      camera.clearViewOffset();
+    }
     viewShift.x = 0; viewShift.y = 0;
     return;
   }
@@ -4195,14 +3982,24 @@ function updateViewShift(dt) {
 }
 
 // ===== Center Cards (3D on table) =====
+let centerBackTexture;
 let centerCardMeshes = [];
+let centerFlipStart = null;
+function turnCenterCards(progress) {
+  centerCardMeshes.forEach((card,i) => {
+    const value = lifeSmooth(i*.16,i*.16+.66,progress);
+    card.rotation.x = PI * value;
+    card.position.y = .869 + Math.sin(PI*value) * .38;
+  });
+}
 function buildCenterCards() {
   // Remove old
-  centerCardMeshes.forEach(m => scene.remove(m));
+  centerCardMeshes.forEach(m => { scene.remove(m); disposeSubtree(m); });
   centerCardMeshes = [];
   const cards = (gameData.night?.center_cards) || [];
   if (cards.length === 0) return;
-
+  const cardBack = centerBackTexture ??= new THREE.TextureLoader().load('./card-back-foil.webp');
+  cardBack.colorSpace = THREE.SRGBColorSpace;
   cards.forEach((role, i) => {
     const angle = (i / cards.length) * TAU - PI / 2;
     const cx = cos(angle) * 0.6;
@@ -4219,6 +4016,7 @@ function buildCenterCards() {
     });
     const card = new THREE.Mesh(cardGeo, cardMat);
     card.position.set(cx, 0.869, cz);
+    card.rotation.order='YXZ';
     card.rotation.y = angle + PI / 2;
     card.castShadow = true;
     card.receiveShadow = true;
@@ -4243,29 +4041,24 @@ function buildCenterCards() {
     ctx.font = 'bold 28px serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const roleText = lang === 'zh' ? roleZh(role) : role;
-    ctx.fillText(roleText, 64, 100);
-    // Question mark for mystery
-    ctx.font = 'bold 60px serif';
-    ctx.fillStyle = '#e8c46844';
-    ctx.fillText('?', 64, 170);
-
+    ctx.fillText(lang === 'zh' ? roleZh(role) : role,64,128,96);
+    ctx.font = '32px serif';
+    for (const y of [55,201]) ctx.fillText('✦',64,y);
     const labelTex = new THREE.CanvasTexture(labelCanvas);
     labelTex.colorSpace = THREE.SRGBColorSpace;
     labelTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-    const labelGeo = new THREE.PlaneGeometry(0.325, 0.475);
-    const labelMat = new THREE.MeshBasicMaterial({ map: labelTex, transparent: true });
-    const label = new THREE.Mesh(labelGeo, labelMat);
-    label.position.set(cx, 0.8815, cz);
-    label.rotation.x = -PI / 2;
-    label.rotation.z = angle + PI / 2;
-    scene.add(label);
-    centerCardMeshes.push(label);
+    const face = new THREE.PlaneGeometry(.356,.506);
+    const label = new THREE.Mesh(face,new THREE.MeshBasicMaterial({map:labelTex}));
+    label.position.y=-.0118;label.rotation.x=PI/2;
+    const back = new THREE.Mesh(face,new THREE.MeshBasicMaterial({map:cardBack}));
+    back.position.y=.0118;back.rotation.x=-PI/2;
+    card.add(label,back);
   });
 }
 
 // ===== Phase Management =====
 function setPhase(phase) {
+  if (classicMode) return; // Multi-day state is derived exclusively from the public cursor.
   currentPhase = phase;
   document.body.classList.toggle('viewing-ballots', phase === 'vote');
   followSuspended = false; // story progression re-engages the cinematic camera
@@ -4282,9 +4075,13 @@ function setPhase(phase) {
   postgameTimeouts = [];
   clearBubbles();
   clearVoteArrows();
-  hideResultBanner();
+  soundstage.cancelCues();
+  verdict.hide();
+  revealButton.hidden=true;
+  centerFlipStart = null;
+  turnCenterCards(phase==='postgame' ? 1 : 0);
   // Clean up confetti
-  if (confettiSystem) { scene.remove(confettiSystem.points); confettiSystem.points.geometry.dispose(); confettiSystem.points.material.dispose(); confettiSystem = null; }
+  clearConfetti();
   undimAll();
   resetTeamColors();
   // Stop day replay if running and hide controls
@@ -4651,7 +4448,7 @@ function showResolveInfo() {
   openSidePanel(true);
 
   // Show result banner
-  showResultBanner(r.outcome, r.reason, r.winners);
+  showResultBanner(r);
 
   // Dim executed
   if (r.executed) {
@@ -4661,19 +4458,15 @@ function showResolveInfo() {
     });
   }
   
-  // Show team colors on base + role in name tags
-  showTeamColors(r.final_roles);
-  
-  // Trigger team animations: winners celebrate, losers sulk
-  triggerTeamAnimations(r);
+
 }
 
 function triggerTeamAnimations(resolveData) {
   teamAnims = [];
   if (resolveData.winners && resolveData.winners.length > 0) {
-    spawnConfetti(resolveData.winners);
+    // Let the winning figures come back into view before the burst.
+    spawnConfetti(resolveData.winners, cinema ? 0 : 1000*(revealTimes.leave-revealTimes.verdict-.18));
   }
-  const finalRoles = resolveData.final_roles || {};
   const winners = resolveData.winners || [];
   const executed = resolveData.executed || [];
   
@@ -4802,7 +4595,10 @@ function cleanStorySpeech(text) {
 }
 
 function storyStepDelay(step) {
-  if (step?.isCheckpoint || step?.phase === 'resolve') {
+  if (classicMode && step?.type==='dawn') return 7400/storySpeed;
+  if (classicMode && step?.type==='ballot') return 10600/storySpeed;
+  if (step?.phase==='resolve') return Math.max(revealTimes.leave*1000 + 1900,10000/storySpeed);
+  if (step?.isCheckpoint) {
     return 9000 / storySpeed;
   }
   const text = step?.body || '';
@@ -5113,6 +4909,9 @@ function setStoryViewMode(mode) {
 
 function buildStoryPhaseNav() {
   const nav = document.getElementById('story-phase-nav');
+  const short = lang === 'zh'
+    ? { night: '夜晚', day: '討論', vote: '投票', resolve: '結算', postgame: '賽後' }
+    : { night: 'Night', day: 'Debate', vote: 'Vote', resolve: 'Result', postgame: 'Recap' };
   nav.innerHTML = '';
   for (const phase of STORY_PHASES) {
     const summaryPhase =
@@ -5125,11 +4924,12 @@ function buildStoryPhaseNav() {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.phase = phase;
-    button.innerHTML = summaryPhase
-      ? (phase === 'night'
-        ? `${lang === 'zh' ? '夜晚摘要' : 'Night summary'}`
-        : `${lang === 'zh' ? '投票摘要' : 'Voting summary'}`)
-      : `${storyPhaseLabel(phase)} <span class="count">${count}</span>`;
+    const label = summaryPhase
+      ? (phase === 'night' ? (lang === 'zh' ? '夜晚摘要' : 'Night summary') : (lang === 'zh' ? '投票摘要' : 'Voting summary'))
+      : storyPhaseLabel(phase);
+    button.title = label;
+    button.innerHTML = `<span class="phase-name">${label}</span><span class="phase-short">${short[phase]}</span>`;
+    if (!summaryPhase) button.innerHTML += ` <span class="count">${count}</span>`;
     button.addEventListener('click', () => {
       const nextIndex = storySteps.findIndex(step =>
         step.phase === phase && (summaryPhase ? step.isCheckpoint : !step.isCheckpoint)
@@ -5161,9 +4961,18 @@ function renderStoryAvatar(step) {
   }
 }
 
+function isPublicStep(step) {
+  return (step.phase === 'day' && step.type === 'speech') || step.summaryKind === 'vote' || step.phase === 'resolve';
+}
+
 function renderStoryStep() {
   if (!storySteps.length) return;
   const step = storySteps[storyIndex];
+  if (classicMode) { renderClassicStep(step); return; }
+  const publicStep = storySteps.slice(0, storyIndex + 1).filter(isPublicStep).length;
+  const logLink = document.getElementById('story-log');
+  logLink.href = `./?lang=${lang}#watch/${encodeURIComponent(currentGame)}/${Math.max(1, publicStep)}`;
+  logLink.textContent = lang === 'zh' ? '公開戰報' : 'Public log';
   // Re-entering the same phase on every step restarted phase-level effects
   // (night light ramp, vote arrows, confetti, camera shots) once per line of
   // dialogue. Only apply the phase when the story actually crosses into it.
@@ -5173,6 +4982,7 @@ function renderStoryStep() {
   }
   if (step.isCheckpoint && step.summaryKind === 'night') showCurrentRoles(true);
   closeSidePanel();
+  if (step.phase==='resolve') verdict.fit();
   clearBubbles();
   replayControls.classList.remove('visible');
   document.getElementById('story-phase-badge').textContent = step.isCheckpoint
@@ -5188,7 +4998,9 @@ function renderStoryStep() {
   document.getElementById('story-title').textContent = step.title || '';
   const body = document.getElementById('story-body');
   body.innerHTML = formatGameText(step.body || '');
-  body.scrollTop = 0;
+  document.getElementById('story-content').scrollTop = 0;
+  document.getElementById('story-prev').disabled = storyIndex === 0;
+  document.getElementById('story-next').disabled = storyIndex === storySteps.length - 1;
   renderStoryAvatar(step);
   const actor = step.actor
     ? displayPlayerName(step.actor)
@@ -5224,7 +5036,9 @@ function renderStoryStep() {
       `${(step.recordedOrdinal / Math.max(1, step.recordedTotal)) * 100}%`;
   }
   document.querySelectorAll('#story-phase-nav button').forEach(button => {
-    button.classList.toggle('active', button.dataset.phase === step.phase);
+    const active = button.dataset.phase === step.phase;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active ? 'step' : 'false');
   });
   const rationale = document.getElementById('story-rationale');
   const privateLabel = step.phase === 'day' || step.phase === 'vote' || step.phase === 'night'
@@ -5349,18 +5163,20 @@ function renderStoryStep() {
     if (idx >= 0) {
       highlightCharacter(idx, true);
       if (step.phase === 'day' && step.type === 'speech') {
-        setSpeakerFocus(idx, true, step.target || step.replyTo);
+        const target = addressedSeat(PLAYERS,idx,step.target,step.replyTo);
+        setSpeakerFocus(idx, true, PLAYERS[target]?.name, step.stance);
         setSpeaking(idx, true);
-        // Body language for call-outs (provided by the character-life module).
-        const to = step.target || step.replyTo;
-        const targetIdx = to ? PLAYERS.findIndex(p => p.name === to) : -1;
-        if (targetIdx >= 0 && targetIdx !== idx) {
-          if (typeof pointAt === 'function') pointAt(idx, targetIdx);
-          if (typeof reactToAccusation === 'function') reactToAccusation(targetIdx, idx);
-        }
       }
     }
   }
+}
+
+function setStoryFolded(folded) {
+  storyPanel.classList.toggle('folded', folded);
+  document.getElementById('story-fold').setAttribute('aria-expanded', String(!folded));
+  document.getElementById('story-fold-label').textContent = folded
+    ? (lang === 'zh' ? '展開記錄' : 'Show log')
+    : (lang === 'zh' ? '觀看圓桌' : 'Table view');
 }
 
 function openStoryMode(autoPlay = false, startIndex = 0, preserveViewMode = false) {
@@ -5376,8 +5192,9 @@ function openStoryMode(autoPlay = false, startIndex = 0, preserveViewMode = fals
   document.getElementById('story-speed').textContent = '1.5×';
   buildStoryPhaseNav();
   updateStoryViewToggle();
+  if (!preserveViewMode) setStoryFolded(false);
   document.body.classList.add('story-open');
-  document.getElementById('story-mode').classList.add('visible');
+  storyPanel.classList.add('visible');
   renderStoryStep();
   if (autoPlay) {
     storyPlaying = true;
@@ -5394,6 +5211,7 @@ function stopStoryPlayback() {
 }
 
 function closeStoryMode() {
+  setCinema(false);
   stopStoryPlayback();
   storyAppliedPhase = null;
   document.body.classList.remove('story-open');
@@ -5492,6 +5310,7 @@ function gatherPlayerGameData(p) {
 }
 
 function buildGameSectionHTML(p, accent, displayName) {
+  if (classicMode) return classicPanel.historyHTML(p);
   const d = gatherPlayerGameData(p);
   let html = `<div class="modal-section"><h3>${t('agentState')}</h3>
     <div class="row"><span class="key">Model</span><span class="val">${p.model || '?'}</span></div>
@@ -5548,6 +5367,7 @@ function buildGameSectionHTML(p, accent, displayName) {
 }
 
 function showPlayerModal(playerId) {
+  if (classicMode) stopStoryPlayback();
   const p = PLAYERS.find(x => String(x.id) === String(playerId));
   if (!p) return;
   const accent = getPlayerColor(p.name);
@@ -5557,7 +5377,7 @@ function showPlayerModal(playerId) {
   let html = `<div class="modal-header" style="border-bottom:1px solid var(--border);padding-bottom:16px;display:flex;gap:16px;align-items:center;">
     <div class="modal-avatar" style="width:80px;height:80px;border-radius:50%;overflow:hidden;border:3px solid ${accent};flex-shrink:0;"><img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" /></div>
     <div>
-      <div style="font-size:18px;font-weight:700;color:${accent};">${displayName}</div>
+      <div style="font-size:18px;font-weight:700;color:${accent};">${escapeHTML(displayName)}</div>
       <div style="font-size:11px;color:#666;margin-top:4px;">${(p.model||'').split('/').pop()}</div>
     </div>
   </div>`;
@@ -5582,10 +5402,30 @@ let gallery3DCamera = null;
 let gallery3DAnimId = null;
 let gallery3DChar = null;
 let galleryCurrentIndex = 0;
+let galleryAngle = null;
+function setupTurntable() {
+  const preview = document.getElementById('gallery-3d');
+  let origin = 0;
+  preview.addEventListener('pointerdown', e => {
+    if (!gallery3DChar || !e.isPrimary) return;
+    preview.setPointerCapture(e.pointerId);
+    origin = gallery3DChar.rotation.y - e.clientX * .015;
+  });
+  preview.addEventListener('pointermove', e => {
+    if (preview.hasPointerCapture(e.pointerId)) galleryAngle = origin + e.clientX * .015;
+  });
+  preview.addEventListener('dblclick', () => { galleryAngle = null; });
+  preview.addEventListener('keydown', e => {
+    if (!gallery3DChar || !['ArrowLeft','ArrowRight','Home'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    galleryAngle = e.key==='Home' ? null : gallery3DChar.rotation.y + (e.key==='ArrowLeft' ? -.35 : .35);
+  });
+}
 
 function showGallery(playerId) {
   const idx = PLAYERS.findIndex(x => String(x.id) === String(playerId));
   if (idx < 0) return;
+  if (storyPlaying) stopStoryPlayback();
   galleryCurrentIndex = idx;
   updateGalleryContent();
   document.getElementById('gallery-modal').classList.add('visible');
@@ -5600,10 +5440,10 @@ function updateGalleryContent() {
 
   // --- Persona tab ---
   let personaHtml = `<div class="modal-header">
-    <div class="name" style="color:${accent}">${displayName}</div>
+    <div class="name" style="color:${accent}">${escapeHTML(displayName)}</div>
   </div>`;
   personaHtml += `<div class="modal-section"><h3>${t('persona')}</h3><p style="font-size:13px;line-height:1.7;color:var(--text);">${formatGameText(p.persona||'')}</p></div>`;
-  personaHtml += `<div class="modal-section"><h3>${lang==='zh'?'模型':'Model'}</h3><div class="row"><span class="key">AI</span><span class="val">${(p.model||'').split('/').pop()}</span></div><div class="row"><span class="key">${t('thinking')}</span><span class="val">${p.thinking||'high'}</span></div></div>`;
+  if (!classicMode) personaHtml += `<div class="modal-section"><h3>${lang==='zh'?'模型':'Model'}</h3><div class="row"><span class="key">AI</span><span class="val">${(p.model||'').split('/').pop()}</span></div><div class="row"><span class="key">${t('thinking')}</span><span class="val">${p.thinking||'high'}</span></div></div>`;
 
   // --- Game tab (shared builder) ---
   let gameHtml = buildGameSectionHTML(p, accent, displayName);
@@ -5620,6 +5460,7 @@ function updateGalleryContent() {
   tabs.forEach(tab => {
     const tabKey = tab.dataset.tab;
     tab.textContent = tabKey === 'persona' ? (lang === 'zh' ? '人物介紹' : 'Persona') : (lang === 'zh' ? '本局角色' : 'Game');
+    if (classicMode && tabKey==='game') tab.textContent = lang==='zh' ? '公開紀錄' : 'Public record';
     tab.classList.toggle('active', tabKey === 'persona');
   });
 
@@ -5631,60 +5472,42 @@ function updateGalleryContent() {
 }
 
 function renderGallery3D(player) {
-  // Cleanup previous
   if (gallery3DAnimId) cancelAnimationFrame(gallery3DAnimId);
-  if (gallery3DRenderer) {
-    gallery3DRenderer.dispose();
-    gallery3DRenderer = null;
-  }
-  if (gallery3DScene) {
-    gallery3DScene.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-        else obj.material.dispose();
-      }
-    });
-    gallery3DScene = null;
-  }
+  if (gallery3DScene) disposeSubtree(gallery3DScene);
 
   const canvas = document.getElementById('gallery-3d');
   if (!canvas) return;
 
-  gallery3DRenderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    powerPreference: 'high-performance'
-  });
+  gallery3DRenderer ??= new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
   gallery3DRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   gallery3DRenderer.shadowMap.enabled = true;
-  gallery3DRenderer.shadowMap.type = THREE.VSMShadowMap;
+  gallery3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
   gallery3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
   gallery3DRenderer.toneMappingExposure = 1.12;
   gallery3DRenderer.outputColorSpace = THREE.SRGBColorSpace;
 
   gallery3DScene = new THREE.Scene();
-  gallery3DScene.background = new THREE.Color(0x1a1520);
+  gallery3DScene.background = null;
 
   gallery3DCamera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
   gallery3DCamera.position.set(0, 2.0, 5.5);
   gallery3DCamera.lookAt(0, HEAD_Y, 0);
 
-  const amb = new THREE.HemisphereLight(0xdce8ff, 0x8c674a, 0.9);
+  const amb = new THREE.HemisphereLight(0xdce8ff, 0xf7a868, 1.25);
   gallery3DScene.add(amb);
-  const dir = new THREE.DirectionalLight(0xfff5e0, 1.05);
-  dir.position.set(2, 4, 3);
+  const dir = new THREE.DirectionalLight(0xffebc8, 2.35);
+  dir.position.set(2, 3.5, 4);
   dir.castShadow = true;
   dir.shadow.mapSize.set(1024, 1024);
   dir.shadow.bias = -0.00025;
   dir.shadow.normalBias = 0.035;
-  dir.shadow.radius = 3;
-  dir.shadow.blurSamples = 12;
+  dir.shadow.camera.left = dir.shadow.camera.bottom = -1.55;
+  dir.shadow.camera.right = dir.shadow.camera.top = 1.55;
   gallery3DScene.add(dir);
-  const fill = new THREE.DirectionalLight(0x6688ff, 0.2);
+  const fill = new THREE.DirectionalLight(0x9accff, 1.15);
   fill.position.set(-2, 1, 1);
   gallery3DScene.add(fill);
-  const rim = new THREE.DirectionalLight(0xff8844, 0.15);
+  const rim = new THREE.DirectionalLight(0xffbc6e, 3.1);
   rim.position.set(0, 2, -3);
   gallery3DScene.add(rim);
 
@@ -5692,16 +5515,29 @@ function renderGallery3D(player) {
   gallery3DChar = buildCharacter(player, galleryCurrentIndex);
   gallery3DChar.position.set(0, gallery3DChar.userData.baseY ?? SH, 0);
   gallery3DChar.rotation.y = 0;
+  galleryAngle = null;
+  const hint = lang==='zh' ? '拖曳旋轉 · 按兩下重設' : 'Drag to rotate · Double-click to reset';
+  document.getElementById('gallery-hint').textContent = hint;
+  canvas.setAttribute('aria-label', hint);
   gallery3DScene.add(gallery3DChar);
-
+  const previewStart = performance.now() / 1000;
   resizeGallery3D();
 
   const animate = () => {
     gallery3DAnimId = requestAnimationFrame(animate);
     const t = performance.now() * 0.001;
     if (gallery3DChar) {
-      gallery3DChar.rotation.y = Math.sin(t * 0.3) * 0.3;
-      gallery3DChar.position.y = (gallery3DChar.userData.baseY ?? SH) + Math.sin(t * 1.5) * 0.03;
+      const rig = gallery3DChar.userData.rig;
+      gallery3DChar.rotation.y = galleryAngle ?? (reduceMotion.matches ? 0 : Math.sin(t*.5)*.38);
+      if (!reduceMotion.matches) {
+        rig.head.rotation.y = Math.cos(t*.73)*.13;
+        rig.upper.scale.y = 1+.009*Math.sin(t*2.1);
+        for (const [arm, base] of [[rig.armL,rig.armBase.L], [rig.armR,rig.armBase.R]]) arm.rotation.set(base.x,base.y,base.z);
+        rig.head.rotation.x = rig.head.rotation.z = 0;
+        rig.upper.rotation.x = rig.baseLean;
+        applyGesture(rig,gesturePose(rig.archetype,(t-previewStart)%6),1);
+        animateFace(rig,galleryCurrentIndex,t);
+      }
     }
     if (gallery3DRenderer && gallery3DScene && gallery3DCamera) {
       gallery3DRenderer.render(gallery3DScene, gallery3DCamera);
@@ -5712,22 +5548,16 @@ function renderGallery3D(player) {
 
 function resizeGallery3D() {
   const canvas = document.getElementById('gallery-3d');
-  if (!canvas || !gallery3DRenderer) return;
+  if (!canvas || !gallery3DRenderer || !gallery3DCamera) return;
   const rect = canvas.parentElement.getBoundingClientRect();
   const w = Math.max(200, rect.width);
-  const h = Math.max(300, rect.height);
+  const h = Math.max(1, rect.height);
   gallery3DRenderer.setSize(w, h, false);
   if (gallery3DCamera) {
     gallery3DCamera.aspect = w / h;
     gallery3DCamera.updateProjectionMatrix();
-    // Adjust camera for narrow/mobile views to avoid head cropping
-    if (h < 400) {
-      gallery3DCamera.position.set(0, 2.2, 6.0);
-      gallery3DCamera.lookAt(0, HEAD_Y, 0);
-    } else {
-      gallery3DCamera.position.set(0, 2.0, 5.5);
-      gallery3DCamera.lookAt(0, HEAD_Y, 0);
-    }
+    gallery3DCamera.position.set(0,1.84,Math.max(3.56,2.25*h/w));
+    gallery3DCamera.lookAt(0,1.26,0);
   }
 }
 
@@ -5736,20 +5566,8 @@ function closeGallery() {
   modal.classList.remove('visible');
   if (gallery3DAnimId) cancelAnimationFrame(gallery3DAnimId);
   gallery3DAnimId = null;
-  if (gallery3DRenderer) {
-    gallery3DRenderer.dispose();
-    gallery3DRenderer = null;
-  }
-  if (gallery3DScene) {
-    gallery3DScene.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-        else obj.material.dispose();
-      }
-    });
-    gallery3DScene = null;
-  }
+  if (gallery3DScene) disposeSubtree(gallery3DScene);
+  gallery3DScene = gallery3DChar = gallery3DCamera = null;
 }
 
 function galleryNav(dir) {
@@ -5761,6 +5579,7 @@ function galleryNav(dir) {
 }
 
 function showPlayerDetail(playerId) {
+  if (classicMode) { showGallery(playerId); return; }
   const p = PLAYERS.find(x => String(x.id) === String(playerId));
   if (!p) return;
   const accent = getPlayerColor(p.name);
@@ -6083,6 +5902,15 @@ function toggleLanguage() {
   url.searchParams.set('lang', lang);
   history.replaceState(null, '', url);
   updateUIText();
+  if (classicMode && classicPanel) {
+    stopStoryPlayback();
+    const localized = classicPlayers(classicData,lang==='zh');
+    PLAYERS.forEach((p,i)=>Object.assign(p,localized[i]));
+    storySteps = classicPanel.setLanguage(lang);
+    buildNameTags();
+    renderStoryStep();
+    return;
+  }
   if (archiveGames.length > 0) buildArchiveList(archiveGames);
   buildNameTags();
   if (currentGame) {
@@ -6103,9 +5931,46 @@ function toggleLanguage() {
   }
 }
 
+let cinema = false;
+const cinemaButton = document.getElementById('btn-cinema');
+function setCinema(enabled) {
+  cinema = enabled;
+  document.body.classList.toggle('cinema',enabled);
+  cinemaButton.setAttribute('aria-pressed', String(enabled));
+  cinemaButton.title = enabled ? (lang==='zh' ? '返回重播控制 (Esc)' : 'Show controls (Esc)')
+    : (lang==='zh' ? '純景模式 (H)' : 'Hide controls (H)');
+  cinemaButton.setAttribute('aria-label',cinemaButton.title);
+}
+
 function setupUI() {
+  setupTurntable();
+  revealButton.addEventListener('click', () => {
+    if (currentPhase!=='resolve' || !gameData.resolve) return;
+    stopStoryPlayback();
+    soundstage.cancelCues();
+    clearConfetti();
+    resetTeamColors();
+    teamAnims=[];
+    showResultBanner(gameData.resolve);
+  });
+  cinemaButton.addEventListener('click', () => setCinema(!cinema));
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || !storyPanel.classList.contains('visible')) return;
+    if (e.key==='Escape' && cinema) setCinema(false);
+    else if (e.key.toLowerCase()==='h' && !document.querySelector('#rules-overlay.visible,#gallery-modal.visible,#player-modal.visible,#side-panel.open,#archive-panel.open')) {
+      e.preventDefault(); setCinema(!cinema);
+    }
+  });
   buildNameTags();
   updateUIText();
+
+  lensButton.addEventListener('click', () => {
+    portraitLens = !portraitLens;
+    followSuspended = false;
+    updateLensButton();
+    if (portraitLens) focusSpeakerCamera(speakerFocusIndex);
+    else directCamera('day',{ force:true });
+  });
 
   // Welcome overlay
   const welcomeOverlay = document.getElementById('welcome-overlay');
@@ -6187,7 +6052,10 @@ function setupUI() {
     const archivePanel = document.getElementById('archive-panel');
     const opening = !archivePanel.classList.contains('open');
     archivePanel.classList.toggle('open', opening);
-    if (opening) closeSidePanel();
+    if (opening) {
+      if (classicMode) stopStoryPlayback();
+      closeSidePanel();
+    }
   });
   document.getElementById('btn-archive-close').addEventListener('click', () => {
     document.getElementById('archive-panel').classList.remove('open');
@@ -6197,7 +6065,10 @@ function setupUI() {
     document.getElementById('archive-panel').classList.remove('open');
     showAboutPanel();
   });
-  document.getElementById('btn-rules').addEventListener('click', () => openRules(false));
+  document.getElementById('btn-rules').addEventListener('click', () => {
+    if (classicMode) { stopStoryPlayback(); document.getElementById('classic-rules').showModal(); }
+    else openRules(false);
+  });
   document.getElementById('btn-story').addEventListener('click', () => openStoryMode(false));
   document.getElementById('btn-proof').addEventListener('click', showProofPanel);
   document.getElementById('btn-panel-close').addEventListener('click', () => {
@@ -6226,6 +6097,9 @@ function setupUI() {
   });
   document.getElementById('rules-skip').addEventListener('click', () => closeRules(true));
 
+  document.getElementById('story-fold').addEventListener('click', () => {
+    setStoryFolded(!storyPanel.classList.contains('folded'));
+  });
   document.getElementById('story-view-summary').addEventListener('click', () => setStoryViewMode('summary'));
   document.getElementById('story-view-full').addEventListener('click', () => setStoryViewMode('full'));
   document.getElementById('story-prev').addEventListener('click', () => {
@@ -6243,10 +6117,13 @@ function setupUI() {
       stopStoryPlayback();
       return;
     }
-    if (storyIndex >= storySteps.length - 1) storyIndex = 0;
+    // Resuming a paused speech must not replay its opening gesture or foley.
+    if (storyIndex >= storySteps.length - 1) {
+      storyIndex = 0;
+      renderStoryStep();
+    }
     storyPlaying = true;
     document.getElementById('story-play').textContent = '⏸';
-    renderStoryStep();
     scheduleStoryStep();
   });
   document.getElementById('story-speed').addEventListener('click', () => {
@@ -6258,7 +6135,10 @@ function setupUI() {
       scheduleStoryStep();
     }
   });
-  document.getElementById('story-close').addEventListener('click', closeStoryMode);
+  document.getElementById('story-close').addEventListener('click', () => {
+    if (classicMode) location.href = './?lang='+lang+'#library/classic';
+    else closeStoryMode();
+  });
 
   // Small modal close
   document.getElementById('player-modal-close').addEventListener('click', closePlayerModal);
@@ -6307,11 +6187,26 @@ function setupUI() {
 }
 
 function updateUIText() {
+  soundstage.language(lang);
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   document.title = lang === 'zh' ? '無限狼人殺 — AI 一夜狼人殺重播' : 'Endless Werewolf — Watch AI Agents Play';
   document.querySelector('.brand').innerHTML = t('brand') + ' <span class="sub">' + t('sub') + '</span>';
   document.getElementById('btn-gallery').innerHTML = (lang === 'zh' ? 'AI 代理' : 'AI Agents');
-  document.getElementById('btn-story').innerHTML = t('story');
+  document.querySelector('.brand').href = `./?lang=${lang}`;
+  updateReplayLabels();
+  setCinema(cinema);
+  updateLensButton();
+  setStoryFolded(storyPanel.classList.contains('folded'));
+  const controls = {
+    'story-close': ['關閉重播', 'Close replay'], 'story-prev': ['上一則', 'Previous event'],
+    'story-next': ['下一則', 'Next event'], 'story-play': ['播放或暫停', 'Play or pause'],
+    'story-speed': ['播放速度', 'Playback speed'], 'btn-menu': ['更多', 'More'],
+  };
+  for (const [id, labels] of Object.entries(controls)) {
+    const button = document.getElementById(id);
+    button.title = labels[lang === 'zh' ? 0 : 1];
+    button.setAttribute('aria-label', button.title);
+  }
   document.getElementById('btn-rules').innerHTML = t('rules');
   document.getElementById('btn-proof').innerHTML = t('proof');
   document.getElementById('btn-archive').innerHTML = t('archive');
@@ -6322,6 +6217,10 @@ function updateUIText() {
   document.getElementById('btn-lang').innerHTML = t('langLabel');
   document.getElementById('welcome-lang').textContent = t('langLabel');
   document.getElementById('loading').textContent = t('loadingVillage');
+  if (classicMode) {
+    document.querySelector('#archive-panel h3').textContent=t('gameArchive');
+    return;
+  }
   // Welcome overlay
   document.getElementById('welcome-title').textContent = t('brand');
   document.getElementById('welcome-sub').textContent = t('sub');
@@ -6333,7 +6232,6 @@ function updateUIText() {
   document.getElementById('welcome-fact-agents').textContent = lang === 'zh' ? '6 個 AI 代理' : '6 AI agents';
   updateWelcomeModelCount();
   document.getElementById('welcome-fact-trace').textContent = lang === 'zh' ? '完整決策軌跡' : 'Full decision trace';
-  document.getElementById('welcome-btn').textContent = lang === 'zh' ? '重播最新遊戲' : 'Replay latest game';
   document.getElementById('welcome-explore').textContent = lang === 'zh' ? '探索遊戲桌' : 'Explore the table';
   document.getElementById('welcome-trust').textContent = lang === 'zh'
     ? '所有已記錄事件均完整保留。你可以在「證據」中查看原始遊戲輸出。'
@@ -6448,8 +6346,15 @@ function updateSpeakingAnims(t) {
 
 // ===== Confetti =====
 let confettiSystem = null;
-function spawnConfetti(winners) {
-  if (confettiSystem) { scene.remove(confettiSystem.points); confettiSystem = null; }
+function clearConfetti() {
+  if (!confettiSystem) return;
+  scene.remove(confettiSystem.points);
+  confettiSystem.points.geometry.dispose();
+  confettiSystem.points.material.dispose();
+  confettiSystem = null;
+}
+function spawnConfetti(winners, delay=0) {
+  clearConfetti();
   const count = 200;
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(count * 3);
@@ -6468,7 +6373,7 @@ function spawnConfetti(winners) {
     vel[i*3+1] = 0.05 + Math.random() * 0.08;
     vel[i*3+2] = (Math.random() - 0.5) * 0.08;
     // Random festive color
-    const palette = [[1,0.8,0.2], [0.2,1,0.4], [0.3,0.6,1], [1,0.3,0.5], [0.9,0.9,0.9]];
+    const palette = [[1.8,1.2,.26], [.43,1.2,.97], [1.4,.73,.27], [1.2,1,.74]];
     const c = palette[i % palette.length];
     colors[i*3] = c[0]; colors[i*3+1] = c[1]; colors[i*3+2] = c[2];
   }
@@ -6480,27 +6385,28 @@ function spawnConfetti(winners) {
   });
   const points = new THREE.Points(geo, mat);
   scene.add(points);
-  confettiSystem = { points, vels: vel, count, startTime: performance.now(), duration: 4000 };
+  points.visible = !delay;
+  points.frustumCulled = false;
+  confettiSystem = { points, vels: vel, count, startTime: performance.now()+delay, duration: 2400, origin:pos.slice() };
 }
 
 function updateConfetti(tMs) {
   if (!confettiSystem) return;
   const elapsed = tMs - confettiSystem.startTime;
+  if (elapsed < 0) return;
+  confettiSystem.points.visible = true;
   if (elapsed > confettiSystem.duration) {
-    scene.remove(confettiSystem.points);
-    confettiSystem.points.geometry.dispose();
-    confettiSystem.points.material.dispose();
-    confettiSystem = null;
+    clearConfetti();
     return;
   }
   const pos = confettiSystem.points.geometry.attributes.position.array;
-  const vels = confettiSystem.vels;
+  const {vels,origin} = confettiSystem;
+  // Integrate from launch time rather than frame count (mobile vs desktop).
+  const frames = elapsed*.06;
   for (let i = 0; i < confettiSystem.count; i++) {
-    pos[i*3] += vels[i*3];
-    pos[i*3+1] += vels[i*3+1];
-    pos[i*3+2] += vels[i*3+2];
-    // Gravity
-    vels[i*3+1] -= 0.002;
+    pos[i*3] = origin[i*3] + vels[i*3]*frames;
+    pos[i*3+1] = origin[i*3+1] + vels[i*3+1]*frames - .001*frames*frames;
+    pos[i*3+2] = origin[i*3+2] + vels[i*3+2]*frames;
   }
   confettiSystem.points.geometry.attributes.position.needsUpdate = true;
   // Fade out
@@ -6511,6 +6417,7 @@ function updateConfetti(tMs) {
 // ===== Camera Intro Animation =====
 let introAnim = null;
 function startIntroAnim() {
+  if (reduceMotion.matches) { updateCam(); return; }
   introAnim = { startTime: performance.now(), duration: 2000, done: false };
   // Start high and far
   dist = 30; theta = PI / 4;
@@ -6679,18 +6586,35 @@ function accuse(fromIndex, toIndex) {
   reactToAccusation(toIndex, fromIndex, 280);
 }
 
+// Last layer before pointing. Sample the rig from its base pose each frame;
+// never accumulate rotations or let a previous speaker keep their prop raised.
+function applyGesture(rig, pose, weight) {
+  const w = (pose?.weight ?? 0) * weight;
+  if (!w) { holdProp(rig,null,0); return; }
+  for (const [arm, angles] of [[rig.armL,pose.left],[rig.armR,pose.right]]) {
+    if (!angles) continue;
+    arm.rotation.x += (angles[0]-arm.rotation.x)*w;
+    arm.rotation.z += (angles[1]-arm.rotation.z)*w;
+  }
+  // Counter-rotate only after the arm reaches its sampled orientation.
+  holdProp(rig,pose,w);
+  rig.head.rotation.x += (pose.pitch || 0)*w;
+  rig.head.rotation.y += (pose.yaw || 0)*w;
+  rig.head.rotation.z += (pose.roll || 0)*w;
+  rig.upper.rotation.x += (pose.lean || 0)*w;
+}
+
 function updateCharacterLife(t, dt) {
   const tMs = t * 1000;
   const speaker = currentSpeakerIndex();
   for (let i = 0; i < chars.length; i++) {
     const g = chars[i];
     const R = g.userData.rig, L = g.userData.life;
-    if (!R || !L) continue;
+    if (!R || !L || !R.body.visible) continue;
 
-    let speaking = false;
-    for (let k = 0; k < speakingStates.length; k++) {
-      if (speakingStates[k].index === i) { speaking = true; break; }
-    }
+    const line = speakingStates.find(item => item.index === i);
+    const speaking = !!line;
+    const elapsed = line ? (tMs-line.startTime)/1000 : -1;
     let team = null;
     for (let k = 0; k < teamAnims.length; k++) {
       if (teamAnims[k].index === i) { team = teamAnims[k]; break; }
@@ -6740,6 +6664,23 @@ function updateCharacterLife(t, dt) {
     const beat = 0.5 + 0.5 * Math.sin(gestPhase * 5.1);
     const emph = Math.pow(Math.max(0, Math.sin(gestPhase * 1.9)), 2);
     yawT += Math.sin(t * 0.47 + L.gesturePhase) * (isNight ? 0.6 : 0.42) * sW;
+
+    // Only explicit targets and reply links initiate an exchange. Third
+    // parties glance across the table; a question is not an accusation.
+    const since = exchange ? (tMs-exchange.start)/1000 : 0;
+    let acknowledgement = 0;
+    if (exchange && alive && currentPhase==='day') {
+      if (exchange.target === i) {
+        if (exchange.stance !== 'accuse') {
+          acknowledgement = lifeSmooth(.15,.52,since) * (1-lifeSmooth(1.18,1.84,since));
+          pitchT += acknowledgement * (.06+.10*Math.sin(8*since));
+        }
+      } else {
+        lifeLookAt(g,exchange.target,_lifeLook);
+        const attention = glanceWeight(since,i) * (i===exchange.from ? .52 : .74);
+        yawT += (_lifeLook.yaw-yawT)*attention;
+      }
+    }
 
     // ---- pointing
     let pointW = 0, pointSide = 1;
@@ -6792,6 +6733,7 @@ function updateCharacterLife(t, dt) {
     let hPitch = L.headPitch + Math.sin(t * 0.6 + i * 0.5) * 0.025
       + sW * (0.05 * Math.sin(gestPhase * 7.3) + 0.045 * emph) * nightAmp - 0.12 * flinch;
     let hRoll = Math.sin(t * 0.8 + i * 1.3) * 0.04 * (1 - 0.5 * sW) - roll * 0.6;
+    hRoll += acknowledgement * (exchange?.stance==='question' ? .15 : -.065);
     const hY = R.headBaseY + sW * 0.012 * Math.abs(Math.sin(gestPhase * 7.3));
 
     const aL = R.armBase.L, aR = R.armBase.R;
@@ -6843,11 +6785,22 @@ function updateCharacterLife(t, dt) {
     R.upper.rotation.set(lean, L.torsoYaw, roll);
     const bA = br * breathAmp;
     R.upper.scale.set(1 + bA * 0.35, 1 + bA, 1 + bA * 0.35);
+    animateFace(R,i,reduceMotion.matches ? 1 : t,L);
+    const gust = .47 + .3 * sin(t*1.84+i*.52) + .18 * sin(t*3.2+i);
+    for (const part of R.cloak) part.morphTargetInfluences[0] = reduceMotion.matches ? 0 : gust + .18*sW*emph;
     R.head.position.y = hY;
     R.head.rotation.set(hPitch, L.headYaw, hRoll);
     R.armL.rotation.set(lx, aL.y, lz);
     R.armR.rotation.set(rx, aR.y, rz);
+    const pose = alive && currentPhase==='day' ? gesturePose(R.archetype,elapsed,reduceMotion.matches) : null;
+    applyGesture(R, pose, lifeSmooth(0,.2,elapsed));
+    if (pose && R.archetype===0 && elapsed>=GAVEL_CONTACT && !line.struck) {
+      line.struck = true;
+      if (elapsed<GAVEL_CONTACT+.24 && !gallery3DAnimId) soundstage.cue('gavel');
+    }
     if (pointW > 0.001 && L.point) {
+      // Use the free hand for call-outs. On ballots everyone points directly.
+      if (currentPhase==='day' && R.prop) pointSide = R.prop.parent===R.armL ? 1 : -1;
       const arm = pointSide > 0 ? R.armR : R.armL;
       lifePointQuat(g, R, pointSide, L.point.to, _lifeQ2);
       arm.quaternion.slerp(_lifeQ2, pointW);
@@ -6856,7 +6809,7 @@ function updateCharacterLife(t, dt) {
 }
 
 // ----- Camera director -----
-const CAM_SHOT_PRIORITY = { night: 1, day: 1, home: 1, vote: 2, execution: 3, result: 4 };
+const CAM_SHOT_PRIORITY = { night: 1, day: 1, home: 1, portrait: 1.5, vote: 2, execution: 3, result: 4 };
 const CAM_HOME_Y = HEAD_Y + 0.12;   // targetV's default height
 let camPending = null;              // best request made since the last frame
 let camShot = null;                 // running (or finished, for de-dupe) shot
@@ -6887,16 +6840,27 @@ function buildCamShot(req) {
   // desktop side panel open the visible stage is ~30% narrower, so pull back
   // (and see camPanelLateral for the sideways shift).
   const D = (innerWidth <= 768 ? 22 : 12) * (camPanelOpen() ? 1.28 : 1);
-  const overhead = { phi: 0.52, dist: ballotDistance(innerWidth, innerHeight, camPanelOpen() ? 380 : 0, camera.fov), tx: 0, ty: 1.15, tz: 0 };
+  const overhead = { phi: classicMode ? .42 : .52, dist: ballotDistance(innerWidth, innerHeight, camPanelOpen() ? 380 : 0, camera.fov), tx: 0, ty: 1.15, tz: 0 };
   // The vote inspector needs a stable view of every route (including tied leaders).
   // Do not let the last execution in a simultaneous reveal hijack this shot.
   if (req.withVote && req.shot === 'execution') return { key: 'vote', kfs: [camKey(0, reduceMotion.matches ? .01 : 1.35, overhead)] };
   switch (req.shot) {
+    case 'portrait': {
+      if (speakerFocusIndex !== req.opts.index || currentPhase !== 'day') return null;
+      const i = req.opts.reaction ?? req.opts.index;
+      if (!chars[i]) return null;
+      // Cut across the table instead of sweeping through the candle or other
+      // players. Hold a three-quarter angle and push slowly toward the face.
+      const shot = speakerShot(i, chars[i].position, sa(i), compactStage.matches, reduceMotion.matches);
+      const kfs = [camKey(0, .001, shot.start)];
+      if (shot.finish) kfs.push(camKey(.05, 6.2, shot.finish));
+      return {key:'portrait:'+i, portrait:true, reaction:req.opts.reaction, kfs};
+    }
     case 'night':
       // Low, slow orbit — the village seen from just above the braziers.
-      return { key: 'night', kfs: [camKey(0, 2.8, { phi: 1.3, dist: D * 0.86, tx: 0, ty: CAM_HOME_Y - 0.15, tz: 0 })], orbit: 0.05, orbitAt: 0.3 };
+      return { key: 'night', kfs: [camKey(0, 2.8, { phi: compactStage.matches ? 1.06 : classicMode ? 1.205 : 1.31, dist: D * 0.91, tx: 0, ty: CAM_HOME_Y - 0.15, tz: 0 })], orbit: 0.05, orbitAt: 0.3 };
     case 'day': case 'home':
-      return { key: 'day', kfs: [camKey(0, 1.8, { phi: PI / 3.5, dist: D, tx: 0, ty: CAM_HOME_Y, tz: 0 })] };
+      return { key: 'day', kfs: [camKey(0, 1.8, { phi: compactStage.matches ? PI / 3.5 : 1.12, dist: D, tx: 0, ty: CAM_HOME_Y, tz: 0 })] };
     case 'vote':
       // Pull back and up so every ballot arrow is on screen at once.
       return { key: 'vote', kfs: [camKey(0, reduceMotion.matches ? .01 : 1.35, overhead)] };
@@ -6932,18 +6896,25 @@ function camPanKeysDown() {
 function updateCameraDirector(tMs, dt) {
   const nudged = camUserNudged || camPanKeysDown();
   camUserNudged = false;
+  if (nudged && inPortrait()) followSuspended = true;
   if (nudged) camShot = null;
   if (!camFollow || followSuspended || userInteracting) {
     camShot = null;
     camPending = null;
     return false;
   }
+  if (!camPending && inPortrait() && !reduceMotion.matches) {
+    const reaction = reactionSeat(exchange,tMs);
+    if (reaction !== (camShot.reaction ?? -1)) {
+      directCamera('portrait',{index:speakerFocusIndex, reaction:reaction<0 ? undefined : reaction, force:true});
+    }
+  }
   if (camPending) {
     const req = camPending;
     camPending = null;
     const next = buildCamShot(req);
     if (next && (!camShot || camShot.key !== next.key || (req.opts && req.opts.force))) {
-      next.t0 = tMs;
+      next.t0 = tMs - (next.portrait ? 10 : 0);
       next.done = false;
       camShot = next;
     }
@@ -6979,7 +6950,7 @@ function updateCameraDirector(tMs, dt) {
       k.from = { theta, phi, dist, tx: s.raw.x, ty: s.raw.y, tz: s.raw.z };
       if (to.theta !== undefined) k.toTheta = theta + Math.atan2(Math.sin(to.theta - theta), Math.cos(to.theta - theta));
     }
-    const x = Math.min(1, (el - k.at) / k.dur);
+    const x = reduceMotion.matches ? 1 : Math.min(1, (el - k.at) / k.dur);
     if (x < 1) pending = true;
     const e = x * x * x * (x * (x * 6 - 15) + 10);   // smootherstep
     const f = k.from;
@@ -6993,13 +6964,13 @@ function updateCameraDirector(tMs, dt) {
     }
   }
   let ownsTheta = false;
-  if (s.orbit && el >= s.orbitAt) {
+  if (s.orbit && !reduceMotion.matches && el >= s.orbitAt) {
     theta += s.orbit * dt * lifeSmooth(s.orbitAt, s.orbitAt + 2.5, el);
     ownsTheta = true;
   }
   phi = Math.max(0.02, Math.min(PI / 2.05, phi));
   dist = Math.max(DIST_MIN, Math.min(DIST_MAX, dist));
-  if (!pending && !s.orbit) { s.done = true; s.holdPhi = phi; s.holdDist = dist; }
+  if (!pending && (!s.orbit || reduceMotion.matches)) { s.done = true; s.holdPhi = phi; s.holdDist = dist; }
   if (s.raw) {
     const lat = camPanelLateral();
     targetV.set(s.raw.x + Math.sin(theta) * lat, s.raw.y, s.raw.z - Math.cos(theta) * lat);
@@ -7030,7 +7001,7 @@ function animate() {
   lifeFrame++;
 
   // Flame flicker
-  if (flame) {
+  if (flame && !reduceMotion.matches) {
     flame.scale.y = 1 + Math.sin(t * 8) * 0.15;
     flame.scale.x = 1 + Math.sin(t * 7) * 0.1;
     flame.position.y = 1.395 + Math.sin(t * 8) * 0.01;
@@ -7045,30 +7016,66 @@ function animate() {
     else if (autoRotate && !userInteracting && !modalBlocksScene() && !directorOwnsTheta) { theta += 0.003; updateCam(); }
   }
   updateViewShift(dt);
+  const reacting = camShot?.reaction;
+  reactionLabel.hidden = reacting == null;
+  if (reacting != null && PLAYERS[reacting]) {
+    const name = displayPlayerName(PLAYERS[reacting].name);
+    const label = lang==='zh' ? '被指控 · '+name : 'Accused · '+name;
+    if (reactionLabel.textContent!==label) reactionLabel.textContent = label;
+    reactionLabel.style.left = (innerWidth/2 + viewShift.x)+'px';
+    reactionLabel.style.top = (innerHeight/2 - viewShift.y + innerHeight*(compactStage.matches?.102:.215))+'px';
+  }
 
   // Night/day light transition
+  if (sunriseAt && tMs >= sunriseAt) {
+    sunriseAt = 0;
+    setNight(false);
+    nightTransition.duration = 1450;
+  }
   updateNightTransition();
   updateParticles(t);
-  updateEnvironment(t);
+  updateEnvironment(reduceMotion.matches ? 0 : t);
 
   // Per-frame updates for overlays
   updateKeyboardPan();
   updateNameTags();
   updateSpeakerFocus();
   updateAllBubbles();
-  councilCues.update(tMs, reduceMotion.matches);
+  councilCues.update(tMs, reduceMotion.matches, tagsContainer.hidden);
   updateDeathAnims(tMs);
+  verdict.update(tMs);
+  if (centerFlipStart!==null) {
+    const p = Math.min(1,Math.max(0,(tMs-centerFlipStart)/1200));
+    turnCenterCards(p);
+    if (p===1) centerFlipStart=null;
+  }
   updateTeamAnims(tMs);
   updateSpeakingAnims(t);
   updateCharacterLife(t, dt);
   updateConfetti(tMs);
 
-  if (composer) composer.render();
-  else renderer.render(scene, camera);
+  if (gallery3DAnimId) return; // The gallery renders its own character scene.
+  // Match the visible fog around the board on phones and desktops even though
+  // portrait viewports use a longer camera distance. Do not feed this offset
+  // back into the interpolated day/night values.
+  const focalDistance = camera.position.distanceTo(targetV);
+  updateLens(inPortrait(),camera,focalDistance);
+  const { near, far } = scene.fog;
+  const shift = camShot ? Math.max(0,focalDistance - 11) : 0;
+  scene.fog.near = near + shift;
+  scene.fog.far = far + shift;
+  composer.render();
+  scene.fog.near = near;
+  scene.fog.far = far;
 }
 
 // ===== Resize =====
 window.addEventListener('resize', () => {
+  const ratio = stagePixelRatio();
+  if (ratio !== renderer.getPixelRatio()) {
+    renderer.setPixelRatio(ratio);
+    composer?.setPixelRatio(ratio);
+  }
   renderer.setSize(innerWidth, innerHeight);
   if (composer) composer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;

@@ -72,7 +72,7 @@ export const t = {
     }, opts.desc));
   },
   object<P extends Shape, O extends keyof P = never>(props: P, opts: { optional?: readonly O[]; desc?: string } = {}):
-    S<RequiredKeys<P, O> & OptionalKeys<P, O>> {
+    S<RequiredKeys<P, NoInfer<O>> & OptionalKeys<P, NoInfer<O>>> {
     const optional = new Set<PropertyKey>(opts.optional ?? []);
     const properties: Record<string, JsonSchema> = {};
     for (const [k, v] of Object.entries(props)) properties[k] = v.json;
@@ -132,9 +132,9 @@ export function validate(value: unknown, schema: JsonSchema, path = "args"): str
   if (TYPE_CHECKS.object(value)) {
     const obj = value as Record<string, unknown>;
     const props = schema.properties ?? {};
-    for (const key of schema.required ?? []) if (!(key in obj)) errors.push(`${path}.${key} is required`);
+    for (const key of schema.required ?? []) if (!Object.hasOwn(obj, key)) errors.push(`${path}.${key} is required`);
     for (const [key, item] of Object.entries(obj)) {
-      if (key in props) errors.push(...validate(item, props[key], `${path}.${key}`));
+      if (Object.hasOwn(props, key)) errors.push(...validate(item, props[key], `${path}.${key}`));
       else if (schema.additionalProperties === false) errors.push(`${path}.${key} is not an allowed field`);
       else if (typeof schema.additionalProperties === "object") errors.push(...validate(item, schema.additionalProperties, `${path}.${key}`));
     }

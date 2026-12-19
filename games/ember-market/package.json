@@ -1,0 +1,10 @@
+{
+  "name": "@endless-werewolf/ember-market",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sealed-bid resource auction with private commissions and rotating tie priority.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@endless-werewolf/core": "0.1.0" },
+  "license": "MIT"
+}

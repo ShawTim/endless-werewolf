@@ -240,7 +240,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
       premise_zh: sc.premise_zh,
     };
     table.workspace(this.gmId).mount("scenario.md", sc.gm_dossier);
-    table.tell(this.gmId, `You are the Game Master (${table.name(this.gmId)}). ${sc.gm_dossier}`);
+    table.tellPinned(this.gmId, "dossier", `You are the Game Master (${table.name(this.gmId)}). ${sc.gm_dossier}`);
 
     this.partyIds.forEach((id, idx) => {
       const name = table.name(id);
@@ -258,7 +258,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
       const card = this.formatCharacterCard(name, member, secret);
       table.workspace(id).mount("rules.md", RULES);
       table.workspace(id).mount("character.md", card);
-      table.tell(id, card);
+      table.tellPinned(id, "initial-character", card);
     });
   }
 
@@ -369,7 +369,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
       };
       const dossierDoc = `GM PRIVATE DOSSIER (never read verbatim to players; reveal through play and whispers):\n${d.gm_dossier}`;
       table.workspace(this.gmId).mount("scenario.md", dossierDoc);
-      table.tell(this.gmId, dossierDoc);
+      table.tellPinned(this.gmId, "dossier", dossierDoc);
 
       const hooks = [d.hook_1, d.hook_2, d.hook_3];
       const kits = [d.items_1, d.items_2, d.items_3];
@@ -379,7 +379,7 @@ export class TrpgAdventure implements Game<TrpgReport> {
         if (kit && kit.length >= 1) m.items = [...new Set(kit)];
         const card = this.formatCharacterCard(m.name, m, hooks[idx]);
         table.workspace(id).mount("character.md", card);
-        table.tell(id, card);
+        table.tellPinned(id, "initial-character", card);
       });
     }
 

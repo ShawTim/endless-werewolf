@@ -11,10 +11,12 @@
  */
 import type { SeatId, Visibility, EventKind } from "./events.ts";
 import {
-  TERMINAL_MARK, ProviderError, zeroUsage,
-  type ChatMessage, type Completion, type Provider, type ToolSchema, type Usage,
+  TERMINAL_MARK, ProviderError, isContextOverflow, zeroUsage,
+  type ChatMessage, type Completion, type Provider, type ProviderCursor, type ToolSchema, type Usage,
 } from "./providers.ts";
 import { validate, type S } from "./schema.ts";
+import { ContextManager, type CompactionOptions } from './context.ts';
+import type { SeatWorkspace, WorkspaceSnapshot } from './workspace.ts';
 
 export class ToolRejected extends Error {
   override name = "ToolRejected";
@@ -69,9 +71,22 @@ export interface PlayerContext {
   trace: TraceFn;
   /** Read-only view of this seat's notebook for compaction. */
   recentNotes?: (limit: number) => readonly string[];
+  /** One workspace, already scoped to this seat. Never pass the table/log to a compactor. */
+  workspace?: SeatWorkspace;
 }
 
-export interface PlayerStats extends Usage { calls: number; toolCalls: number }
+export interface PlayerStats extends Usage {
+  calls: number; toolCalls: number;
+  compactions?: number; estimatedTokensRemoved?: number; summaryTokens?: number;
+}
+
+/** Private, JSON-safe agent checkpoint. Not a serialized game, provider or tool handler. */
+export interface AgentSession {
+  version: 1; sessionId: string; seat: SeatId; name: string; model: string; strategy: string;
+  messages: ChatMessage[]; transcript: ChatMessage[]; summary: string; stats: PlayerStats;
+  workspace?: WorkspaceSnapshot;
+  providerLabel: string; cursor?: ProviderCursor;
+}
 
 export interface Player {
   readonly displayName?: string;
@@ -102,6 +117,8 @@ export interface AgentHooks {
 
 export interface LLMPlayerOptions {
   maxContextChars?: number;
+  /** Opt into per-call token budgeting instead of the legacy character window. */
+  compaction?: CompactionOptions;
   /** Hard cap on prompt+completion tokens for this agent across the game (triggers marked fallback if exceeded). */
   maxTotalTokens?: number;
   /** Hard cap on model calls for this agent across the game. */
@@ -112,12 +129,16 @@ export interface LLMPlayerOptions {
 export class LLMPlayer implements Player {
   readonly kind = "llm";
   readonly provider: Provider;
-  readonly stats: PlayerStats = { ...zeroUsage(), calls: 0, toolCalls: 0 };
+  private counters: PlayerStats = { ...zeroUsage(), calls: 0, toolCalls: 0 };
+  get stats(): PlayerStats { return this.counters; }
   messages: ChatMessage[] = [];
   private readonly shown: ChatMessage[] = [];
   private ctx!: PlayerContext;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly maxContextChars: number;
+  private readonly context?: ContextManager;
+  private summary = '';
+  private pending = 0;
   private readonly maxTotalTokens?: number;
   private readonly maxTotalCalls?: number;
   private readonly hooks?: AgentHooks;
@@ -125,6 +146,8 @@ export class LLMPlayer implements Player {
   constructor(provider: Provider, opts: LLMPlayerOptions = {}) {
     this.provider = provider;
     this.maxContextChars = opts.maxContextChars ?? 60_000;
+    if (opts.compaction && opts.maxContextChars !== undefined) throw new Error('choose compaction or maxContextChars');
+    if (opts.compaction) this.context = new ContextManager(opts.compaction);
     this.maxTotalTokens = opts.maxTotalTokens;
     this.maxTotalCalls = opts.maxTotalCalls;
     this.hooks = opts.hooks;
@@ -137,6 +160,10 @@ export class LLMPlayer implements Player {
   }
 
   init(ctx: PlayerContext): void {
+    if (this.pending) throw new Error('cannot initialize a busy agent');
+    this.summary = '';
+    this.shown.length = 0;
+    this.counters = { ...zeroUsage(), calls: 0, toolCalls: 0 };
     this.ctx = ctx;
     this.messages = [{ role: "system", content: ctx.systemPrompt }];
     this.shown.push(this.messages[0]);
@@ -146,24 +173,61 @@ export class LLMPlayer implements Player {
     return this.shown;
   }
 
-  private push(msg: ChatMessage): void {
+  checkpoint(sessionId: string): AgentSession {
+    if (!sessionId || !this.ctx || this.pending) throw new Error('checkpoint requires an idle initialized agent and session ID');
+    return structuredClone({
+      version: 1 as const, sessionId, seat: this.ctx.seat, name: this.ctx.name, model: this.model,
+      strategy: this.context?.strategy.id ?? 'legacy', messages: this.messages, transcript: this.shown,
+      summary: this.summary, stats: this.stats, workspace: this.ctx.workspace?.snapshot(),
+      providerLabel: this.provider.label, cursor: this.provider.cursor?.(),
+    });
+  }
+
+  restore(sessionId: string, snapshot: AgentSession): void {
+    if (!this.ctx || this.pending || this.shown.length !== 1) throw new Error('restore into a freshly initialized idle agent');
+    const s = structuredClone(snapshot);
+    const validHistory = (items: ChatMessage[]) => Array.isArray(items) && items[0]?.role === 'system'
+      && items[0].content === this.ctx.systemPrompt && items.slice(1).every(m => m && ['user', 'assistant', 'tool'].includes(m.role));
+    if (!sessionId || s.version !== 1 || s.sessionId !== sessionId || s.seat !== this.ctx.seat || s.name !== this.ctx.name
+      || s.providerLabel !== this.provider.label || s.model !== this.model || s.strategy !== (this.context?.strategy.id ?? 'legacy') || typeof s.summary !== 'string'
+      || !validHistory(s.messages) || !validHistory(s.transcript) || !!s.workspace !== !!this.ctx.workspace
+      || !['calls', 'toolCalls', 'promptTokens', 'completionTokens', 'cachedTokens'].every(k => Number.isSafeInteger(s.stats[k as keyof PlayerStats]) && s.stats[k as keyof PlayerStats]! >= 0)) {
+      throw new Error('incompatible agent session');
+    }
+    const priorCursor = this.provider.cursor?.();
+    if (!!priorCursor !== !!s.cursor || (s.cursor && !this.provider.restoreCursor)) throw new Error('incompatible provider cursor');
+    if (s.cursor) this.provider.restoreCursor!(s.cursor);
+    try {
+      if (s.workspace) this.ctx.workspace!.restore(s.workspace);
+    } catch (error) {
+      if (priorCursor) this.provider.restoreCursor!(priorCursor);
+      throw error;
+    }
+    this.messages = s.messages;
+    this.shown.length = 0;
+    for (const m of s.transcript) this.shown.push(m);
+    this.counters = s.stats;
+    this.summary = s.summary;
+  }
+
+  private push(msg: ChatMessage, startAct = false): void {
     this.shown.push(msg);
     const last = this.messages[this.messages.length - 1];
     // Merge consecutive user turns; some endpoints reject user,user.
-    if (msg.role === "user" && last?.role === "user") {
+    if (msg.role === "user" && last?.role === "user" && !(startAct && this.context)) {
       this.messages[this.messages.length - 1] = { role: "user", content: `${last.content}\n\n${msg.content}` };
       return;
     }
     this.messages.push(msg);
   }
 
-  private compact(): void {
+  private compactLegacy(): void {
     const size = this.messages.reduce((n, m) => n + JSON.stringify(m).length, 0);
     if (size <= this.maxContextChars) return;
     const userIdx = this.messages.map((m, i) => (m.role === "user" && i > 1 ? i : -1)).filter((i) => i > 0);
     if (userIdx.length <= 2) return;
     const keepFrom = userIdx[Math.floor(userIdx.length / 2)];
-    const notes = (this.ctx.recentNotes?.(12) ?? []).map((n) => `- ${n}`).join("\n") || "(empty)";
+    const notes = (this.ctx.recentNotes?.(12) ?? this.ctx.workspace?.recentNotes(12) ?? []).map((n) => `- ${n}`).join("\n") || "(empty)";
     this.messages = [
       this.messages[0],
       { role: "user", content: `[Context compacted: ${keepFrom - 1} older messages removed. Use review tools for the full public record.]\nYour notebook so far:\n${notes}` },
@@ -174,15 +238,53 @@ export class LLMPlayer implements Player {
 
   /** Acts are serialised per player, even if the table asks concurrently. */
   act(req: ActRequest): Promise<ActResult> {
-    const run = this.queue.then(() => this.run(req));
+    this.pending++;
+    const run = this.queue.then(() => this.run(req)).finally(() => { this.pending--; });
     this.queue = run.catch(() => undefined);
     return run;
   }
 
+  private addUsage(usage: Usage, delta: Usage): void {
+    this.stats.calls++;
+    for (const k of ['promptTokens', 'completionTokens', 'cachedTokens'] as const) {
+      usage[k] += delta[k] ?? 0;
+      this.stats[k] += delta[k] ?? 0;
+    }
+  }
+
+  private budgetError(): string | undefined {
+    const { calls, promptTokens, completionTokens } = this.stats;
+    if (this.maxTotalCalls !== undefined && calls >= this.maxTotalCalls) return `call budget exhausted (${calls}/${this.maxTotalCalls})`;
+    const tokens = promptTokens + completionTokens;
+    if (this.maxTotalTokens !== undefined && tokens >= this.maxTotalTokens) return `token budget exhausted (${tokens}/${this.maxTotalTokens})`;
+  }
+
+  private async compact(manager: ContextManager, tools: ToolSchema[], active: number, force: boolean, act: string, step: number) {
+    const { seat, workspace, recentNotes, trace } = this.ctx;
+    const plan = await manager.prepare({
+      messages: this.messages, active, tools, pins: workspace?.pinned() ?? [], summary: this.summary,
+      seat, provider: this.provider, force,
+      recall: () => ({
+        notes: [...(recentNotes?.(12) ?? workspace?.recentNotes(12) ?? [])],
+        memory: workspace?.recall('', 12).filter(m => !m.pinned) ?? [],
+      }),
+    });
+    if (!plan) return;
+    this.messages = plan.messages;
+    this.summary = plan.summary;
+    const { metrics, usage, latencyMs } = plan;
+    this.stats.compactions = (this.stats.compactions ?? 0) + 1;
+    this.stats.estimatedTokensRemoved = (this.stats.estimatedTokensRemoved ?? 0) + metrics.beforeTokens - metrics.afterTokens;
+    this.stats.summaryTokens = (this.stats.summaryTokens ?? 0) + metrics.summaryTokens;
+    trace('context_compacted', { act, step, ...metrics, usage, latencyMs });
+    return plan;
+  }
+
   private async run(req: ActRequest): Promise<ActResult> {
     const { trace } = this.ctx;
-    this.compact();
-    this.push({ role: "user", content: req.observation });
+    if (!this.context) this.compactLegacy();
+    this.push({ role: "user", content: req.observation }, true);
+    let active = this.messages.length - 1;
     const byName = new Map(req.tools.map((x) => [x.name, x]));
     const terminal = req.tools.filter((x) => x.terminal);
     const usage = zeroUsage();
@@ -191,33 +293,47 @@ export class LLMPlayer implements Player {
     trace("act_start", { act: req.name, tools: req.tools.map((x) => x.name) });
 
     for (let step = 0; step < req.maxSteps; step++) {
-      if (this.maxTotalCalls !== undefined && this.stats.calls >= this.maxTotalCalls) {
-        return this.fallback(req, step, `call budget exhausted (${this.stats.calls}/${this.maxTotalCalls})`, latency, usage);
-      }
-      if (this.maxTotalTokens !== undefined && this.stats.promptTokens + this.stats.completionTokens >= this.maxTotalTokens) {
-        return this.fallback(req, step, `token budget exhausted (${this.stats.promptTokens + this.stats.completionTokens}/${this.maxTotalTokens})`, latency, usage);
-      }
+      const exhausted = this.budgetError();
+      if (exhausted) return this.fallback(req, step, exhausted, latency, usage);
       const last = step === req.maxSteps - 1;
       const offered = last && terminal.length ? terminal : req.tools;
       const schemas = offered.map(toolSchema);
-      const msgs = (await this.hooks?.beforeModel?.({
-        seat: this.ctx.seat, name: this.ctx.name, act: req.name, step, messages: this.messages, tools: schemas,
-      })) ?? this.messages;
       let c: Completion;
-      try {
-        c = await this.provider.complete(msgs, schemas, last ? "required" : "auto");
-      } catch (e) {
-        if (!(e instanceof ProviderError)) throw e;
-        trace("provider_error", { act: req.name, error: short(e.message, 300) });
-        return this.fallback(req, step, `provider error: ${e.message}`, latency, usage);
+      const manager = this.context;
+      const pins = manager ? this.ctx.workspace?.pinned() ?? [] : [];
+      for (let attempt = 0; ; attempt++) {
+        try {
+          if (manager) {
+            const plan = await this.compact(manager, schemas, active, attempt > 0, req.name, step);
+            if (plan) {
+              active -= plan.metrics.droppedMessages;
+              latency += plan.latencyMs;
+              if (plan.usage) this.addUsage(usage, plan.usage);
+              const exhausted = this.budgetError();
+              if (exhausted) return this.fallback(req, step, exhausted, latency, usage);
+            } else if (attempt) {
+              return this.fallback(req, step, 'context overflow: no removable history', latency, usage);
+            }
+          }
+          const request = manager?.render(this.messages, pins, this.summary) ?? this.messages;
+          const msgs = (await this.hooks?.beforeModel?.({
+            seat: this.ctx.seat, name: this.ctx.name, act: req.name, step, messages: request, tools: schemas,
+          })) ?? request;
+          if (manager && manager.count(msgs, schemas) > manager.max) {
+            return this.fallback(req, step, 'context budget exceeded: protected input too large', latency, usage);
+          }
+          c = await this.provider.complete(msgs, schemas, last ? 'required' : 'auto');
+          break;
+        } catch (e) {
+          if (!(e instanceof ProviderError)) throw e;
+          trace('provider_error', { act: req.name, error: short(e.message, 300) });
+          if (manager && !attempt && isContextOverflow(e)) continue;
+          return this.fallback(req, step, `provider error: ${e.message}`, latency, usage);
+        }
       }
       await this.hooks?.afterModel?.({ seat: this.ctx.seat, name: this.ctx.name, act: req.name, step, completion: c });
       latency += c.latencyMs;
-      for (const k of ["promptTokens", "completionTokens", "cachedTokens"] as const) {
-        usage[k] += c.usage[k] ?? 0;
-        this.stats[k] += c.usage[k] ?? 0;
-      }
-      this.stats.calls++;
+      this.addUsage(usage, c.usage);
       reasoning = c.reasoning || reasoning;
       this.push(c.message);
       trace("llm_call", {

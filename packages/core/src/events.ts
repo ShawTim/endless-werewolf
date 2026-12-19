@@ -40,6 +40,20 @@ export function canSee(visibility: Visibility, seat: SeatId | "gm"): boolean {
   return visibility.includes(seat);
 }
 
+/** Minimal public viewer contract. Never spread an event: raw data, timestamps
+ * and sequence gaps may expose moderator activity. Treat all text as text. */
+export type SpectatorEvent =
+  | { type: 'phase' | 'announcement' | 'outcome'; text: string }
+  | { type: 'speech'; actor: SeatId; text: string };
+
+export function spectatorEvent(e: GameEvent): SpectatorEvent | null {
+  if (e.visibility !== 'public' || typeof e.text !== 'string') return null;
+  if (e.kind === 'phase' || e.kind === 'outcome') return { type: e.kind, text: e.text };
+  if (e.kind !== 'info') return null;
+  if (e.data?.fromPlayer && typeof e.actor === 'string') return { type: 'speech', actor: e.actor, text: e.text };
+  return { type: 'announcement', text: e.text };
+}
+
 export type EventListener = (event: GameEvent) => void;
 
 export class EventLog {

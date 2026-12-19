@@ -48,6 +48,15 @@ def fetch(url: str, timeout: float, attempts: int) -> bytes:
 def published_paths() -> list[Path]:
     paths = [
         DOCS_ROOT / "index.html",
+        DOCS_ROOT / "observatory.js",
+        DOCS_ROOT / "observatory.css",
+        DOCS_ROOT / "observation.js",
+        DOCS_ROOT / "classic-replay.js",
+        DOCS_ROOT / "framework.html",
+        DOCS_ROOT / "demo-boards.json",
+        *sorted((DOCS_ROOT / 'art').glob('*.webp')),
+        DOCS_ROOT / 'audio' / 'day.mp3',
+        DOCS_ROOT / 'audio' / 'night.mp3',
         DOCS_ROOT / "home.css",
         DOCS_ROOT / "home.js",
         DOCS_ROOT / "hero-tabletop.webp",

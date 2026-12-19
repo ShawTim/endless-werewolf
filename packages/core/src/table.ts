@@ -13,8 +13,8 @@
  * to the observation. Hence what a player can know is fully determined by the
  * event log, which makes information isolation testable for any game.
  */
-import { LLMPlayer, tool, type ActResult, type Player, type Tool } from "./agent.ts";
-import { EventLog, canSee, type EventListener, type GameEvent, type SeatId, type Visibility } from "./events.ts";
+import { LLMPlayer, ToolRejected, tool, type ActRequest, type ActResult, type Player, type Tool } from "./agent.ts";
+import { EventLog, type EventListener, type GameEvent, type SeatId, type Visibility } from "./events.ts";
 import { Rng } from "./rng.ts";
 import { SeatWorkspace } from "./workspace.ts";
 import { t } from "./schema.ts";
@@ -48,6 +48,14 @@ export interface AskSpec {
 }
 
 export interface Bid { urgency: number; intent: string }
+
+export interface ChannelOptions {
+  name: string;
+  members: readonly SeatId[];
+  phases?: readonly string[];
+  maxMessagesPerSeat?: number;
+  maxChars?: number;
+}
 
 export interface FloorOptions {
   /** Seats allowed to bid this round. */
@@ -112,6 +120,7 @@ export class Table {
 
   constructor(opts: { seats: SeatSpec[]; seed: number | string; concurrency?: number; clock?: () => number; onEvent?: EventListener }) {
     if (new Set(opts.seats.map((s) => s.id)).size !== opts.seats.length) throw new Error("seat ids must be unique");
+    if (opts.concurrency !== undefined && !(Number.isInteger(opts.concurrency) && opts.concurrency > 0)) throw new Error('concurrency must be a positive integer');
     this.seats = opts.seats;
     this.rng = new Rng(opts.seed);
     this.log = new EventLog(opts.clock, opts.onEvent);
@@ -154,6 +163,38 @@ export class Table {
     return this.log.append({ kind: "info", visibility: seats, text, data });
   }
 
+  /** Deliver a private fact normally and retain its latest value for token-budgeted requests. */
+  tellPinned(seat: SeatId, key: string, text: string): GameEvent {
+    this.workspace(seat).remember({ kind: 'fact', key, text, pinned: true });
+    return this.tell(seat, text);
+  }
+
+  /** Host capability. Bind the sender in a tool handler; never let a player
+   * supply another seat's ID. Messages go only to the other fixed members. */
+  createChannel(options: ChannelOptions) {
+    const { name, maxMessagesPerSeat = Infinity, maxChars = 2000 } = options;
+    const members = [...options.members];
+    const phases = options.phases && new Set(options.phases);
+    if (!name.trim() || members.length < 2 || new Set(members).size !== members.length
+      || !Number.isSafeInteger(maxChars) || maxChars < 1
+      || (maxMessagesPerSeat !== Infinity && (!Number.isSafeInteger(maxMessagesPerSeat) || maxMessagesPerSeat < 1))) {
+      throw new Error('invalid channel options');
+    }
+    const remaining = new Map(members.map(id => [this.seat(id).id, maxMessagesPerSeat]));
+    let closed = false;
+    return {
+      close: () => { closed = true; },
+      send: (from: SeatId, message: string): GameEvent => {
+        const left = remaining.get(from);
+        if (closed || !left || (phases && !phases.has(this.log.phase))) throw new ToolRejected('channel unavailable');
+        if (message.length > maxChars) throw new ToolRejected('channel message too long');
+        remaining.set(from, left - 1);
+        const text = `${quoteUntrusted(name)} ${quoteUntrusted(this.name(from))} says: «${quoteUntrusted(message, maxChars)}»`;
+        return this.tell(members.filter(id => id !== from), text, { channel: name, sender: from });
+      },
+    };
+  }
+
   /** A moderator announcement everyone hears. */
   broadcast(text: string, data?: Record<string, unknown>, actor?: SeatId): GameEvent {
     return this.log.append({ kind: "info", visibility: "public", text, data, actor });
@@ -164,10 +205,14 @@ export class Table {
    * table talk on a single line, so it can never pose as a moderator message.
    */
   say(seat: SeatId, text: string, opts: { to?: string | null; tag?: string | null; data?: Record<string, unknown> } = {}): GameEvent {
-    return this.log.append({
+    const event = this.log.append({
       kind: "info", visibility: "public", actor: seat, text,
       data: { ...opts.data, fromPlayer: true, to: opts.to ?? undefined, tag: opts.tag ?? undefined },
     });
+    // A speaker's own words are excluded from inbox(), but still count as
+    // commitments. Only record aired speech, never a queued/withdrawn draft.
+    this.workspace(seat).remember({ kind: 'own-speech', text: this.render(event) });
+    return event;
   }
 
   record(data: Record<string, unknown>, opts: { text?: string; visibility?: Visibility; actor?: SeatId } = {}): GameEvent {
@@ -177,9 +222,17 @@ export class Table {
   /** Pending info for a seat since its last act (advances its cursor). */
   inbox(seat: SeatId): string[] {
     const from = this.cursors.get(seat) ?? 0;
-    const lines = this.log.events.slice(from)
-      .filter((e) => e.kind === "info" && e.actor !== seat && canSee(e.visibility, seat) && e.text)
-      .map((e) => this.render(e));
+    const lines: string[] = [];
+    const workspace = this.workspace(seat);
+    for (const e of this.log.events.slice(from)) {
+      if (e.kind !== 'info' || !e.text || e.actor === seat) continue;
+      // The inspector's special 'gm' view must not apply to an actual seat named gm.
+      if (e.visibility !== 'public' && (e.visibility === 'gm' || !e.visibility.includes(seat))) continue;
+      const text = this.render(e);
+      // Index exactly what was delivered. Event metadata can contain host-only data.
+      workspace.remember({ kind: e.data?.fromPlayer ? 'speech' : e.visibility === 'public' ? 'announcement' : 'private', text });
+      lines.push(text);
+    }
     this.cursors.set(seat, this.log.events.length);
     return lines;
   }
@@ -200,18 +253,23 @@ export class Table {
   }
 
   // -- acting ----------------------------------------------------------------
-  ask(seat: SeatId, spec: AskSpec): Promise<ActResult> {
-    return this.sem.run(() => {
-      const news = this.inbox(seat);
-      const observation = (news.length ? `Since your last turn:\n${news.map((l) => `- ${l}`).join("\n")}\n\n` : "") + spec.prompt;
-      return this.seat(seat).player.act({
-        name: spec.name, observation, tools: spec.tools, maxSteps: spec.maxSteps ?? 4, fallback: spec.fallback,
-      });
-    });
+  private request(seat: SeatId, spec: AskSpec): ActRequest {
+    const news = this.inbox(seat);
+    const observation = (news.length ? `Since your last turn:\n${news.map((l) => `- ${l}`).join("\n")}\n\n` : "") + spec.prompt;
+    return { name: spec.name, observation, tools: spec.tools, maxSteps: spec.maxSteps ?? 4, fallback: spec.fallback };
   }
 
-  askAll(seats: readonly SeatId[], spec: (seat: SeatId) => AskSpec): Promise<ActResult[]> {
-    return Promise.all(seats.map((s) => this.ask(s, spec(s))));
+  ask(seat: SeatId, spec: AskSpec): Promise<ActResult> {
+    return this.sem.run(() => this.seat(seat).player.act(this.request(seat, spec)));
+  }
+
+  /** Snapshot all inboxes before the first handler starts, even at concurrency 1.
+   * Arbitrary handlers can still have side effects; BoardAdapter stages moves instead. */
+  async askAll(seats: readonly SeatId[], spec: (seat: SeatId) => AskSpec): Promise<ActResult[]> {
+    if (new Set(seats).size !== seats.length) throw new Error('duplicate seat in simultaneous decision');
+    const specs = seats.map(id => ({ id, player: this.seat(id).player, spec: spec(id) }));
+    const batch = specs.map(({ id, player, spec }) => ({ player, request: this.request(id, spec) }));
+    return Promise.all(batch.map(({ player, request }) => this.sem.run(() => player.act(request))));
   }
 
   async floor(o: FloorOptions): Promise<{ rounds: number; turns: number }> {

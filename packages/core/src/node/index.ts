@@ -1,5 +1,24 @@
 /** Node-only helpers (fs, env). Kept out of the main entry so the core stays browser-safe. */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { randomUUID } from 'node:crypto';
+import type { AgentSession } from '../agent.ts';
+
+/** Host-only files. Use a private directory outside public archives. */
+export function saveSession(path: string, session: AgentSession): void {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  const temp = path + '.' + randomUUID() + '.tmp';
+  try {
+    writeFileSync(temp, JSON.stringify(session), { flag: 'wx', mode: 0o600 });
+    renameSync(temp, path);
+  } catch (error) {
+    if (existsSync(temp)) unlinkSync(temp);
+    throw error;
+  }
+}
+
+export function loadSession(path: string): AgentSession {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
 import { dirname, join, resolve } from "node:path";
 
 /** --out always names an archive, never a single run. Relative overrides resolve from the caller's cwd. */

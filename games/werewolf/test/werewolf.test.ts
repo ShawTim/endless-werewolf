@@ -167,6 +167,24 @@ describe("werewolf", () => {
     await assert.rejects(runGame(game(), seatsWith((n) => new ReplayProvider(n, tape)), { seed: 12 }), ReplayDivergence);
   });
 
+  it('system-assigned ballots do not depend on endpoint completion order', async () => {
+    async function votes(reverse: boolean) {
+      const seats = seatsWith(() => new Down());
+      seats.forEach(({ player }, i) => {
+        const act = player.act.bind(player);
+        player.act = async request => {
+          if (request.name === 'vote') {
+            for (let k = 0; k < (reverse ? seats.length - i : i); k++) await Promise.resolve();
+          }
+          return act(request);
+        };
+      });
+      const { record } = await runGame(game(), seats, { seed: 37 });
+      return record.outcome.result.vote.votes;
+    }
+    assert.deepEqual(await votes(false), await votes(true));
+  });
+
   it("finishes with marked fallbacks when every endpoint is down", async () => {
     const { record } = await runGame(game(), seatsWith(() => new Down()), { seed: 1 });
     const r = record.outcome.result;

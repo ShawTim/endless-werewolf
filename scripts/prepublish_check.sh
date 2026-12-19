@@ -38,6 +38,8 @@ python3 -m py_compile \
 node --check docs/app.js
 node --check docs/app.min.js
 node --check docs/home.js
+node --check docs/observatory.js
+node --check docs/observation.js
 node --check docs/reader.js
 node --check scripts/trpg-image-script.mjs
 bash -n scripts/*.sh

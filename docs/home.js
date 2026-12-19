@@ -405,6 +405,7 @@ function renderI18n() {
   }
 
   const lp = `?lang=${langParam()}`;
+  document.querySelector('.wordmark').href = './' + lp;
   $('top-2d').href = `./2d.html${lp}`;
   $('top-3d').href = `./3d.html${lp}`;
   $('hero-2d').href = `./2d.html${lp}`;
@@ -510,6 +511,8 @@ function renderStatsAndModes() {
   const lp = `lang=${langParam()}`;
   if (classicGames[0]) {
     $('cta-latest-classic').href = `./2d.html?game=${encodeURIComponent(classicGames[0].game_id)}&${lp}`;
+    $('cta-classic-3d').href = `./3d.html?game=${encodeURIComponent(classicGames[0].game_id)}&mode=classic&${lp}`;
+    $('cta-classic-3d').textContent = state.zh ? '3D 公開重播 ↗' : '3D public replay ↗';
   }
   if (oneNightGames[0]) {
     $('cta-latest-3d').href = `./3d.html?game=${encodeURIComponent(oneNightGames[0].game_id)}&${lp}`;
@@ -690,7 +693,7 @@ function renderArchive() {
     }
 
     const url2d = `./2d.html?game=${encodeURIComponent(g.game_id)}&${lp}`;
-    const url3d = `./3d.html?game=${encodeURIComponent(g.game_id)}&${lp}`;
+    const url3d = `./3d.html?game=${encodeURIComponent(g.game_id)}&${lp}${classic ? '&mode=classic' : ''}`;
 
     row.innerHTML = `
       <span class="ledger-id">NO. ${num}</span>
@@ -698,7 +701,7 @@ function renderArchive() {
       <div class="ledger-detail">${detailHtml}</div>
       <div class="ledger-links">
         <a class="ledger-link" href="${url2d}">${t('open2d')}</a>
-        ${classic || trpg ? '' : `<a class="ledger-link ledger-link-3d" href="${url3d}">${t('open3d')}</a>`}
+        ${trpg ? '' : `<a class="ledger-link ledger-link-3d" href="${url3d}">${t('open3d')}</a>`}
       </div>
     `;
     ledger.appendChild(row);

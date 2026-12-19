@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LLMPlayer, MockProvider, ScriptedPlayer, findLeaks, randomPolicy, runGame, type Policy, type SeatSpec } from "@endless-werewolf/core";
-import { LiarsDice, heuristicPolicy } from "../src/index.ts";
+import { BoardSession, LLMPlayer, MockProvider, ScriptedPlayer, findLeaks, randomPolicy, runGame, verifyGame, type Policy, type SeatSpec } from "@endless-werewolf/core";
+import { LiarsDice, diceRules, heuristicPolicy } from "../src/index.ts";
 
 const llmSeats = (n: number, seed = 1): SeatSpec[] =>
   Array.from({ length: n }, (_, i) => ({ id: String(i + 1), name: `P${i + 1}`, player: new LLMPlayer(new MockProvider(`P${i + 1}`, seed)) }));
@@ -9,6 +9,23 @@ const scripted = (policies: Policy[], seed = 1): SeatSpec[] =>
   policies.map((p, i) => ({ id: String(i + 1), name: `P${i + 1}`, player: new ScriptedPlayer(p, { seed: `${seed}:${i}` }) }));
 
 describe("liar's dice", () => {
+  it('projects only the active hand, withholds impossible actions and resumes at a roll boundary', () => {
+    const seats = [{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Ben' }];
+    const rules = diceRules({ dicePerPlayer: 2 });
+    const board = new BoardSession(rules, seats, 6);
+    assert.deepEqual(board.view('a').actions.map(a => a.name), ['bid']);
+    assert.deepEqual(board.view('b').actions, []);
+    board.advance([{ seat: 'a', action: { name: 'bid', args: { quantity: 4, face: 6 } } }]);
+    assert.deepEqual(board.view('b').actions.map(a => a.name), ['call_liar']);
+    const branch = new BoardSession(rules, seats, board.checkpoint());
+    board.advance([{ seat: 'b', action: null }]);
+    branch.advance([{ seat: 'b', action: { name: 'call_liar', args: {} } }]);
+    assert.deepEqual(board.checkpoint(), branch.checkpoint());
+    assert.deepEqual(board.events, branch.events);
+    assert.equal(board.state.rounds.length, 1);
+    assert.ok(verifyGame(rules, { seeds: 10, seats: 4 }).isolationChecks > 0);
+  });
+
   it("plays to a single winner with mock LLM agents", async () => {
     const { record } = await runGame(new LiarsDice(), llmSeats(4), { seed: 2 });
     const r = record.outcome.result;
