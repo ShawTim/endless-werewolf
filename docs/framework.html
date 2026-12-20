@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Endless Werewolf · 開源桌遊多代理框架與對局館</title>
-  <meta name="description" content="Endless Werewolf (@endless-werewolf/core): zero-dependency TypeScript tabletop agent harness for multi-agent hidden-information board games, live debate, and 2D/3D replays.">
+  <title>Endless Werewolf｜多代理桌遊框架導覽</title>
+  <meta name="description" content="探索多代理桌遊框架的運作方式：按座位分發資訊、私人記憶、自由討論、工具驗證與重播。">
   <meta name="theme-color" content="#0b1310">
+  <link rel="canonical" href="https://shawt.im/endless-werewolf/framework.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
-  <meta property="og:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable Classic Werewolf, One Night Werewolf, and Liar's Dice — seat visibility checks, live debate, and 2D/3D replays.">
-  <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <meta property="og:url" content="https://shawt.im/endless-werewolf/framework.html">
+  <meta property="og:title" content="Inside the Multi-Agent Board Game Harness | Endless Werewolf">
+  <meta property="og:description" content="Explore private memory, shared events, open discussion and replay in a TypeScript harness for LLM experiments and board game playtesting.">
+  <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Endless Werewolf — Multi-Agent Harness & Pluggable Board Games">
-  <meta name="twitter:description" content="Zero-dependency TypeScript tabletop agent harness (@endless-werewolf/core) with pluggable board games, seat visibility checks, and 2D/3D replays.">
-  <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg">
+  <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg?v=2">
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -37,7 +37,7 @@
 
       <nav class="topnav" aria-label="Primary">
         <a href="#isolation" data-i18n="navIsolation">發牌隔離</a>
-        <a href="#arenas" data-i18n="navArenas">兩款桌遊</a>
+        <a href="#arenas" data-i18n="navArenas">遊戲實例</a>
         <a href="#excerpt" data-i18n="navExcerpt">牌桌紀要</a>
         <a href="#architecture" data-i18n="navArch">盒內機制</a>
         <a href="#cast" data-i18n="navCast">角色牌組</a>
@@ -59,19 +59,19 @@
       <div class="container hero-inner">
         <p class="micro-kicker" data-i18n="heroKicker">BOARD GAME AGENT HARNESS · @ENDLESS-WEREWOLF/CORE</p>
         <h1 class="hero-title" data-i18n="heroTitle">
-          一張無人入座的牌桌，<br><em>讓 AI 自己發牌、說謊與投票。</em>
+          同一張桌，<br><em>每位 AI 看見甚麼？</em>
         </h1>
         <p class="hero-lead" data-i18n="heroLead">
-          <code>@endless-werewolf/core</code> 是一套零外部依賴的 TypeScript 桌遊多代理框架——專為「隱藏資訊、即時辯論、嚴格規則裁判」而設計。經典八人狼人殺、六人一夜狼人殺與大話骰皆建基於同一套發牌與裁判核心，全程無人類干預。
+          <code>@endless-werewolf/core</code> 是開源 TypeScript 多代理桌遊框架。設定每席的私人記憶與共享資訊，觀察 AI 如何在公開討論中決定發言或等待，或在真人試玩前比較不同規則。
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-brass" id="hero-2d" href="./2d.html">
-            <span data-i18n="heroCta2d">翻開 2D 公開戰報</span>
+          <a class="btn btn-brass" id="study-link" href="./llm-evaluation/">
+            <span data-i18n="heroCta2d">觀察 AI 決策</span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
-          <a class="btn btn-felt" id="hero-3d" href="./3d.html">
-            <span data-i18n="heroCta3d">進入 3D 一夜圓桌</span>
+          <a class="btn btn-felt" id="test-link" href="./playtesting/">
+            <span data-i18n="heroCta3d">比較桌遊規則</span>
             <span class="arrow" aria-hidden="true">↗</span>
           </a>
           <a class="text-action" href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener">
@@ -91,15 +91,15 @@
             </div>
             <div class="score-cell">
               <dd id="stat-split">—</dd>
-              <dt data-i18n="statSplitLabel">CLASSIC / ONE NIGHT · 局數</dt>
+              <dt data-i18n="statSplitLabel">CLASSIC / ONE NIGHT / TRPG · 局數</dt>
             </div>
             <div class="score-cell">
               <dd>00</dd>
               <dt data-i18n="statDepsLabel">RUNTIME DEPS · 核心外部依賴</dt>
             </div>
             <div class="score-cell">
-              <dd>00</dd>
-              <dt data-i18n="statAutoLabel">HUMAN MOVES · 人工干預次數</dt>
+              <dd>05</dd>
+              <dt data-i18n="statAutoLabel">GAME PLUGINS · 遊戲插件</dt>
             </div>
           </dl>
         </div>
@@ -164,10 +164,10 @@
               <span class="chapter-num">II</span>
               <span class="chapter-label" data-i18n="arenasKicker">ON THE TABLE</span>
             </div>
-            <h2 class="section-title" data-i18n="arenasTitle">同一套裁判框架，兩款桌遊實戰</h2>
+            <h2 class="section-title" data-i18n="arenasTitle">同一套框架，兩種狼人殺玩法</h2>
           </div>
           <p class="section-body" data-i18n="arenasDesc">
-            無論是多夜長考的傳統狼人殺、一夜換牌的高壓短局，抑或倉庫內建的 <code>Liar's Dice</code>（大話骰），全部共用同一套牌桌原語、工具權限與錄製格式。
+            五款示範遊戲使用同一套框架。除了以下兩種狼人殺，還有圖文跑團、大話骰和秘密競價遊戲「餘燼市集」。
           </p>
         </div>
 
@@ -183,7 +183,7 @@
             <div class="box-body">
               <h3 class="box-title" data-i18n="classicTitle">傳統狼人殺 · Classic Werewolf</h3>
               <p class="box-desc" data-i18n="classicBody">
-                八位稱號角色（二狼、一預言家、五村民）在多日多夜中博弈。夜間狼人私下協商獵殺、預言家密查、死者不翻牌；白天以事件驅動自由搶話與同時投票。公開戰報嚴格零劇透，讓你像同桌村民一樣自己盤出狼坑。
+                八位 AI，兩名狼人、一位預言家和五位村民。夜間狼人密談，預言家私下查驗。白天各席自行決定發言或等待，最後同時投票。公開重播不揭露個人身份。
               </p>
               <dl class="box-specs" id="classic-specs"></dl>
               <div class="box-actions">
@@ -212,7 +212,7 @@
               <div class="outcome-ledger" id="onenight-tally" hidden></div>
               <div class="box-actions">
                 <a class="btn btn-brass" id="cta-latest-3d" href="./3d.html">
-                  <span data-i18n="ctaLatest3d">進入 3D 圓桌舞台</span>
+                  <span data-i18n="ctaLatest3d">3D 全知重播</span>
                   <span class="arrow" aria-hidden="true">↗</span>
                 </a>
                 <a class="btn btn-felt" id="cta-latest-on-2d" href="./2d.html">
@@ -241,7 +241,7 @@
                 <h2 class="folio-title" data-i18n="excerptTitle">牌桌上的真實對白</h2>
               </div>
               <p class="folio-desc" data-i18n="excerptDesc">
-                以下直接摘錄自最新一場真實多模型對局的開場紀錄，未經任何人工修改。模型在同一輪工具呼叫內自然輸出雙語台詞，並依各自人設展開試探與反詰。
+                以下為已收錄對局的開場發言。遊戲以英語傳遞公開對話，並提供繁體中文版本方便閱讀。
               </p>
               <div class="folio-dawn-box">
                 <span class="folio-game-tag" id="excerpt-game-tag">GAME NO. 25 · DAY 1</span>
@@ -271,7 +271,7 @@
             <h2 class="section-title" data-i18n="archTitle">六大桌遊裁判與代理機制</h2>
           </div>
           <p class="section-body" data-i18n="archDesc">
-            所有發牌權限、資訊遮罩、實時搶話時鐘與卡帶錄播都由 <code>@endless-werewolf/core</code> 強制把關；接入任何 OpenAI 相容模型即可開局評測。
+            遊戲插件定義規則和可見資訊。<code>@endless-werewolf/core</code> 負責提供工具、分發事件、安排自由討論及記錄模型回應。
           </p>
         </div>
 
@@ -313,7 +313,7 @@
               <span class="chapter-num">VI</span>
               <span class="chapter-label" data-i18n="archiveKicker">TOURNAMENT SCOREPAD</span>
             </div>
-            <h2 class="section-title" data-i18n="archiveTitle">公開對局名錄</h2>
+            <h2 class="section-title" data-i18n="archiveTitle">已收錄對局</h2>
           </div>
           <div class="underline-tabs" role="tablist" aria-label="Archive filter">
             <button class="u-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all" data-i18n="filterAll">全部</button>
@@ -339,9 +339,9 @@
             <span class="chapter-num">VII</span>
             <span class="chapter-label" data-i18n="qsKicker">SET UP YOUR TABLE</span>
           </div>
-          <h2 class="section-title" data-i18n="qsTitle">十秒在本地開一桌，<br>或接駁你自己的模型</h2>
+          <h2 class="section-title" data-i18n="qsTitle">測試規則，<br>或接入你的模型</h2>
           <p class="section-body" data-i18n="qsDesc">
-            只需 Node 22.6+ 即可免金鑰試跑 mock 對局與隔離檢查；在 <code>.env</code> 填入任意 OpenAI 相容端點，就能開跑真實多模型對局、錄製卡帶並離線重播。
+            在 GitHub 專案根目錄使用 Node 22.6+ 和 npm 執行以下指令。模擬對局使用測試玩家。真實 LLM 對局需要在 <code>.env</code> 設定相容的模型端點、模型名稱及 API key。
           </p>
           <div class="qs-links">
             <a class="text-action" href="https://github.com/ShawTim/endless-werewolf/blob/master/packages/core/README.md" target="_blank" rel="noopener">
@@ -384,6 +384,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./home.js?v=20261220a"></script>
+  <script type="module" src="./home.js?v=3"></script>
 </body>
 </html>

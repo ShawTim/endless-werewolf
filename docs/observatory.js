@@ -91,20 +91,22 @@ const set = (k) => [...games, ...demo].filter((g) => kind(g) === k);
 const route = () => location.hash.slice(1).split('/');
 function nav(active) {
   document.documentElement.lang = t('zh-Hant', 'en');
-  document.title = `Endless Werewolf · ${t('AI 桌遊觀測站', 'AI Board Game Observatory')}`;
+  const section = active === 'models' ? t('模型表現', 'Model results')
+    : active === 'library' ? t('對局庫', 'Replay library') : t('AI 桌遊觀測站', 'AI Board Game Observatory');
+  document.title = section + ' · Endless Werewolf';
   $('lang').innerHTML = `${icon('globe')}${t('EN', '繁中')}`;
   $('lang').setAttribute('aria-label', t('Switch to English', '切換為繁體中文'));
   $('repo').innerHTML = `${icon('github')}<span>GitHub</span>`;
-  $('about').href = `./framework.html?lang=${lang()}`;
+  document.querySelector('.brand').href = t('./', './en/');
   $('nav').innerHTML = [
     ['home', 'compass', t('觀測站', 'Overview')],
     ['library', 'books', t('對局庫', 'Replays')],
-    ['models', 'chart', t('模型評測', 'Benchmarks')],
-    ['framework', 'box', t('框架介紹', 'Harness')],
+    ['models', 'chart', t('模型表現', 'Model results')],
+    ['framework', 'box', t('框架首頁', 'Harness')],
   ]
     .map(
       ([key, i, text]) =>
-        `<a href="${key === 'framework' ? `./framework.html?lang=${lang()}` : `#${key}`}" ${active === key ? 'aria-current="page"' : ''}>${icon(i)}${text}</a>`,
+        `<a href="${key === 'framework' ? t('./', './en/') : `#${key}`}" ${active === key ? 'aria-current="page"' : ''}>${icon(i)}${text}</a>`,
     )
     .join('');
 }
@@ -171,7 +173,7 @@ function home() {
       .filter(Boolean)
       .map(row)
       .join('')}</section>
-    <section class="panel">${heading('trophy', t('模型勝率', 'Model win rates'), '#models', t('詳細評測', 'Benchmarks'))}<p class="muted">${t('一夜狼人殺 · 按參賽席次統計', 'One Night Werewolf · per seat played')}</p>${modelRows(rows.slice(0, 4)) || noData()}<p class="muted">${t('公開存檔，不含模擬局。', 'Published games only. Mock games excluded.')}</p></section></div>`;
+    <section class="panel">${heading('trophy', t('模型勝率', 'Model win rates'), '#models', t('詳細統計', 'Model results'))}<p class="muted">${t('一夜狼人殺 · 按參賽席次統計', 'One Night Werewolf · per seat played')}</p>${modelRows(rows.slice(0, 4)) || noData()}<p class="muted">${t('只描述已收錄的實際對局，不含模擬局，並非受控排名。', 'Archive only. Mock games excluded. Not a controlled ranking.')}</p></section></div>`;
   feature();
 }
 const noData = () => `<p class="empty">${t('未有符合條件的紀錄', 'No matching records')}</p>`;
@@ -237,7 +239,7 @@ function models(focus) {
         : key === 'tokens'
           ? fmt(Math.round(mean(r, key)))
           : mean(r, key).toFixed(1);
-  root.innerHTML = `<div class="page-head"><div><div class="eyebrow">${icon('chart')} MODEL BENCHMARKS</div><h1>${t('模型評測', 'Model benchmarks')}</h1><p class="muted">${t(`一夜狼人殺 · ${total} 場對局 · ${rows.reduce((s, r) => s + r.n, 0)} 個參賽席次`, `One Night Werewolf · ${total} games · ${rows.reduce((s, r) => s + r.n, 0)} seat appearances`)}</p></div>
+  root.innerHTML = `<div class="page-head"><div><div class="eyebrow">${icon('chart')} ${t('對局統計', 'ARCHIVE STATISTICS')}</div><h1>${t('模型表現', 'Model results')}</h1><p class="muted">${t(`一夜狼人殺 · ${total} 場對局 · ${rows.reduce((s, r) => s + r.n, 0)} 個參賽席次`, `One Night Werewolf · ${total} games · ${rows.reduce((s, r) => s + r.n, 0)} seat appearances`)}</p></div>
     <div class="filters">${Object.entries(metrics)
       .map(([key, val]) => `<button class="${key === sort ? 'selected' : ''}" data-sort="${key}">${val}</button>`)
       .join('')}</div></div>
@@ -380,7 +382,7 @@ function render() {
   if (key === 'library') library(kinds.includes(sub) ? sub : 'all');
   else if (key === 'models') {
     if (set('onenight').some(g=>!g.seats)) {
-      root.innerHTML = `<p class="loading muted">${t('讀取評測中…','Loading benchmarks…')}</p>`;
+      root.innerHTML = `<p class="loading muted">${t('讀取統計中…','Loading results…')}</p>`;
       loadBenchmarks(ticket);
       return;
     }

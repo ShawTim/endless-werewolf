@@ -94,7 +94,7 @@ h2 .icon { width:.86em; height:.86em; color:var(--gold); stroke-width:1.55 }
 .section-head a { gap:8px; color:var(--gold); font-size:14px; font-weight:500; white-space:nowrap }
 .section-head a:hover { color:#ffebbd }
 .games { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(13px,1.4vw,23px) }
-.game-card { min-width:0; border-radius:13px; position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1/.99; min-height:196px; display:flex; align-items:flex-end; background:#151f2b; transition:transform .3s, box-shadow .3s }
+.game-card { width:100%; min-width:0; border-radius:13px; position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1/.99; min-height:196px; display:flex; align-items:flex-end; background:#151f2b; transition:transform .3s, box-shadow .3s }
 .game-card img { position:absolute; inset:0; width:100%; height:87%; object-fit:cover; z-index:-2; transition:transform .55s }
 .game-card::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#10151d0a 10%,transparent 35%,#0a111b42 51%,#101721f5 82%,#111923 100%) }
 .game-card::after { transition:border-color .3s }

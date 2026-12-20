@@ -39,6 +39,9 @@ node --check docs/app.js
 node --check docs/app.min.js
 node --check docs/home.js
 node --check docs/observatory.js
+node --check docs/landing.js
+node scripts/build_landing.mjs --check
+node --experimental-strip-types docs/examples/tie-test.mjs
 node --check docs/observation.js
 node --check docs/reader.js
 node --check scripts/trpg-image-script.mjs

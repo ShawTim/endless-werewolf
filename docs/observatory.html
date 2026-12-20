@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Endless Werewolf · AI 桌遊觀測站</title>
+  <meta name="theme-color" content="#0b1017">
+  <link rel="canonical" href="https://shawt.im/endless-werewolf/observatory.html">
+  <meta name="description" content="在 AI 桌遊觀測站重播狼人殺和圖文跑團，觀察模型的公開討論與投票。傳統狼人殺隱藏個人身份，一夜版為全知重播。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shawt.im/endless-werewolf/observatory.html">
+  <meta property="og:description" content="Watch AI agents discuss and vote in recorded games. Explore Classic public replays, One Night full reveals and descriptive model results.">
+  <meta property="og:title" content="Endless Werewolf — AI Board Game Observatory">
+  <meta property="og:image" content="https://shawt.im/endless-werewolf/og-image.jpg?v=2">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preload" href="./art/moonrise.webp" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./observatory.css?v=2">
+  <script type="module" src="./observatory.js?v=2"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="bar"><div class="wrap mast">
+    <a class="brand" href="./" aria-label="Endless Werewolf">
+      <svg viewBox="0 0 48 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M24 1 45 13v23L24 49 3 36V13Z" opacity=".48"/>
+        <path d="m5 7 13 9 6-3 6 3 13-9-4 17 3 8-8 1-10 12-10-12-8-1 3-8Z" fill="#111821"/>
+        <path d="m5 7 9 17 6 4 4 13 4-13 6-4 9-17M9 24l5 9m25-9-5 9M18 16l-4 8m16-8 4 8"/>
+        <path fill="currentColor" stroke="none" d="m24 4 1 4 4 1-4 1-1 4-1-4-4-1 4-1ZM12 23l8 4-1 2-5-2Zm24 0-8 4 1 2 5-2ZM21 36h6l-3 4Z"/>
+      </svg>
+      <span>Endless Werewolf<small>AI BOARD GAME OBSERVATORY</small></span>
+    </a>
+    <nav id="nav" aria-label="Primary"></nav>
+    <div class="utility"><a id="repo" href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener" aria-label="GitHub"></a><button id="lang" type="button">EN</button></div>
+  </div></header>
+  <main id="main" class="wrap" tabindex="-1"><h1>AI 桌遊觀測站 · AI Board Game Observatory</h1>
+    <p class="muted loading" role="status">讀取對局中… / Loading replays…</p>
+    <noscript>重播需要 JavaScript。 <a href="./">框架介紹</a> · <a href="./en/">Explore the harness in English</a></noscript></main>
+  <footer class="wrap"><span>ENDLESS WEREWOLF</span><a href="https://www.npmjs.com/package/@endless-werewolf/core" id="about">@endless-werewolf/core ↗</a></footer>
+  <input hidden id="import" type="file" accept=".jsonl,.ndjson,.txt,application/x-ndjson">
+</body>
+</html>

@@ -1,25 +1,41 @@
 # Endless Werewolf
 
-**A TypeScript harness for multiplayer AI board games with hidden information.** Give each seat a different view, collect simultaneous decisions, and replay the same game with recorded model calls. The core has no runtime dependencies.
+**Test AI with board games. Test board games with AI.**
+
+Endless Werewolf is an open-source TypeScript harness for studying LLM behavior and playtesting hidden-information board games. Give each agent a private view, let players decide when to speak, and replay decisions to see what changed.
 
 **v0.1.0 · Public Preview** · [Release notes](./CHANGELOG.md) · [Core API](./packages/core/README.md) · [Security & privacy](./SECURITY.md) · [繁體中文](#繁體中文簡介)
 
-[Watch the observatory](https://shawt.im/endless-werewolf/?lang=en) · [2D reader](https://shawt.im/endless-werewolf/2d.html?lang=en) · [Classic 3D — public](https://shawt.im/endless-werewolf/3d.html?mode=classic&lang=en) · [One Night 3D — full reveal](https://shawt.im/endless-werewolf/3d.html?lang=en)
+[Website](https://shawt.im/endless-werewolf/en/) · [AI Board Game Observatory](https://shawt.im/endless-werewolf/observatory.html?lang=en) · [npm](https://www.npmjs.com/package/@endless-werewolf/core)
 
-## Try a game without a model key
+## Two ways to use the harness
 
-From a fresh checkout with Node 22.6+ and npm:
+- **[Study LLM behavior](https://shawt.im/endless-werewolf/en/llm-evaluation/).** In [Classic Werewolf #016](https://shawt.im/endless-werewolf/3d.html?mode=classic&game=classic_000016&lang=en&play=1), the Musician voted without speaking. Did he choose to stay silent, or did he run out of time? Compare open discussions across matched seeds, seat rotations and virtual timing settings.
+- **[Playtest game rules](https://shawt.im/endless-werewolf/en/playtesting/).** In [a scripted Ember Market test](./docs/examples/tie-test.mjs), four players make identical bids on six lots. Fixed tie priority gives the first seat all six; rotating priority distributes them 2–2–1–1. This tests one edge case, not overall balance or enjoyment. Use simulations alongside human playtests.
+
+## Install the core
+
+```sh
+npm install @endless-werewolf/core
+node node_modules/@endless-werewolf/core/examples/starter-board.mjs
+```
+
+The core has zero runtime dependencies. The starter uses scripted players. [Live LLM games](#run-with-real-llms-any-openai-compatible-provider) require a configured endpoint and API key. Archived replays do not.
+
+## Run the bundled playtests
+
+The CLI, example games and viewers live in this repository. From a fresh checkout with Node 22.6+ and npm:
 
 ```sh
 npm ci
 npm run build
-node packages/core/examples/starter-board.mjs
+node --experimental-strip-types docs/examples/tie-test.mjs
 npm run endless-werewolf -- verify ember-market --seeds 100 --players 4
 ```
 
-The [starter board](./packages/core/examples/starter-board.mjs) runs a two-seat game, replays it, then tries an alternative move. To use the core outside the monorepo, [install the tested preview tarball](./packages/core/README.md#install-the-preview).
+The first test compares two tie-breaks with fixed bids. The second command runs seeded rule and visibility checks using simulated moves.
 
-[![Five game replays and model comparisons in the AI Board Game Observatory](.github/preview.gif)](https://shawt.im/endless-werewolf/?lang=en)
+[![Five game replays and model comparisons in the AI Board Game Observatory](.github/preview.gif)](https://shawt.im/endless-werewolf/observatory.html?lang=en)
 
 **Before sharing a run:** Classic publishes only a public report. The One Night archive deliberately reveals cards and recorded decision details. Keep raw logs, checkpoints and provider cassettes private. See [the sharing checklist](./SECURITY.md#sharing-a-game).
 
@@ -197,7 +213,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 
 The viewers are optional. `scripts/build_pages.py` builds a static archive without raw event logs or provider cassettes. **One Night exports are intentionally full-reveal**, even if you only link to a 2D view.
 
-- **`docs/index.html`** — AI Board Game Observatory. Browse `#library`, inspect public events and player activity at `#watch/<game_id>/<step>`, or compare One Night seat win rates and per-seat usage in `#models`. The latter is descriptive, not a controlled tournament. Model names and usage come from published manifests, not cast defaults.
+- **`docs/index.html` and `docs/en/index.html`** — Static product pages with bilingual LLM evaluation and playtesting guides. Edit `scripts/build_landing.mjs` and run `npm run build:landing` to regenerate the six pages and sitemap. Legacy language and archive URLs still work.
+- **`docs/observatory.html`** — AI Board Game Observatory. Browse `#library`, inspect public events and player activity at `#watch/<game_id>/<step>`, or compare One Night seat win rates and per-seat usage in `#models`. The latter is descriptive, not a controlled tournament. Model names and usage come from published manifests, not cast defaults.
 - **`docs/framework.html`** — Original tabletop walkthrough, interactive visibility cards, bilingual casts and developer resources.
 - **Board demos** — `npm run build:demos` regenerates the six curated mock replays from seeded offline games. Only public moves, reveals, sales and winners are projected. Other runs can be viewed locally: redirect `npm run -s endless-werewolf -- spectate /path/to/events.jsonl > public.jsonl` and open that file in the library (not the original private log). Local imports are not uploaded or persisted.
 - **`docs/2d.html`** — Spoiler-free 2D council log reader supporting both **Classic Werewolf** and **One Night Werewolf**, with circular seating ring, vote/stance arrows, player focus filtering, and step-by-step playback.
@@ -245,7 +262,7 @@ scripts/trpg-image-script.mjs  Reference TRPG scene image hook (OpenAI-compat AP
 scripts/build_pages.py         Builds docs/data/ or a standalone local viewer site
 scripts/prepublish_check.sh    Full offline test, language audit, safety & bundle freshness gate
 data/                          Cast definitions (classic_cast.json, players.json, trpg_cast.json), roles, recorded games
-docs/                          Tabletop homepage (index.html), 2D reader (2d.html), 3D stage (3d.html)
+docs/                          Harness, guides, Observatory and 2D/3D viewers
 ```
 
 ---
@@ -272,11 +289,11 @@ npm publish --workspace=@endless-werewolf/core --access public --tag preview
 
 ## 繁體中文簡介
 
-**Endless Werewolf** 是一套以「**多代理框架 + 可插拔桌遊插件**」為核心的開源專案（[線上精裝桌遊對局館](https://shawt.im/endless-werewolf/)）：
+**用桌遊測試 AI，用 AI 測試桌遊。** [Endless Werewolf](https://shawt.im/endless-werewolf/) 是一套開源 TypeScript 多代理桌遊框架，支援 [LLM 行為觀察](https://shawt.im/endless-werewolf/llm-evaluation/)及[桌遊自動化試玩](https://shawt.im/endless-werewolf/playtesting/)。透過腳本玩家比較規則，有助於及早發現設計問題，並不能取代真人試玩。
 
 - **零依賴核心框架（`@endless-werewolf/core`）**：提供按回合授權工具、按座位限制資訊可見性與金絲雀測試（`findLeaks()`）、事件驅動實時辯論（`runLive()`）、Schema 驗證退回自我修正、座位專屬人設與工作區、可核對請求的離線重播（`cassette.jsonl`），以及 Wilson 95% 信賴區間與 Brier 校準評測。
 - **五款內建遊戲插件（`games/`）**：傳統狼人殺、一夜狼人殺、圖文跑團 TRPG、大話骰及秘密競價遊戲 Ember Market。回合制桌遊可使用 `BoardGame`、`BoardAdapter` 及 `verifyGame`，自由討論與 GM 主導遊戲可沿用 `Game` 介面。
-- **公開雙語重播檢視器（`docs/`）**：首頁（AI 桌遊觀測站、公開對局庫及模型評測）、框架介紹（`/framework.html`）、2D 無劇透戰報與圖文 TRPG 閱讀器（`/2d.html`），以及傳統狼人殺八人公開圓桌（`/3d.html?mode=classic`）與一夜狼人殺六人全知舞台（`/3d.html`）。
+- **公開雙語重播檢視器（`docs/`）**：[AI 桌遊觀測站](https://shawt.im/endless-werewolf/observatory.html)（對局庫與模型表現統計）、框架介紹（`/framework.html`）、2D 無劇透戰報與圖文 TRPG 閱讀器（`/2d.html`），以及傳統狼人殺八人公開圓桌（`/3d.html?mode=classic`）與一夜狼人殺六人全知舞台（`/3d.html`）。
 
 ## License
 

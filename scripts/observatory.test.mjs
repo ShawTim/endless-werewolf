@@ -1,12 +1,59 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import { benchmark, project, readSpectator } from '../docs/observation.js';
 import { classicSteps, publicRecord } from '../docs/classic-replay.js';
 import { loadClassic } from '../docs/classic-stage.js';
 import { ballotRoutes } from '../docs/council-cues.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL('../docs/' + file, import.meta.url), 'utf8'));
+
+test('localized landing pages ship meaningful HTML and reciprocal SEO links without JS', async () => {
+  const base = 'https://shawt.im/endless-werewolf/';
+  const source = file => readFile(new URL('../docs/' + file, import.meta.url), 'utf8');
+  const sitemap = await source('sitemap.xml');
+  const titles = new Set();
+  for (const section of ['', 'llm-evaluation/', 'playtesting/']) {
+    for (const [prefix, lang] of [['', 'zh-Hant'], ['en/', 'en']]) {
+      const html = await source(prefix + section + 'index.html');
+      const url = base + prefix + section;
+      assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+      assert.ok(html.includes(`<html lang="${lang}">`));
+      assert.ok(html.includes(`rel="canonical" href="${url}"`));
+      assert.ok(html.includes(`hreflang="zh-Hant" href="${base}${section}"`));
+      assert.ok(html.includes(`hreflang="en" href="${base}en/${section}"`));
+      assert.ok(html.includes(`property="og:url" content="${url}"`));
+      assert.equal(html.match(/<h1>/g)?.length, 1);
+      assert.match(html, /npm install @endless-werewolf\/core/);
+      assert.doesNotMatch(html, /noindex|localhost|127\.0\.0\.1/);
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+      assert.equal(schema['@graph'].find(item => item['@type'] === 'WebPage').url, url);
+      titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
+    }
+  }
+  assert.equal(titles.size, 6);
+});
+
+test('legacy links preserve the site subpath, locale, game and public cursor', async () => {
+  const script = await readFile(new URL('../docs/landing.js', import.meta.url), 'utf8');
+  const base = 'https://example.org/my-archive/';
+  for (const [from, to] of [
+    ['?lang=en', 'en/'], ['en/', 'en/'], ['#archive', 'observatory.html#library'],
+    ['#models', 'observatory.html#models'], ['en/#library', 'observatory.html?lang=en#library'],
+    ['?lang=en#watch/classic_000016/7', 'observatory.html?lang=en#watch/classic_000016/7'],
+    ['?game=classic_000016&step=7', '2d.html?game=classic_000016&step=7'],
+    ['?lang=en#architecture', 'framework.html?lang=en#architecture'], ['#install', '#install'],
+  ]) {
+    let target = base + from;
+    runInNewContext(script, {
+      URL, location: { href: target, replace: href => { target = href; } },
+      document: { currentScript: { src: base + 'landing.js' }, documentElement: { lang: from.startsWith('en/') ? 'en' : 'zh-Hant' } },
+      window: { addEventListener() {} },
+    });
+    assert.equal(target, base + to);
+  }
+});
 
 test('benchmarks count each seat once, use prompt + completion, and exclude mock, missing and non-comparable records', () => {
   const seat = {

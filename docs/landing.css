@@ -1,0 +1,334 @@
+#feature .feature-body {
+  width: 71%;
+  max-width: 985px;
+  padding: clamp(30px, 3.25vw, 52px) 4.6%;
+}
+#feature::before {
+  background:
+    linear-gradient(90deg, #08101bf7, #081522c7 34%, #08131e60 59%, transparent 78%),
+    linear-gradient(0deg, #08131e99, transparent 66%);
+}
+html:lang(en) #feature h1,
+#feature h1 {
+  font-size: clamp(38px, 4.35vw, 69px);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  margin: 16px 0 14px;
+}
+#feature h1 span {
+  color: #f4d193;
+}
+:lang(zh) #feature h1 {
+  font-size: clamp(37px, 3.8vw, 58px);
+  line-height: 1.29;
+  letter-spacing: 0.045em;
+}
+#feature p {
+  max-width: 34em;
+  margin: 17px 0 25px;
+  line-height: 1.72;
+  color: #e3eaf1;
+}
+#feature .ctas {
+  margin-bottom: 21px;
+}
+.install {
+  display: inline-flex;
+  gap: 13px;
+  align-items: center;
+  color: #d3e1e9;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.install a,
+#main article a,
+.docs a,
+footer a {
+  color: var(--gold);
+}
+.install code:before {
+  content: '$ ';
+  color: #9cbdc4;
+}
+code,
+pre {
+  font-family: 'SFMono-Regular', Menlo, monospace;
+}
+.install a {
+  font-size: 13px;
+}
+.examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 26px 0 37px;
+}
+article {
+  position: relative;
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  padding: clamp(18px, 2.1vw, 33px);
+  background: linear-gradient(118deg, #131f2e, #0f1722);
+  scroll-margin: 24px;
+}
+article .eyebrow {
+  font-size: 11px;
+}
+article h2 {
+  margin: 13px 0 10px;
+  font-size: clamp(24px, 2.15vw, 35px);
+  display: block;
+}
+article p {
+  color: #c5d0dd;
+  line-height: 1.72;
+  max-width: 53em;
+}
+article p + p {
+  margin-top: 14px;
+}
+article p,
+article a {
+  font-size: 14px;
+}
+article a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 17px;
+  font-weight: 600;
+}
+#main section {
+  scroll-margin: 20px;
+}
+.samples {
+  display: flex;
+  gap: 4px 20px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+article a:hover,
+.docs a:hover {
+  text-decoration: underline;
+}
+.examples article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.examples p {
+  flex: 1;
+}
+.section-head {
+  margin-top: 28px;
+}
+.docs {
+  margin-top: 30px;
+}
+.docs h2 {
+  margin: 12px 0 19px;
+}
+pre {
+  background: #080f17;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  color: #abdcd4;
+  font-size: 14px;
+  padding: 16px 20px;
+  overflow: auto;
+}
+footer {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.game-card {
+  aspect-ratio: 1.3;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.tag:before {
+  content: '✧';
+  font-size: 20px;
+  line-height: 1;
+  color: var(--gold);
+}
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 15px 0 4px;
+}
+.scores b {
+  display: block;
+  font:
+    600 26px/1.6 Menlo,
+    monospace;
+  opacity: 1;
+  margin: 0;
+  letter-spacing: 0.06em;
+  color: #aad9d3;
+}
+.scores div:first-child b {
+  color: var(--gold);
+}
+.scores + p {
+  margin-top: 14px;
+}
+#main .docs a {
+  margin-right: 15px;
+}
+.brand {
+  color: var(--ink);
+}
+@media (max-width: 1080px) {
+  nav {
+    gap: 18px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .brand small {
+    letter-spacing: 0.15em;
+  }
+  .mast {
+    gap: 14px;
+  }
+  .wrap {
+    width: 93%;
+  }
+  #feature p {
+    max-width: 30em;
+  }
+  #feature .feature-body {
+    width: 68%;
+  }
+}
+@media (max-width: 800px) {
+  nav {
+    gap: 0;
+  }
+  .examples {
+    gap: 12px;
+  }
+  .mast {
+    gap: 0;
+  }
+  #feature .feature-body {
+    width: 76%;
+  }
+  html:lang(en) #feature h1,
+  #feature h1 {
+    font-size: 4.85vw;
+  }
+  .install {
+    font-size: 12px;
+  }
+  .brand small {
+    font-size: 8px;
+  }
+  #feature .eyebrow {
+    font-size: 11px;
+  }
+  .tag {
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-width: 700px) {
+  .examples {
+    grid-template-columns: 1fr;
+    margin-top: 17px;
+  }
+  #feature .feature-body {
+    width: 100%;
+    padding: 160px 19px 24px;
+  }
+  #feature .feature-art {
+    height: 63%;
+    object-position: 77% top;
+  }
+  #feature::before {
+    background: linear-gradient(0deg, #0b1421 0%, #0b1421fa 42%, #09121eab 62%, transparent 82%);
+  }
+  html:lang(en) #feature h1,
+  #feature h1 {
+    font-size: clamp(23px, 7.38vw, 47px);
+    margin: 11px 0;
+    line-height: 1.15;
+  }
+  #feature p {
+    margin: 12px 0 17px;
+    max-width: 100%;
+  }
+  #feature .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .install {
+    font-size: clamp(10px, 2.9vw, 13px);
+    gap: 6px;
+  }
+  .install a {
+    font-size: 11px;
+  }
+  #feature .ctas {
+    margin-bottom: 14px;
+  }
+  article h2 {
+    font-size: 26px;
+  }
+  .game-card {
+    min-height: 178px;
+  }
+  pre {
+    font-size: 12px;
+  }
+  .section-head h2 {
+    font-size: 23px;
+  }
+  .section-head a {
+    font-size: 12px;
+  }
+  .brand small {
+    letter-spacing: 0.15em;
+  }
+  .section-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+@media (max-width: 420px) {
+  /* The SDK link remains available in the install section. */
+  nav a:last-child {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  html:lang(zh) #feature h1 {
+    font-size: 9vw;
+  }
+  nav a {
+    font-size: 12px;
+  }
+  #feature .feature-body {
+    padding: 145px 14px 19px;
+  }
+  #feature .btn {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .tag {
+    font-size: 10px;
+  }
+  .scores {
+    gap: 18px;
+  }
+  .scores b {
+    font-size: 21px;
+  }
+  .section-head h2 {
+    font-size: 21px;
+  }
+}

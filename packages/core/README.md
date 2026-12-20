@@ -1,13 +1,13 @@
 # @endless-werewolf/core
 
-A zero-runtime-dependency AI agent harness. Use `LLMPlayer` directly to run a tool loop, or add `Table` for multiple participants, private observations and event-driven discussion. The compiled package targets Node 18+ and browsers; filesystem helpers are isolated under `@endless-werewolf/core/node`. No game or viewer is required.
+An open-source TypeScript multi-agent harness for [LLM behavior experiments](https://shawt.im/endless-werewolf/en/llm-evaluation/) and [automated board game playtesting](https://shawt.im/endless-werewolf/en/playtesting/), with zero runtime dependencies. Use `LLMPlayer` directly to run a tool loop, or add `Table` for multiple participants, private observations and event-driven discussion. The compiled package targets Node 18+ and browsers; filesystem helpers are isolated under `@endless-werewolf/core/node`. No game or viewer is required.
 
 ## Install the preview
 
-**v0.1.0 · Public Preview.** Use the GitHub release asset in a new project. This is a normal npm tarball, not a claim of registry availability. No source build, game assets or API keys are needed for the first example.
+**v0.1.0 · Public Preview.** Install from [npm](https://www.npmjs.com/package/@endless-werewolf/core) or use the [GitHub release tarball](https://github.com/ShawTim/endless-werewolf/releases/tag/v0.1.0). The example below uses scripted players. Live LLM games require a model endpoint and API key.
 
 ```sh
-npm install https://github.com/ShawTim/endless-werewolf/releases/download/v0.1.0/endless-werewolf-core-0.1.0.tgz
+npm install @endless-werewolf/core
 node node_modules/@endless-werewolf/core/examples/starter-board.mjs
 ```
 

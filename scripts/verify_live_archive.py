@@ -11,6 +11,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+if __package__:
+    from .build_pages import LANDING_FILES
+else:
+    from build_pages import LANDING_FILES
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_ROOT = ROOT / "docs"
 DEFAULT_BASE_URL = "https://shawt.im/endless-werewolf/"
@@ -47,7 +52,7 @@ def fetch(url: str, timeout: float, attempts: int) -> bytes:
 
 def published_paths() -> list[Path]:
     paths = [
-        DOCS_ROOT / "index.html",
+        *(DOCS_ROOT / name for name in LANDING_FILES),
         DOCS_ROOT / "observatory.js",
         DOCS_ROOT / "observatory.css",
         DOCS_ROOT / "observation.js",

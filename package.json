@@ -13,6 +13,7 @@
   "scripts": {
     "build": "tsc -p packages/core/tsconfig.build.json",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\" scripts/council-cues.test.mjs scripts/observatory.test.mjs",
+    "build:landing": "node scripts/build_landing.mjs",
     "build:demos": "npm run build && node --experimental-strip-types scripts/build_observatory_demos.ts",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run build && npm run typecheck && npm test",
