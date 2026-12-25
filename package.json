@@ -12,7 +12,11 @@
   },
   "scripts": {
     "build": "tsc -p packages/core/tsconfig.build.json",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\" scripts/council-cues.test.mjs scripts/observatory.test.mjs",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"games/*/test/*.test.ts\" scripts/council-cues.test.mjs scripts/observatory.test.mjs scripts/local-mlx.test.ts apps/play/room.test.ts",
+    "play": "npm run -s build && node --experimental-strip-types --disable-warning=ExperimentalWarning apps/play/server.ts",
+    "play:local": "npm run play -- --local-mlx",
+    "model:serve": "uv run --python 3.12 --script scripts/serve_mlx.py",
+    "model:bench": "npm run -s build && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/model-bench.ts",
     "build:landing": "node scripts/build_landing.mjs",
     "build:demos": "npm run build && node --experimental-strip-types scripts/build_observatory_demos.ts",
     "typecheck": "tsc -p tsconfig.json",
@@ -24,7 +28,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "typescript": "^5.8.0"
+    "@types/ws": "8.18.2",
+    "three": "0.169.0",
+    "typescript": "^5.8.0",
+    "ws": "8.23.3"
   },
   "license": "MIT"
 }

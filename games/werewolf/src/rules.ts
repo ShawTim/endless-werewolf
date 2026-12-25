@@ -192,6 +192,14 @@ export interface VoteResult {
   vote_trace: Record<string, unknown>[];
 }
 
+export function countBallots(votes: Record<string, string>) {
+  const tally: Record<string, number> = {};
+  for (const v of Object.values(votes)) tally[v] = (tally[v] ?? 0) + 1;
+  const top = Math.max(...Object.values(tally));
+  const executed = Object.keys(tally).filter(name => tally[name] === top);
+  return { tally, executed };
+}
+
 export function resolve(s: WerewolfState, vote: VoteResult) {
   const players = s.seating_order.map((id) => s.players[id]);
   const roleOf = (name: string) => players.find((p) => p.name === name)?.current_role ?? "";

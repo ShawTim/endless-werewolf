@@ -20,7 +20,13 @@ npm install @endless-werewolf/core
 node node_modules/@endless-werewolf/core/examples/starter-board.mjs
 ```
 
-The core has zero runtime dependencies. The starter uses scripted players. [Live LLM games](#run-with-real-llms-any-openai-compatible-provider) require a configured endpoint and API key. Archived replays do not.
+The core has zero runtime dependencies. The starter uses scripted players. [Hosted LLM games](#run-with-real-llms-any-openai-compatible-provider) require a configured endpoint and API key. Archived replays do not.
+
+## Play locally as a human
+
+From a checkout, run `npm ci` and `npm run play`, then open [the local table](http://127.0.0.1:8220/). Take one seat in One Night Werewolf against five scripted opponents, or explicitly choose a configured model profile for paid live play. The prototype uses a local WebSocket server and a Traditional Chinese UI. [Setup, limits and privacy](./apps/play/README.md).
+
+On Apple Silicon you can also [run Qwen3 1.7B locally](./scripts/LOCAL_MODEL.md) with MLX. Start `npm run model:serve`, then `npm run play:local` in another terminal. This mode has no cloud fallback. The first run downloads the model (~984 MB) and Python dependencies.
 
 ## Run the bundled playtests
 
@@ -267,11 +273,11 @@ docs/                          Harness, guides, Observatory and 2D/3D viewers
 
 ---
 
-## Preview limits and roadmap
+## Preview limits and open questions
 
 - The 0.x API and saved-state formats may change. A board checkpoint restores game rules and RNG, not all live players, timers or external services.
 - Use trusted plugins and separate player instances. Visibility labels are not an authorization service. Input token estimates are not billing measurements.
-- Next priorities: plugin authoring, whole-game recovery and controlled benchmarking. No stable API or release dates are promised.
+- See [TODO: ideas to revisit](./TODO.md) for open questions about hosted human play, playtesting, LLM experiments and the SDK. These are not release commitments.
 
 ## Publishing `@endless-werewolf/core` to npm
 

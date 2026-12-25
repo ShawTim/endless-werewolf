@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { LocalMLX } from './local-mlx.ts';
 import { fileURLToPath } from "node:url";
 import {
   BoardAdapter, spectatorEvent, verifyGame, LLMPlayer, MockProvider, RecordingProvider, ReplayProvider, ScriptedPlayer, buildProvider, canSee,
@@ -99,6 +100,7 @@ function makePlayer(spec: string, seatName: string, seed: number, opts: { compac
     ? new ReplayProvider(seatName, opts.replay, !opts.loose)
     : opts.mock
       ? new MockProvider(seatName, seed, spec === "mock" ? "mock" : `mock-${spec}`)
+      : spec === 'local-mlx' ? new LocalMLX(seatName)
       : buildProvider(spec, providerProfiles, seatName, process.env, seed);
   if (opts.record) provider = new RecordingProvider(provider, opts.record);
   return { player: new LLMPlayer(provider, { compaction: opts.compaction }), model: provider.model };

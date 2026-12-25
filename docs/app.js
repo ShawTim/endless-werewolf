@@ -566,6 +566,11 @@ async function init() {
   // Load 3D scene first (no characters yet — they load with game data)
   initThree();
   setupCameraControls();
+  if (document.body.hasAttribute('data-play')) {
+    // The local host supplies only the cast and public cues, never a replay or deal.
+    mountPlayerTable();
+    return;
+  }
   setupUI();
 
   // Apply night preset lighting immediately so first paint matches the default phase
@@ -636,6 +641,58 @@ async function init() {
     } else startIntroAnim();
   } else startIntroAnim();
   animate();
+}
+
+function mountPlayerTable() {
+  let previous = '', currentLine = -1;
+  let clear;
+  camFollow = false;
+  const fit = () => {
+    theta = -PI / 2 + .13;
+    phi = 1.02;
+    dist = Math.max(10.4, 10.6 / camera.aspect);
+    targetV.set(0, 1.02, 0);
+    updateCam();
+  };
+  window.addEventListener('resize', fit);
+  function quiet() {
+    clearTimeout(clear);
+    speakingStates = [];
+    clearSpeakerFocus();
+    chars.forEach((_, i) => highlightCharacter(i, false));
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'table') return;
+    const { names, phase, line, speaker, votes, reset } = e.data;
+    if (!PLAYERS.length) {
+      const cast = ['The Prosecutor','The Therapist','The Chaos Agent','The Gut Player','The Statistician','The Underdog'];
+      PLAYERS = cast.map((name, i) => ({ ...PLAYER_STYLES[name], name, name_zh: names[i], id: String(i + 1) }));
+      buildAllCharacters();
+      buildNameTags();
+      fit();
+      animate();
+    }
+    if (reset) fit();
+    if (previous !== phase) {
+      previous = phase;
+      quiet();
+      clearVoteArrows();
+      currentPhase = phase === 'result' ? 'vote' : phase;
+      setNight(phase === 'night');
+      if (votes) {
+        const routes = Object.fromEntries(PLAYERS.map((p, i) => [p.name, PLAYERS[votes[i]].name]));
+        showVoteArrows(routes, []);
+      }
+    }
+    if (phase === 'day' && line !== currentLine && chars[speaker]) {
+      currentLine = line;
+      quiet();
+      setSpeakerFocus(speaker, true);
+      setSpeaking(speaker, true);
+      clear = setTimeout(quiet, 4700);
+    }
+  });
+  parent.postMessage({ type: 'table-ready' }, location.origin);
 }
 
 // ===== Image-based lighting =====

@@ -58,6 +58,8 @@ export interface WerewolfOptions {
   profiles: R.PlayerProfile[];
   roles: R.Role[];
   gameId?: string;
+  /** Trusted host notification. Forward only to the named seat. */
+  onNightMemory?: R.Remember;
   config?: Partial<WerewolfConfig>;
   /** Speeches from earlier games; near-duplicates are rejected. */
   priorSpeeches?: string[];
@@ -98,7 +100,7 @@ export interface WerewolfResult {
   newLessons: Record<string, string>;
 }
 
-function deckRules(deck: readonly string[]): string {
+export function deckRules(deck: readonly string[]): string {
   const counts = new Map<string, number>();
   for (const role of deck) counts.set(role, (counts.get(role) ?? 0) + 1);
   return RULES([...counts].map(([role, n]) => `${role} ×${n}`).join(', '));
@@ -171,6 +173,7 @@ export class Werewolf implements Game<WerewolfResult> {
   private remember: R.Remember = (id, text, zh) => {
     this.p(id).night_memory.push(text);
     this.p(id).$zh?.night_memory.push(zh);
+    this.o.onNightMemory?.(id, text, zh);
     this.table.tellPinned(id, `night-${this.p(id).night_memory.length}`, text);
   };
   private others(id: SeatId): string[] { return this.table.otherNames(id); }
@@ -222,7 +225,7 @@ How you act:
   }
 
   async play(table: Table): Promise<Outcome<WerewolfResult>> {
-    await this.night();
+    await this.playNight();
     await this.day();
     const vote = await this.vote();
     const resolution = R.resolve(this.state, vote);
@@ -363,7 +366,8 @@ How you act:
     };
   }
 
-  private async night(): Promise<void> {
+  /** After setup, a human host can use the same ordered night before its wall-clock discussion. */
+  async playNight(): Promise<void> {
     const table = this.table;
     table.phase("night", "Night falls. Everyone closes their eyes.");
     const order: [SeatId, R.Role][] = [];
@@ -598,10 +602,7 @@ How you act:
         agent_steps: res.steps, ...(res.fallback ? { error: res.error, fallback: target } : {}),
       });
     });
-    const tally: Record<string, number> = {};
-    for (const v of Object.values(votes)) tally[v] = (tally[v] ?? 0) + 1;
-    const top = Math.max(...Object.values(tally));
-    const executed = Object.keys(tally).filter((n) => tally[n] === top);
+    const { tally, executed } = R.countBallots(votes);
     table.broadcast(`Votes revealed: ${Object.entries(votes).map(([a, b]) => `${a} -> ${b}`).join("; ")}. Executed: ${executed.join(", ")}.`, { type: "vote_reveal", votes, tally, executed });
     return { status: "completed", game_id: this.state.game_id, votes, tally, executed, vote_trace: trace };
   }

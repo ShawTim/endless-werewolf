@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1320" />
+    <title>一夜狼人殺 · Endless Werewolf</title>
+    <link rel="icon" href="/favicon-32.png" />
+    <link rel="stylesheet" href="/play.css" />
+    <script type="module" src="/play.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="/apple-touch-icon.png" alt="" />
+        <div>Endless Werewolf<small>LOCAL PLAYGROUND</small></div>
+      </div>
+      <div class="tools">
+        <span id="online">連線中</span><button id="rules">玩法</button><button id="leave" hidden>離桌</button>
+      </div>
+    </header>
+    <main>
+      <section class="left">
+        <div class="stage" id="stage">
+          <div id="scenery">載入村莊…</div>
+          <iframe title="3D 狼人殺圓桌" id="village" src="/stage?lang=zh" tabindex="-1"></iframe>
+          <div class="stage-tools">
+            <button id="reset" title="重設鏡頭">重設視角</button><button id="toggle">關閉 3D</button>
+          </div>
+          <div id="caption"><b>一夜狼人殺</b><span>六位玩家 · 三張中央牌 · 一次投票</span></div>
+        </div>
+        <div id="desk">
+          <div id="intro">
+            <div class="eyebrow">ONE NIGHT &nbsp; / &nbsp; 遊戲目標</div>
+            <h2>天亮時，你還是原來的身份嗎？</h2>
+            <p>夜裡有人可以交換身份牌。白天不必等人點名，你隨時可以加入討論，或先聽聽其他人的說法。</p>
+          </div>
+          <section id="private" hidden>
+            <div class="identity">
+              <div class="card" id="roleArt"></div>
+              <div>
+                <div class="eyebrow">起始牌 · 只有你可見</div>
+                <h2 id="role"></h2>
+                <p id="purpose"></p>
+              </div>
+            </div>
+            <div id="memory"></div>
+            <details>
+              <summary>私人筆記 · 不會傳給 AI</summary>
+              <textarea rows="2" id="notes" maxlength="1200" placeholder="記下誰說過甚麼…"></textarea>
+            </details>
+          </section>
+        </div>
+      </section>
+      <section class="panel">
+        <div id="setup">
+          <div class="eyebrow">ONE NIGHT &nbsp; / &nbsp; 六人局</div>
+          <h1>一夜狼人殺</h1>
+          <p>你將以「旅人」的身份，與五位對手同桌。</p>
+          <form id="create">
+            <label
+              >對手<select id="model">
+                <option value="">離線練習 · 腳本玩家</option>
+              </select></label
+            >
+            <p class="hint" id="modeHint"></p>
+            <label id="roleSelect"
+              >練習起始牌<select id="practiceRole">
+                <option value="">隨機發牌</option>
+              </select></label
+            >
+            <label
+              >討論時間<select id="pace">
+                <option value="normal">標準 · 3 分鐘</option>
+                <option value="quick">快速 · 75 秒</option>
+              </select></label
+            >
+            <button class="primary" id="start" disabled>入座，開始發牌 →</button>
+          </form>
+          <p class="hint">本機限定 · 對局只存於記憶體，不會上傳至觀測站。</p>
+        </div>
+        <div id="game" hidden>
+          <div class="phase">
+            <div>
+              <div class="eyebrow" id="mode"></div>
+              <h2 id="title"></h2>
+            </div>
+            <output id="clock"></output>
+          </div>
+          <div id="info"></div>
+          <details id="archive" hidden><summary>重溫公開發言</summary></details>
+          <div id="feed" role="log" aria-label="公開討論" hidden></div>
+          <form id="talk" hidden>
+            <div class="send">
+              <input
+                id="message"
+                autocomplete="off"
+                maxlength="300"
+                aria-label="公開發言"
+                placeholder="隨時發言，或繼續聽…"
+              /><button class="primary">發言</button>
+            </div>
+            <button type="button" class="secondary" id="end">結束討論，進入投票</button>
+          </form>
+          <div id="actions"></div>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+      </section>
+    </main>
+    <dialog id="help">
+      <form method="dialog"><button class="close" aria-label="關閉">✕</button></form>
+      <div class="eyebrow">ONE NIGHT</div>
+      <h2>一夜狼人殺</h2>
+      <p>6 位玩家各獲一張牌，中央有 3 張暗牌。你是「旅人」。每人只知道自己的起始牌和夜間所得的私人資訊。</p>
+      <p>
+        夜間順序：狼人 → 爪牙 → 預言家 → 強盜 →
+        搗蛋鬼。未發給玩家的身份不行動。白天自由討論，發言會讓全桌聽到，聲稱的身份未必屬實。
+      </p>
+      <p>
+        每人投另一位玩家一票，得票最高者出局，同票則一同出局。勝負以夜末身份為準。皮匠出局優先獨贏；否則有狼出局村方勝，場上有狼但沒狼出局則狼方勝。若狼人全在中央，且有人出局而非皮匠，無人勝出。
+      </p>
+      <div id="guide"></div>
+    </dialog>
+  </body>
+</html>
