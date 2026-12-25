@@ -6,7 +6,7 @@ Endless Werewolf is an open-source TypeScript harness for studying LLM behavior 
 
 **v0.1.0 · Public Preview** · [Release notes](./CHANGELOG.md) · [Core API](./packages/core/README.md) · [Security & privacy](./SECURITY.md) · [繁體中文](#繁體中文簡介)
 
-[Website](https://shawt.im/endless-werewolf/en/) · [AI Board Game Observatory](https://shawt.im/endless-werewolf/observatory.html?lang=en) · [npm](https://www.npmjs.com/package/@endless-werewolf/core)
+[Website](https://shawt.im/endless-werewolf/en/) · [AI Board Game Observatory](https://shawt.im/endless-werewolf/observatory.html?lang=en) · [Engineering notes](#engineering-notes) · [npm](https://www.npmjs.com/package/@endless-werewolf/core)
 
 ## Two ways to use the harness
 
@@ -46,6 +46,14 @@ The first test compares two tie-breaks with fixed bids. The second command runs 
 **Before sharing a run:** Classic publishes only a public report. The One Night archive deliberately reveals cards and recorded decision details. Keep raw logs, checkpoints and provider cassettes private. See [the sharing checklist](./SECURITY.md#sharing-a-game).
 
 ---
+
+## Engineering notes
+
+- [No fixed turns, no moderator cues](https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/) — Why the Musician stayed silent on day one, and why adding a human required a second clock.
+- [Running six Qwen3-1.7B agents on Apple Silicon](https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/) — How a game finished despite 32 failed decisions. [MLX benchmark results](./research/local-model/reports/qwen3-1.7b-mlx-baseline.md)
+- [Enforcing hidden information in code](https://shawt.im/notes/canary-testing-multi-agent-visibility/) — How canary tests and frozen seat observations help catch information leaks.
+
+[All Endless Werewolf engineering notes →](https://shawt.im/notes/?project=endless-werewolf)
 
 ## Harness + Game Plugins
 
@@ -220,6 +228,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/site
 The viewers are optional. `scripts/build_pages.py` builds a static archive without raw event logs or provider cassettes. **One Night exports are intentionally full-reveal**, even if you only link to a 2D view.
 
 - **`docs/index.html` and `docs/en/index.html`** — Static product pages with bilingual LLM evaluation and playtesting guides. Edit `scripts/build_landing.mjs` and run `npm run build:landing` to regenerate the six pages and sitemap. Legacy language and archive URLs still work.
+- **Engineering notes:** the published site refreshes the latest three posts from [ShawTim’s JSON Feed](https://shawt.im/feed.json) using the notes index’s project labels. Run `npm run sync:notes` to refresh the checked-in metadata and static HTML for non-JavaScript readers. Ordinary builds and CI use the saved snapshot offline.
 - **`docs/observatory.html`** — AI Board Game Observatory. Browse `#library`, inspect public events and player activity at `#watch/<game_id>/<step>`, or compare One Night seat win rates and per-seat usage in `#models`. The latter is descriptive, not a controlled tournament. Model names and usage come from published manifests, not cast defaults.
 - **`docs/framework.html`** — Original tabletop walkthrough, interactive visibility cards, bilingual casts and developer resources.
 - **Board demos** — `npm run build:demos` regenerates the six curated mock replays from seeded offline games. Only public moves, reveals, sales and winners are projected. Other runs can be viewed locally: redirect `npm run -s endless-werewolf -- spectate /path/to/events.jsonl > public.jsonl` and open that file in the library (not the original private log). Local imports are not uploaded or persisted.

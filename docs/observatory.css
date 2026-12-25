@@ -125,7 +125,7 @@ h2 .icon { width:.86em; height:.86em; color:var(--gold); stroke-width:1.55 }
 .model-row>span:last-child { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; color:var(--gold) }
 .meter { margin-top:9px; background:#ffffff11; height:5px; border-radius:6px }
 .meter i { display:block; height:100%; background:linear-gradient(90deg,#bb925a,var(--gold)); border-radius:inherit }
-footer { color:var(--dim); padding:25px 0 36px; border-top:1px solid var(--edge); font-size:12px }
+footer { flex-wrap:wrap; gap:12px; color:var(--dim); padding:25px 0 36px; border-top:1px solid var(--edge); font-size:12px }
 footer span { font:600 15px var(--serif); letter-spacing:.1em }
 /* Archive and analytics */
 .page-head { margin:15px 0 32px; gap:22px; flex-wrap:wrap }

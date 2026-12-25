@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
+import { archiveURL, feedURL, latestNotes, notesHTML } from '../docs/engineering-notes.js';
 import { benchmark, project, readSpectator } from '../docs/observation.js';
 import { classicSteps, publicRecord } from '../docs/classic-replay.js';
 import { loadClassic } from '../docs/classic-stage.js';
@@ -27,12 +28,36 @@ test('localized landing pages ship meaningful HTML and reciprocal SEO links with
       assert.equal(html.match(/<h1>/g)?.length, 1);
       assert.match(html, /npm install @endless-werewolf\/core/);
       assert.doesNotMatch(html, /noindex|localhost|127\.0\.0\.1/);
-      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json" id="page-data">(.*?)<\/script>/)[1]);
+      const list = schema['@graph'].find(item => item['@type'] === 'ItemList').itemListElement;
+      assert.ok(html.includes(`href="${archiveURL}"`));
+      assert.ok(html.includes(`href="${feedURL}"`));
+      const notes = html.match(/<section id="engineering-notes"[\s\S]*?<\/section>/)[0];
+      assert.deepEqual([...notes.matchAll(/<li><a href="([^"]+)"/g)].map(m => m[1]), list.map(i => i.url));
+      assert.deepEqual(list.map(i => i.position), [1, 2, 3]);
       assert.equal(schema['@graph'].find(item => item['@type'] === 'WebPage').url, url);
       titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
     }
   }
   assert.equal(titles.size, 6);
+});
+
+test('notes filter by project, restrict URLs, deduplicate and render the latest three safely', () => {
+  const post = n => ({ url: `https://shawt.im/notes/test-${n}/`, title: `Note ${n}`,
+    date_published: `2026-11-0${n}T00:00:00Z`, tags: ['demo'] });
+  const items = [post(1), post(3), post(2), post(4), post(4), post(5), post(6)];
+  items[3].title = '</script><img src=x>';
+  items[3].tags = ['<script>'];
+  items[5].content_text = 'An unrelated article mentioning @endless-werewolf/core';
+  items[6].url = 'https://shawt.im.fake.example/notes/x/';
+  const blogPost = items.map(({url}, i) => ({ url, articleSection: i === 5 ? 'Other' : 'Endless Werewolf' }));
+  const index = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Blog', blogPost })}</script>`;
+  const notes = latestNotes({ items }, index);
+  assert.deepEqual(notes.map(n => n.url), [4, 3, 2].map(n => post(n).url));
+  assert.doesNotMatch(notesHTML(notes), /<script|<img/);
+  assert.match(notesHTML(notes), /&lt;img/);
+  assert.throws(() => latestNotes({ items }, ''), /Incomplete/);
+  assert.throws(() => latestNotes({ items: [post(4)] }, index), /Incomplete/);
 });
 
 test('legacy links preserve the site subpath, locale, game and public cursor', async () => {

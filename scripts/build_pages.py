@@ -19,7 +19,7 @@ DATA_GAMES = WORKSPACE / "data" / "games"
 DOCS = WORKSPACE / "docs"
 # Only these public viewer assets and FILES_TO_COPY may enter a standalone site.
 LANDING_FILES = ("index.html", "en/index.html", "llm-evaluation/index.html", "en/llm-evaluation/index.html",
-                 "playtesting/index.html", "en/playtesting/index.html", "sitemap.xml", "landing.js",
+                 "playtesting/index.html", "en/playtesting/index.html", "sitemap.xml", "landing.js", "engineering-notes.js",
                  "landing.css", "og-zh.jpg", "og-image.jpg", "examples/tie-test.mjs", "observatory.html")
 VIEWER_FILES = LANDING_FILES + ("observatory.css", "observatory.js", "observation.js", "classic-replay.js", "demo-boards.json",
                 "audio/day.mp3", "audio/night.mp3", "art/roles.webp",

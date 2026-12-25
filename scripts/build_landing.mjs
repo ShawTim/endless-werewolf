@@ -2,6 +2,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { archiveURL, feedURL, fetchNotes, notesHTML, notesList } from '../docs/engineering-notes.js';
+
+// Regular builds and CI must work offline. Only an explicit refresh updates the snapshot.
+const snapshot = new URL('./engineering-notes.json', import.meta.url);
+const refresh = process.argv.includes('--refresh-notes');
+const notes = refresh ? await fetchNotes() : JSON.parse(readFileSync(snapshot, 'utf8'));
 
 const site = 'https://shawt.im/endless-werewolf/';
 const repo = 'https://github.com/ShawTim/endless-werewolf';
@@ -83,7 +89,9 @@ function page(route, en) {
         inLanguage: t('zh-Hant', 'en'),
         isPartOf: { '@id': site + '#site' },
         about: { '@id': site + '#software' },
+        mentions: { '@id': canonical + '#engineering-notes' },
       },
+      { '@id': canonical + '#engineering-notes', ...notesList(notes) },
     ],
   };
   const nav = (href, label, active = false) =>
@@ -131,12 +139,19 @@ function page(route, en) {
       <a href="${observe}#models">${t('查看對局數據', 'Explore the results')} →</a>
     </article>
   </section>`;
+  const reading = `<section id="engineering-notes" aria-labelledby="notes-title">
+    <div class="section-head">
+      <h2 id="notes-title">${t('工程筆記', 'Engineering Notes')}</h2>
+      <a href="${archiveURL}" hreflang="en">${t('所有專案文章（英文）', 'All project notes')} ↗</a>
+    </div>
+    <ol>${notesHTML(notes)}</ol>
+  </section>`;
   const start = `<article class="docs" id="install"><div class="eyebrow">@endless-werewolf/core</div>
     <h2>${t('建立第一個實驗', 'Build your first experiment')}</h2>
-    <p>${t('核心沒有執行期相依套件。真實 LLM 對局需要模型端點和 API key。以下範例使用腳本玩家，示範如何同時決策、重播對局和改變一個行動。', 'The TypeScript core has zero runtime dependencies. Live LLM games require a model endpoint and API key. This example uses scripted players to demonstrate simultaneous moves, replay and branching.')}</p>
+    <p>${t('核心沒有執行期相依套件。雲端模型需要端點和 API key，Apple Silicon 用戶亦可在本機運行 Qwen3。以下範例使用腳本玩家，示範如何同時決策、重播對局和改變一個行動。', 'The TypeScript core has zero runtime dependencies. Use a hosted model with an API key or run Qwen3 locally on Apple Silicon. This example uses scripted players to demonstrate simultaneous moves, replay and branching.')}</p>
     <pre>npm install @endless-werewolf/core
 node node_modules/@endless-werewolf/core/examples/starter-board.mjs</pre>
-    <a href="${npm}">npm ↗</a><a href="${sdk}">${t('SDK 文件', 'SDK guide')} ↗</a><a href="${repo}#run-with-real-llms-any-openai-compatible-provider">${t('設定模型', 'Configure a model')} ↗</a><a href="${root}framework.html?lang=${lang}">${t('框架導覽', 'Harness walkthrough')} →</a>
+    <a href="${npm}">npm ↗</a><a href="${sdk}">${t('SDK 文件', 'SDK guide')} ↗</a><a href="${repo}#run-with-real-llms-any-openai-compatible-provider">${t('設定模型', 'Configure a model')} ↗</a><a href="${repo}/blob/master/scripts/LOCAL_MODEL.md">${t('本機 MLX 指南', 'Local MLX guide')} ↗</a><a href="${root}framework.html?lang=${lang}">${t('框架導覽', 'Harness walkthrough')} →</a>
   </article>`;
   const hero = (label, first, second, lead, actions) => `<section id="feature">
     <img class="feature-art" src="${root}art/moonrise.webp" alt="" fetchpriority="high">
@@ -163,8 +178,7 @@ node node_modules/@endless-werewolf/core/examples/starter-board.mjs</pre>
       ) +
       examples +
       gallery +
-      results +
-      start;
+      results;
   } else if (route === 'playtesting/') {
     content =
       hero(
@@ -197,8 +211,8 @@ node --experimental-strip-types docs/examples/tie-test.mjs</pre>
       <p>${t('以下 CLI 指令用於檢查內建遊戲的規則，與上面的固定出價測試不同。自訂插件可直接使用 verifyGame()。', 'These CLI commands exercise the bundled rule sets, not the fixed-bid comparison. Use verifyGame() directly for custom plugins.')}</p>
       <pre>npm run endless-werewolf -- verify ember-market --seeds 1000 --players 4
 npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
-      <a href="${repo}#write-or-verify-a-game-plugin">${t('編寫遊戲插件', 'Write a game plugin')} ↗</a></article>` +
-      start;
+      <a href="${repo}#write-or-verify-a-game-plugin">${t('編寫遊戲插件', 'Write a game plugin')} ↗</a>
+      <a href="https://shawt.im/notes/canary-testing-multi-agent-visibility/" hreflang="en">${t('如何測試玩家之間的資訊隔離（英文）', 'How to test hidden information across seats')} ↗</a></article>`;
   } else {
     content =
       hero(
@@ -215,14 +229,19 @@ npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
       <h2>${t('同一場討論，各自決定何時發言', 'One discussion, independent decisions')}</h2>
       <p>${t('七位倖存者中，只有五位在第一天成功發言。每位 AI 各自掌握私人記憶，接收公開發言後可自行決定開口或繼續聆聽，不必等待主持人點名。新發言、被提及或計時器都可以觸發下一次判斷。', 'Only five of the seven survivors spoke on day one. Each agent has private memory and can choose to speak or keep listening without waiting for a turn. A new public statement, a mention or a timer can trigger another decision.')}</p>
       <p>${t('虛擬時鐘會計入模型回應延遲和發言時間。其他玩家發言期間，等候中的 AI 有機會改寫或撤回草稿。發言也可能趕不上限時。僅憑公開紀錄，無法判斷沉默是否出於策略。', 'The virtual clock accounts for model latency and speaking time. A queued speaker can revise or withdraw a draft after relevant news. A draft may also miss the deadline. Silence alone does not reveal intent.')}</p>
-      <a href="${night}">${t('比較一夜狼人殺第 009 局 · 全知重播', 'Compare One Night #009 · Full reveal')} →</a></article>
+      <a href="${night}">${t('比較一夜狼人殺第 009 局 · 全知重播', 'Compare One Night #009 · Full reveal')} →</a>
+      <a href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/" hreflang="en">${t('樂手為何沉默？深入了解討論排程（英文）', 'Why the Musician missed the floor: inside the scheduler')} ↗</a></article>
       <article class="docs"><h2>${t('設計可比較的實驗', 'Compare runs, not just winners')}</h2>
       <p>${t('想研究回應速度的影響？保持模型、規則與提示不變，比較實測延遲和固定虛擬思考時間。兩組使用相同種子，跨局輪換座位，記錄各席發言次數、被截停次數及投票結果。這是建議的實驗設計，不是已得出的結論。', 'Does model speed affect who gets heard? Hold the models, rules and prompts fixed. Compare measured latency against a fixed virtual decision time on matched seeds. Rotate seats across games and track speeches, cutoffs and votes. This is a suggested experiment, not a finding.')}</p>
-      <p>${t('在完整專案中設定模型和 API key，於其中一組加入下列選項。它只固定虛擬決策延遲，不保證發言次數或費用相同。不要公開原始事件、私人筆記或模型錄帶。', 'Configure a model endpoint and API key in a checkout. Add this option to one arm of a Werewolf run or tournament. It fixes virtual decision latency, not speech counts or costs. Keep raw events, private notes and provider recordings private.')}</p>
+      <p>${t('在完整專案中設定本機模型或雲端模型及其 API key，於其中一組加入下列選項。它只固定虛擬決策延遲，不保證發言次數或費用相同。不要公開原始事件、私人筆記或模型錄帶。', 'Configure a local model or a hosted endpoint with an API key in a checkout. Add this option to one arm of a Werewolf run or tournament. It fixes virtual decision latency, not speech counts or costs. Keep raw events, private notes and provider recordings private.')}</p>
       <pre>--fixed-think-ms 2000</pre>
       <a href="${observe}#models">${t('查看對局統計，並非受控排名', 'Explore archive statistics, not a controlled ranking')} →</a><a href="${repo}/blob/master/SECURITY.md">${t('分享資料須知', 'Sharing guidelines')} ↗</a></article>` +
-      gallery +
-      start;
+      `<article class="docs"><div class="eyebrow">MLX · Qwen3-1.7B</div>
+      <h2>${t('遊戲結束，模型就算成功了嗎？', 'Did the model actually play?')}</h2>
+      <p>${t('在一次 Apple M4 測試中，一夜狼人殺順利結算，但 32 次行動全部由框架的預設機制代為處理。評估小型模型時，應把成功決策、無效工具呼叫和代替行動分開統計。這是單次試跑，並非勝率比較。', 'In one Apple M4 run, One Night Werewolf finished even though the harness supplied fallback actions for all 32 decisions. Count accepted decisions, invalid tool calls and fallbacks separately. This was a single smoke test, not a win-rate comparison.')}</p>
+      <a href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" hreflang="en">${t('閱讀本機模型實驗筆記（英文）', 'Read the local MLX experiment')} ↗</a>
+      <a href="${repo}/blob/master/research/local-model/reports/qwen3-1.7b-mlx-baseline.md">${t('查看基準測試報告', 'Inspect the baseline results')} ↗</a></article>` +
+      gallery;
   }
   return `<!doctype html>
 <!-- Generated by scripts/build_landing.mjs. Edit the generator, not this file. -->
@@ -236,6 +255,7 @@ npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
   <link rel="alternate" hreflang="zh-Hant" href="${site}${route}">
   <link rel="alternate" hreflang="en" href="${site}en/${route}">
   <link rel="alternate" hreflang="x-default" href="${site}${route}">
+  <link rel="alternate" type="application/feed+json" title="ShawTim Engineering Notes (all projects)" href="${feedURL}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Endless Werewolf">
   <meta property="og:locale" content="${t('zh_HK', 'en_US')}">
@@ -251,7 +271,8 @@ npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
   <meta name="twitter:description" content="${escape(description)}">
   <meta name="twitter:image" content="${image}">
   <meta name="theme-color" content="#0b1017">
-  <script type="application/ld+json">${JSON.stringify(schema)}</script>${
+  <script type="application/ld+json" id="page-data">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
+  <script type="module" src="${root}engineering-notes.js?v=1"></script>${
     route
       ? ''
       : `
@@ -263,8 +284,8 @@ npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="${root}observatory.css?v=2">
-  <link rel="stylesheet" href="${root}landing.css?v=1">
+  <link rel="stylesheet" href="${root}observatory.css?v=3">
+  <link rel="stylesheet" href="${root}landing.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">${t('跳至主要內容', 'Skip to content')}</a>
@@ -275,11 +296,14 @@ npm run endless-werewolf -- verify liars-dice --seeds 1000 --players 4</pre>
       ${nav(observe, t('觀測站', 'Observatory'))}
       ${guide('llm-evaluation/', t('行為觀察', 'LLM studies'))}
       ${guide('playtesting/', t('桌遊試玩', 'Playtesting'))}
+      <a class="notes-link" href="${archiveURL}" hreflang="en" aria-label="${t('Endless Werewolf 工程筆記（英文）', 'Endless Werewolf Engineering Notes')}">${t('工程筆記', '<span>Engineering</span> Notes')} ↗</a>
       ${nav(sdk, t('文件', 'Docs') + ' ↗')}
     </nav>
     <div class="utility"><a id="repo" href="${repo}">GitHub ↗</a><a id="lang" href="${root}${en ? '' : 'en/'}${route}" hreflang="${t('en', 'zh-Hant')}">${t('EN', '繁中')}</a></div>
   </div></header>
-  <main class="wrap" id="main" tabindex="-1">${content}</main>
+  <main class="wrap" id="main" tabindex="-1">${content}
+  ${reading}
+  ${start}</main>
   <footer class="wrap"><span>ENDLESS WEREWOLF</span><a href="${root}framework.html?lang=${lang}">${t('框架導覽', 'Harness walkthrough')}</a><a href="${repo}/blob/master/SECURITY.md">${t('安全與私隱', 'Security & privacy')} ↗</a></footer>
 </body>
 </html>
@@ -296,6 +320,9 @@ function emit(name, content) {
   }
 }
 
+if (refresh && !process.argv.includes('--check')) {
+  writeFileSync(snapshot, JSON.stringify(notes, null, 2) + '\n');
+}
 const pages = [];
 for (const route of routes) {
   for (const en of [false, true]) {

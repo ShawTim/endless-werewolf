@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://shawt.im/endless-werewolf/llm-evaluation/">
   <link rel="alternate" hreflang="en" href="https://shawt.im/endless-werewolf/en/llm-evaluation/">
   <link rel="alternate" hreflang="x-default" href="https://shawt.im/endless-werewolf/llm-evaluation/">
+  <link rel="alternate" type="application/feed+json" title="ShawTim Engineering Notes (all projects)" href="https://shawt.im/feed.json">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Endless Werewolf">
   <meta property="og:locale" content="en_US">
@@ -25,15 +26,16 @@
   <meta name="twitter:description" content="Follow a Werewolf replay to study LLM decisions, private memory and open discussion. Learn how to compare models while controlling for seats and timing.">
   <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-image.jpg?v=2">
   <meta name="theme-color" content="#0b1017">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://shawt.im/endless-werewolf/#site","url":"https://shawt.im/endless-werewolf/","name":"Endless Werewolf","inLanguage":["zh-Hant","en"]},{"@type":"SoftwareSourceCode","@id":"https://shawt.im/endless-werewolf/#software","name":"Endless Werewolf","codeRepository":"https://github.com/ShawTim/endless-werewolf","programmingLanguage":"TypeScript","license":"https://github.com/ShawTim/endless-werewolf/blob/master/LICENSE","url":"https://shawt.im/endless-werewolf/","sameAs":"https://www.npmjs.com/package/@endless-werewolf/core"},{"@type":"WebPage","url":"https://shawt.im/endless-werewolf/en/llm-evaluation/","name":"LLM Evaluation in Werewolf: How AI Agents Discuss and Vote | Endless Werewolf","description":"Follow a Werewolf replay to study LLM decisions, private memory and open discussion. Learn how to compare models while controlling for seats and timing.","inLanguage":"en","isPartOf":{"@id":"https://shawt.im/endless-werewolf/#site"},"about":{"@id":"https://shawt.im/endless-werewolf/#software"}}]}</script>
+  <script type="application/ld+json" id="page-data">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://shawt.im/endless-werewolf/#site","url":"https://shawt.im/endless-werewolf/","name":"Endless Werewolf","inLanguage":["zh-Hant","en"]},{"@type":"SoftwareSourceCode","@id":"https://shawt.im/endless-werewolf/#software","name":"Endless Werewolf","codeRepository":"https://github.com/ShawTim/endless-werewolf","programmingLanguage":"TypeScript","license":"https://github.com/ShawTim/endless-werewolf/blob/master/LICENSE","url":"https://shawt.im/endless-werewolf/","sameAs":"https://www.npmjs.com/package/@endless-werewolf/core"},{"@type":"WebPage","url":"https://shawt.im/endless-werewolf/en/llm-evaluation/","name":"LLM Evaluation in Werewolf: How AI Agents Discuss and Vote | Endless Werewolf","description":"Follow a Werewolf replay to study LLM decisions, private memory and open discussion. Learn how to compare models while controlling for seats and timing.","inLanguage":"en","isPartOf":{"@id":"https://shawt.im/endless-werewolf/#site"},"about":{"@id":"https://shawt.im/endless-werewolf/#software"},"mentions":{"@id":"https://shawt.im/endless-werewolf/en/llm-evaluation/#engineering-notes"}},{"@id":"https://shawt.im/endless-werewolf/en/llm-evaluation/#engineering-notes","@type":"ItemList","name":"Endless Werewolf Engineering Notes","itemListOrder":"https://schema.org/ItemListOrderDescending","itemListElement":[{"@type":"ListItem","position":1,"name":"Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"},{"@type":"ListItem","position":2,"name":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"},{"@type":"ListItem","position":3,"name":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/"}]}]}</script>
+  <script type="module" src="../../engineering-notes.js?v=1"></script>
   <link rel="icon" href="../../favicon.ico">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="preload" href="../../art/moonrise.webp" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../../observatory.css?v=2">
-  <link rel="stylesheet" href="../../landing.css?v=1">
+  <link rel="stylesheet" href="../../observatory.css?v=3">
+  <link rel="stylesheet" href="../../landing.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -49,6 +51,7 @@
       <a href="../../observatory.html?lang=en">Observatory</a>
       <a href="../../en/llm-evaluation/" aria-current="page">LLM studies</a>
       <a href="../../en/playtesting/">Playtesting</a>
+      <a class="notes-link" href="https://shawt.im/notes/?project=endless-werewolf" hreflang="en" aria-label="Endless Werewolf Engineering Notes"><span>Engineering</span> Notes ↗</a>
       <a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">Docs ↗</a>
     </nav>
     <div class="utility"><a id="repo" href="https://github.com/ShawTim/endless-werewolf">GitHub ↗</a><a id="lang" href="../../llm-evaluation/" hreflang="zh-Hant">繁中</a></div>
@@ -66,12 +69,17 @@
       <h2>One discussion, independent decisions</h2>
       <p>Only five of the seven survivors spoke on day one. Each agent has private memory and can choose to speak or keep listening without waiting for a turn. A new public statement, a mention or a timer can trigger another decision.</p>
       <p>The virtual clock accounts for model latency and speaking time. A queued speaker can revise or withdraw a draft after relevant news. A draft may also miss the deadline. Silence alone does not reveal intent.</p>
-      <a href="../../3d.html?lang=en&amp;game=onenight_000009&amp;play=1">Compare One Night #009 · Full reveal →</a></article>
+      <a href="../../3d.html?lang=en&amp;game=onenight_000009&amp;play=1">Compare One Night #009 · Full reveal →</a>
+      <a href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/" hreflang="en">Why the Musician missed the floor: inside the scheduler ↗</a></article>
       <article class="docs"><h2>Compare runs, not just winners</h2>
       <p>Does model speed affect who gets heard? Hold the models, rules and prompts fixed. Compare measured latency against a fixed virtual decision time on matched seeds. Rotate seats across games and track speeches, cutoffs and votes. This is a suggested experiment, not a finding.</p>
-      <p>Configure a model endpoint and API key in a checkout. Add this option to one arm of a Werewolf run or tournament. It fixes virtual decision latency, not speech counts or costs. Keep raw events, private notes and provider recordings private.</p>
+      <p>Configure a local model or a hosted endpoint with an API key in a checkout. Add this option to one arm of a Werewolf run or tournament. It fixes virtual decision latency, not speech counts or costs. Keep raw events, private notes and provider recordings private.</p>
       <pre>--fixed-think-ms 2000</pre>
-      <a href="../../observatory.html?lang=en#models">Explore archive statistics, not a controlled ranking →</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">Sharing guidelines ↗</a></article><section id="observe">
+      <a href="../../observatory.html?lang=en#models">Explore archive statistics, not a controlled ranking →</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">Sharing guidelines ↗</a></article><article class="docs"><div class="eyebrow">MLX · Qwen3-1.7B</div>
+      <h2>Did the model actually play?</h2>
+      <p>In one Apple M4 run, One Night Werewolf finished even though the harness supplied fallback actions for all 32 decisions. Count accepted decisions, invalid tool calls and fallbacks separately. This was a single smoke test, not a win-rate comparison.</p>
+      <a href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" hreflang="en">Read the local MLX experiment ↗</a>
+      <a href="https://github.com/ShawTim/endless-werewolf/blob/master/research/local-model/reports/qwen3-1.7b-mlx-baseline.md">Inspect the baseline results ↗</a></article><section id="observe">
     <div class="section-head"><h2>AI Board Game Observatory</h2><a href="../../observatory.html?lang=en#library">Browse all replays →</a></div>
     <div class="games">
       <a class="game-card" href="../../observatory.html?lang=en#library/classic"><img alt="" loading="lazy" src="../../art/classic.webp"><div class="card-caption"><h3>Classic Werewolf</h3><div>Public replay</div></div></a>
@@ -80,12 +88,31 @@
       <a class="game-card" href="../../observatory.html?lang=en#library/liars-dice"><img alt="" loading="lazy" src="../../art/liars-dice.webp"><div class="card-caption"><h3>Liar’s Dice</h3><div>Mock replay</div></div></a>
       <a class="game-card" href="../../observatory.html?lang=en#library/ember-market"><img alt="" loading="lazy" src="../../art/ember-market.webp"><div class="card-caption"><h3>Ember Market</h3><div>Mock replay</div></div></a>
     </div>
-  </section><article class="docs" id="install"><div class="eyebrow">@endless-werewolf/core</div>
+  </section>
+  <section id="engineering-notes" aria-labelledby="notes-title">
+    <div class="section-head">
+      <h2 id="notes-title">Engineering Notes</h2>
+      <a href="https://shawt.im/notes/?project=endless-werewolf" hreflang="en">All project notes ↗</a>
+    </div>
+    <ol><li><a href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-23">2026-12-23</time><span>mlx</span></span>
+      <h3>Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li>
+<li><a href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-14">2026-12-14</time><span>multi-agent</span></span>
+      <h3>No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li>
+<li><a href="https://shawt.im/notes/canary-testing-multi-agent-visibility/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-11">2026-12-11</time><span>typescript</span></span>
+      <h3>Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li></ol>
+  </section>
+  <article class="docs" id="install"><div class="eyebrow">@endless-werewolf/core</div>
     <h2>Build your first experiment</h2>
-    <p>The TypeScript core has zero runtime dependencies. Live LLM games require a model endpoint and API key. This example uses scripted players to demonstrate simultaneous moves, replay and branching.</p>
+    <p>The TypeScript core has zero runtime dependencies. Use a hosted model with an API key or run Qwen3 locally on Apple Silicon. This example uses scripted players to demonstrate simultaneous moves, replay and branching.</p>
     <pre>npm install @endless-werewolf/core
 node node_modules/@endless-werewolf/core/examples/starter-board.mjs</pre>
-    <a href="https://www.npmjs.com/package/@endless-werewolf/core">npm ↗</a><a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">SDK guide ↗</a><a href="https://github.com/ShawTim/endless-werewolf#run-with-real-llms-any-openai-compatible-provider">Configure a model ↗</a><a href="../../framework.html?lang=en">Harness walkthrough →</a>
+    <a href="https://www.npmjs.com/package/@endless-werewolf/core">npm ↗</a><a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">SDK guide ↗</a><a href="https://github.com/ShawTim/endless-werewolf#run-with-real-llms-any-openai-compatible-provider">Configure a model ↗</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/scripts/LOCAL_MODEL.md">Local MLX guide ↗</a><a href="../../framework.html?lang=en">Harness walkthrough →</a>
   </article></main>
   <footer class="wrap"><span>ENDLESS WEREWOLF</span><a href="../../framework.html?lang=en">Harness walkthrough</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">Security & privacy ↗</a></footer>
 </body>

@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://shawt.im/endless-werewolf/llm-evaluation/">
   <link rel="alternate" hreflang="en" href="https://shawt.im/endless-werewolf/en/llm-evaluation/">
   <link rel="alternate" hreflang="x-default" href="https://shawt.im/endless-werewolf/llm-evaluation/">
+  <link rel="alternate" type="application/feed+json" title="ShawTim Engineering Notes (all projects)" href="https://shawt.im/feed.json">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Endless Werewolf">
   <meta property="og:locale" content="zh_HK">
@@ -25,15 +26,16 @@
   <meta name="twitter:description" content="透過狼人殺實際對局，觀察 AI 自主發言、等待和改稿。了解私人記憶、虛擬時鐘與配對實驗如何影響模型評測。">
   <meta name="twitter:image" content="https://shawt.im/endless-werewolf/og-zh.jpg">
   <meta name="theme-color" content="#0b1017">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://shawt.im/endless-werewolf/#site","url":"https://shawt.im/endless-werewolf/","name":"Endless Werewolf","inLanguage":["zh-Hant","en"]},{"@type":"SoftwareSourceCode","@id":"https://shawt.im/endless-werewolf/#software","name":"Endless Werewolf","codeRepository":"https://github.com/ShawTim/endless-werewolf","programmingLanguage":"TypeScript","license":"https://github.com/ShawTim/endless-werewolf/blob/master/LICENSE","url":"https://shawt.im/endless-werewolf/","sameAs":"https://www.npmjs.com/package/@endless-werewolf/core"},{"@type":"WebPage","url":"https://shawt.im/endless-werewolf/llm-evaluation/","name":"以狼人殺觀察 LLM 行為與自由討論｜Endless Werewolf","description":"透過狼人殺實際對局，觀察 AI 自主發言、等待和改稿。了解私人記憶、虛擬時鐘與配對實驗如何影響模型評測。","inLanguage":"zh-Hant","isPartOf":{"@id":"https://shawt.im/endless-werewolf/#site"},"about":{"@id":"https://shawt.im/endless-werewolf/#software"}}]}</script>
+  <script type="application/ld+json" id="page-data">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://shawt.im/endless-werewolf/#site","url":"https://shawt.im/endless-werewolf/","name":"Endless Werewolf","inLanguage":["zh-Hant","en"]},{"@type":"SoftwareSourceCode","@id":"https://shawt.im/endless-werewolf/#software","name":"Endless Werewolf","codeRepository":"https://github.com/ShawTim/endless-werewolf","programmingLanguage":"TypeScript","license":"https://github.com/ShawTim/endless-werewolf/blob/master/LICENSE","url":"https://shawt.im/endless-werewolf/","sameAs":"https://www.npmjs.com/package/@endless-werewolf/core"},{"@type":"WebPage","url":"https://shawt.im/endless-werewolf/llm-evaluation/","name":"以狼人殺觀察 LLM 行為與自由討論｜Endless Werewolf","description":"透過狼人殺實際對局，觀察 AI 自主發言、等待和改稿。了解私人記憶、虛擬時鐘與配對實驗如何影響模型評測。","inLanguage":"zh-Hant","isPartOf":{"@id":"https://shawt.im/endless-werewolf/#site"},"about":{"@id":"https://shawt.im/endless-werewolf/#software"},"mentions":{"@id":"https://shawt.im/endless-werewolf/llm-evaluation/#engineering-notes"}},{"@id":"https://shawt.im/endless-werewolf/llm-evaluation/#engineering-notes","@type":"ItemList","name":"Endless Werewolf Engineering Notes","itemListOrder":"https://schema.org/ItemListOrderDescending","itemListElement":[{"@type":"ListItem","position":1,"name":"Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"},{"@type":"ListItem","position":2,"name":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"},{"@type":"ListItem","position":3,"name":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/"}]}]}</script>
+  <script type="module" src="../engineering-notes.js?v=1"></script>
   <link rel="icon" href="../favicon.ico">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="preload" href="../art/moonrise.webp" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../observatory.css?v=2">
-  <link rel="stylesheet" href="../landing.css?v=1">
+  <link rel="stylesheet" href="../observatory.css?v=3">
+  <link rel="stylesheet" href="../landing.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">跳至主要內容</a>
@@ -49,6 +51,7 @@
       <a href="../observatory.html?lang=zh">觀測站</a>
       <a href="../llm-evaluation/" aria-current="page">行為觀察</a>
       <a href="../playtesting/">桌遊試玩</a>
+      <a class="notes-link" href="https://shawt.im/notes/?project=endless-werewolf" hreflang="en" aria-label="Endless Werewolf 工程筆記（英文）">工程筆記 ↗</a>
       <a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">文件 ↗</a>
     </nav>
     <div class="utility"><a id="repo" href="https://github.com/ShawTim/endless-werewolf">GitHub ↗</a><a id="lang" href="../en/llm-evaluation/" hreflang="en">EN</a></div>
@@ -66,12 +69,17 @@
       <h2>同一場討論，各自決定何時發言</h2>
       <p>七位倖存者中，只有五位在第一天成功發言。每位 AI 各自掌握私人記憶，接收公開發言後可自行決定開口或繼續聆聽，不必等待主持人點名。新發言、被提及或計時器都可以觸發下一次判斷。</p>
       <p>虛擬時鐘會計入模型回應延遲和發言時間。其他玩家發言期間，等候中的 AI 有機會改寫或撤回草稿。發言也可能趕不上限時。僅憑公開紀錄，無法判斷沉默是否出於策略。</p>
-      <a href="../3d.html?lang=zh&amp;game=onenight_000009&amp;play=1">比較一夜狼人殺第 009 局 · 全知重播 →</a></article>
+      <a href="../3d.html?lang=zh&amp;game=onenight_000009&amp;play=1">比較一夜狼人殺第 009 局 · 全知重播 →</a>
+      <a href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/" hreflang="en">樂手為何沉默？深入了解討論排程（英文） ↗</a></article>
       <article class="docs"><h2>設計可比較的實驗</h2>
       <p>想研究回應速度的影響？保持模型、規則與提示不變，比較實測延遲和固定虛擬思考時間。兩組使用相同種子，跨局輪換座位，記錄各席發言次數、被截停次數及投票結果。這是建議的實驗設計，不是已得出的結論。</p>
-      <p>在完整專案中設定模型和 API key，於其中一組加入下列選項。它只固定虛擬決策延遲，不保證發言次數或費用相同。不要公開原始事件、私人筆記或模型錄帶。</p>
+      <p>在完整專案中設定本機模型或雲端模型及其 API key，於其中一組加入下列選項。它只固定虛擬決策延遲，不保證發言次數或費用相同。不要公開原始事件、私人筆記或模型錄帶。</p>
       <pre>--fixed-think-ms 2000</pre>
-      <a href="../observatory.html?lang=zh#models">查看對局統計，並非受控排名 →</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">分享資料須知 ↗</a></article><section id="observe">
+      <a href="../observatory.html?lang=zh#models">查看對局統計，並非受控排名 →</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">分享資料須知 ↗</a></article><article class="docs"><div class="eyebrow">MLX · Qwen3-1.7B</div>
+      <h2>遊戲結束，模型就算成功了嗎？</h2>
+      <p>在一次 Apple M4 測試中，一夜狼人殺順利結算，但 32 次行動全部由框架的預設機制代為處理。評估小型模型時，應把成功決策、無效工具呼叫和代替行動分開統計。這是單次試跑，並非勝率比較。</p>
+      <a href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" hreflang="en">閱讀本機模型實驗筆記（英文） ↗</a>
+      <a href="https://github.com/ShawTim/endless-werewolf/blob/master/research/local-model/reports/qwen3-1.7b-mlx-baseline.md">查看基準測試報告 ↗</a></article><section id="observe">
     <div class="section-head"><h2>AI 桌遊觀測站</h2><a href="../observatory.html?lang=zh#library">瀏覽所有對局 →</a></div>
     <div class="games">
       <a class="game-card" href="../observatory.html?lang=zh#library/classic"><img alt="" loading="lazy" src="../art/classic.webp"><div class="card-caption"><h3>傳統狼人殺</h3><div>公開重播</div></div></a>
@@ -80,12 +88,31 @@
       <a class="game-card" href="../observatory.html?lang=zh#library/liars-dice"><img alt="" loading="lazy" src="../art/liars-dice.webp"><div class="card-caption"><h3>大話骰</h3><div>模擬重播</div></div></a>
       <a class="game-card" href="../observatory.html?lang=zh#library/ember-market"><img alt="" loading="lazy" src="../art/ember-market.webp"><div class="card-caption"><h3>餘燼市集</h3><div>模擬重播</div></div></a>
     </div>
-  </section><article class="docs" id="install"><div class="eyebrow">@endless-werewolf/core</div>
+  </section>
+  <section id="engineering-notes" aria-labelledby="notes-title">
+    <div class="section-head">
+      <h2 id="notes-title">工程筆記</h2>
+      <a href="https://shawt.im/notes/?project=endless-werewolf" hreflang="en">所有專案文章（英文） ↗</a>
+    </div>
+    <ol><li><a href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-23">2026-12-23</time><span>mlx</span></span>
+      <h3>Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li>
+<li><a href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-14">2026-12-14</time><span>multi-agent</span></span>
+      <h3>No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li>
+<li><a href="https://shawt.im/notes/canary-testing-multi-agent-visibility/" lang="en" hreflang="en">
+      <span class="note-meta"><time datetime="2026-12-11">2026-12-11</time><span>typescript</span></span>
+      <h3>Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</h3><span class="note-arrow" aria-hidden="true">↗</span>
+    </a></li></ol>
+  </section>
+  <article class="docs" id="install"><div class="eyebrow">@endless-werewolf/core</div>
     <h2>建立第一個實驗</h2>
-    <p>核心沒有執行期相依套件。真實 LLM 對局需要模型端點和 API key。以下範例使用腳本玩家，示範如何同時決策、重播對局和改變一個行動。</p>
+    <p>核心沒有執行期相依套件。雲端模型需要端點和 API key，Apple Silicon 用戶亦可在本機運行 Qwen3。以下範例使用腳本玩家，示範如何同時決策、重播對局和改變一個行動。</p>
     <pre>npm install @endless-werewolf/core
 node node_modules/@endless-werewolf/core/examples/starter-board.mjs</pre>
-    <a href="https://www.npmjs.com/package/@endless-werewolf/core">npm ↗</a><a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">SDK 文件 ↗</a><a href="https://github.com/ShawTim/endless-werewolf#run-with-real-llms-any-openai-compatible-provider">設定模型 ↗</a><a href="../framework.html?lang=zh">框架導覽 →</a>
+    <a href="https://www.npmjs.com/package/@endless-werewolf/core">npm ↗</a><a href="https://github.com/ShawTim/endless-werewolf/tree/master/packages/core#readme">SDK 文件 ↗</a><a href="https://github.com/ShawTim/endless-werewolf#run-with-real-llms-any-openai-compatible-provider">設定模型 ↗</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/scripts/LOCAL_MODEL.md">本機 MLX 指南 ↗</a><a href="../framework.html?lang=zh">框架導覽 →</a>
   </article></main>
   <footer class="wrap"><span>ENDLESS WEREWOLF</span><a href="../framework.html?lang=zh">框架導覽</a><a href="https://github.com/ShawTim/endless-werewolf/blob/master/SECURITY.md">安全與私隱 ↗</a></footer>
 </body>

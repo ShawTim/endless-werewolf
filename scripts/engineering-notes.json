@@ -1,0 +1,20 @@
+[
+  {
+    "url": "https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/",
+    "title": "Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes",
+    "date": "2026-12-23",
+    "topic": "mlx"
+  },
+  {
+    "url": "https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/",
+    "title": "No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs",
+    "date": "2026-12-14",
+    "topic": "multi-agent"
+  },
+  {
+    "url": "https://shawt.im/notes/canary-testing-multi-agent-visibility/",
+    "title": "Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit",
+    "date": "2026-12-11",
+    "topic": "typescript"
+  }
+]

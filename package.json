@@ -18,6 +18,7 @@
     "model:serve": "uv run --python 3.12 --script scripts/serve_mlx.py",
     "model:bench": "npm run -s build && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/model-bench.ts",
     "build:landing": "node scripts/build_landing.mjs",
+    "sync:notes": "node scripts/build_landing.mjs --refresh-notes",
     "build:demos": "npm run build && node --experimental-strip-types scripts/build_observatory_demos.ts",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run build && npm run typecheck && npm test",

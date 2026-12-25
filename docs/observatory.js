@@ -98,6 +98,7 @@ function nav(active) {
   $('lang').setAttribute('aria-label', t('Switch to English', '切換為繁體中文'));
   $('repo').innerHTML = `${icon('github')}<span>GitHub</span>`;
   document.querySelector('.brand').href = t('./', './en/');
+  $('notes-link').textContent = t('工程筆記 ↗', 'Engineering Notes ↗');
   $('nav').innerHTML = [
     ['home', 'compass', t('觀測站', 'Overview')],
     ['library', 'books', t('對局庫', 'Replays')],

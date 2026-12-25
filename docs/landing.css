@@ -122,6 +122,89 @@ article a:hover,
 .section-head {
   margin-top: 28px;
 }
+#engineering-notes {
+  margin-block: 38px;
+}
+#engineering-notes ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+}
+#engineering-notes li + li {
+  border-inline-start: 1px solid var(--edge);
+}
+#engineering-notes li a {
+  display: block;
+  position: relative;
+  height: 100%;
+  padding: clamp(20px, 2vw, 32px);
+  outline-offset: -3px;
+}
+#engineering-notes li a:hover {
+  background: #182536;
+}
+.note-meta {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-right: 24px;
+  color: var(--dim);
+  font:
+    12px/1.5 Menlo,
+    monospace;
+}
+.note-meta span {
+  color: var(--gold);
+  text-transform: uppercase;
+  font:
+    600 11px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.1em;
+}
+.note-arrow {
+  position: absolute;
+  top: clamp(20px, 2vw, 32px);
+  right: clamp(20px, 2vw, 32px);
+  line-height: 1;
+  color: var(--gold);
+}
+#engineering-notes h3 {
+  margin-top: 13px;
+  letter-spacing: 0;
+  font-size: clamp(22px, 1.75vw, 27px);
+}
+#engineering-notes li {
+  overflow-wrap: anywhere;
+}
+.notes-link {
+  gap: 0.3em;
+}
+@media (max-width: 1190px) {
+  .notes-link span {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  #engineering-notes ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #engineering-notes li + li {
+    border-inline-start: 0;
+    border-top: 1px solid var(--edge);
+  }
+  #engineering-notes h3 {
+    margin-top: 7px;
+    text-wrap: pretty;
+  }
+}
 .docs {
   margin-top: 30px;
 }
@@ -299,9 +382,15 @@ footer {
     gap: 12px;
   }
 }
-@media (max-width: 420px) {
+@media (min-width: 801px) and (max-width: 930px), (max-width: 470px) {
   /* The SDK link remains available in the install section. */
   nav a:last-child {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  /* The wordmark is also a home link. */
+  nav a:first-child {
     display: none;
   }
 }
